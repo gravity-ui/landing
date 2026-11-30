@@ -86,6 +86,15 @@ export function saveSharedSubmissionResult(key: string, result: StoredResult) {
     }
 }
 
+export function loadSharedReceiptResult(key: string, jobId: string) {
+    try {
+        const result = parseResult(window.localStorage.getItem(key));
+        return result?.jobId === jobId ? result.url : null;
+    } catch {
+        return null;
+    }
+}
+
 function parseResult(raw: string | null): StoredResult | null {
     if (!raw) return null;
     const value = JSON.parse(raw);
