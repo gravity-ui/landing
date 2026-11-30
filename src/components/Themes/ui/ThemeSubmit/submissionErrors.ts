@@ -46,6 +46,10 @@ export const ERROR_KEYS: Record<SubmissionErrorCode, {title: string; message: st
         title: 'submit_theme_error_metadata_title',
         message: 'submit_theme_error_metadata_message',
     },
+    'other-submission': {
+        title: 'submit_theme_other_submission_title',
+        message: 'submit_theme_other_submission_message',
+    },
     storage: {
         title: 'submit_theme_error_sign_in_title',
         message: 'submit_theme_error_sign_in_message',

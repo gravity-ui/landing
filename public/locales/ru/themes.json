@@ -367,6 +367,8 @@
   "submit_theme_field_descriptionEn_too-long": "Не больше 200 символов.",
   "submit_theme_field_descriptionRu_too-long": "Не больше 200 символов.",
   "submit_theme_field_tags_invalid-tags": "Выберите не больше 3 тегов из списка.",
+  "submit_theme_other_submission_title": "Другая тема уже отправляется",
+  "submit_theme_other_submission_message": "Завершите отправку в другой вкладке и попробуйте ещё раз.",
   "submit_theme_error_receipt_title": "Отправка прервалась",
   "submit_theme_error_receipt_message": "Отправьте тему ещё раз.",
   "submit_theme_preview": "Предпросмотр карточки",
