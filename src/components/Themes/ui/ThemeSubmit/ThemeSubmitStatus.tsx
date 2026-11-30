@@ -7,7 +7,7 @@ import {SUBMISSION_STEP} from '../../../../api/themes/types';
 import {block} from '../../../../utils/block';
 
 import {ERROR_KEYS} from './submissionErrors';
-import type {SubmissionErrorCode} from './useThemeSubmission';
+import type {SubmissionErrorCode} from './types';
 
 const b = block('theme-submit');
 

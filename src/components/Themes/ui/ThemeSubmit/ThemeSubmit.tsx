@@ -27,8 +27,8 @@ import {ThemeCardLivePreview} from './ThemeCardLivePreview';
 import './ThemeSubmit.scss';
 import {ThemeSubmitForm} from './ThemeSubmitForm';
 import {ProgressWait, SignInContent, SuccessContent} from './ThemeSubmitStatus';
-import type {ThemeSubmitProps} from './types';
-import {type SubmissionErrorCode, useThemeSubmission} from './useThemeSubmission';
+import type {SubmissionErrorCode, ThemeSubmitProps} from './types';
+import {useThemeSubmission} from './useThemeSubmission';
 
 const b = block('theme-submit');
 

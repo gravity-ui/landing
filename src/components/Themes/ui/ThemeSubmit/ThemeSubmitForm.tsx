@@ -10,7 +10,7 @@ import type {SubmissionDraft, SubmissionFieldErrors} from '../../lib/submissionV
 import {TAG_LABEL_KEYS} from '../ThemeCard/ThemeCard';
 
 import {ERROR_KEYS} from './submissionErrors';
-import type {SubmissionErrorCode} from './useThemeSubmission';
+import type {SubmissionErrorCode} from './types';
 
 const b = block('theme-submit');
 const submissionTagOptions: readonly ThemeTag[] = SUBMISSION_THEME_TAGS;
