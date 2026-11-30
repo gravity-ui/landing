@@ -1,3 +1,4 @@
+import {buildThemeMetadata, validateThemePayload} from '@gravity-ui/themes/validation';
 import React from 'react';
 
 import {DISPATCH_WINDOW_MS} from '../../../../api/themes/config';
@@ -179,19 +180,33 @@ export function useThemeSubmission(
     );
     const matchesDraft = React.useCallback(
         (job: StoredSubmission) => {
-            if (job.requestFingerprint) return job.requestFingerprint === requestBody;
-            const {metadata, payload} = job.input;
-            return (
-                metadata.name === draft.name.trim() &&
-                metadata.description?.en === draft.descriptionEn.trim() &&
-                metadata.description?.ru ===
-                    (draft.descriptionRu.trim() || draft.descriptionEn.trim()) &&
-                (!metadata.brandColor || metadata.brandColor === brandColor.value) &&
-                JSON.stringify(metadata.tags) === JSON.stringify(draft.tags) &&
-                JSON.stringify(payload, null, 2) === theme
-            );
+            if (job.requestFingerprint === requestBody) return true;
+            if (!requestBody || !user) return false;
+            if (job.requestFingerprint) {
+                try {
+                    const original = JSON.parse(job.requestFingerprint);
+                    if (original?.meta && original?.theme) return false;
+                } catch {
+                    // Older or unreadable fingerprints still have the server's canonical input.
+                }
+            }
+            try {
+                const {meta, theme: exported} = JSON.parse(requestBody);
+                const expected = buildThemeMetadata(meta, user);
+                const {metadata, payload} = job.input;
+                return (
+                    metadata.name === expected.name &&
+                    metadata.description?.en === expected.description.en &&
+                    metadata.description?.ru === expected.description.ru &&
+                    (!metadata.brandColor || metadata.brandColor === expected.brandColor) &&
+                    JSON.stringify(metadata.tags) === JSON.stringify(expected.tags) &&
+                    JSON.stringify(payload) === JSON.stringify(validateThemePayload(exported))
+                );
+            } catch {
+                return false;
+            }
         },
-        [requestBody, draft, theme, brandColor.value],
+        [requestBody, user],
     );
     const editor = React.useRef({theme, requestBody, matchesDraft});
     React.useEffect(() => {

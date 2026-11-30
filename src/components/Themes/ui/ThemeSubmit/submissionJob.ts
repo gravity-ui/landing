@@ -139,7 +139,7 @@ export function submissionResultBinding(
 ) {
     // The canonical payload also identifies jobs prepared before fingerprints were stored.
     let payload = job.input.payload;
-    const fingerprint = job.requestFingerprint || matchedFingerprint;
+    const fingerprint = matchedFingerprint || job.requestFingerprint;
     if (fingerprint) {
         try {
             payload = JSON.parse(fingerprint).theme ?? payload;
