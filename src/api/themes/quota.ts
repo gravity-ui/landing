@@ -29,7 +29,7 @@ export async function reserveDispatch(octokit: Octokit, userId: number, now = Da
         '00000000-0000-4000-8000-000000000000',
     ).slice(0, 18)}`;
     const {owner, repo} = ciConfig();
-    let count = 0;
+    const jobs = new Set<string>();
     // Read GitHub's durable history on every instance, including failed and queued runs.
     for (let page = 1; page <= 10; page++) {
         const {data} = await octokit.actions.listWorkflowRuns({
@@ -41,8 +41,12 @@ export async function reserveDispatch(octokit: Octokit, userId: number, now = Da
             per_page: 100,
             page,
         });
-        count += data.workflow_runs.filter((run) => run.display_title.startsWith(prefix)).length;
-        if (count >= MAX_SUBMISSIONS) {
+        for (const run of data.workflow_runs) {
+            if (run.display_title.startsWith(prefix)) {
+                jobs.add(run.display_title);
+            }
+        }
+        if (jobs.size >= MAX_SUBMISSIONS) {
             throw new Error('rate-limit');
         }
         if (page * 100 >= data.total_count) {
