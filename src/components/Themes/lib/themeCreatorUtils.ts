@@ -355,15 +355,15 @@ export function getThemePalette(theme: ThemeCreatorState): Palette {
 
 export function initThemeCreator(inputTheme: GravityTheme): ThemeCreatorState {
     const gravityTheme = cloneDeep(inputTheme);
-    gravityTheme.privateColors = {
-        ...gravityTheme.privateColors,
-        ...generatePrivateColorsForBaseColors(
-            {
-                brand: gravityTheme.baseColors.brand,
-            },
-            gravityTheme.utilityColors['base-background'].light.value,
-            gravityTheme.utilityColors['base-background'].dark.value,
-        ),
+    const {brand} = generatePrivateColorsForBaseColors(
+        {brand: gravityTheme.baseColors.brand},
+        gravityTheme.utilityColors['base-background'].light.value,
+        gravityTheme.utilityColors['base-background'].dark.value,
+    );
+    const imported = gravityTheme.privateColors.brand;
+    gravityTheme.privateColors.brand = {
+        light: {...brand.light, ...imported?.light},
+        dark: {...brand.dark, ...imported?.dark},
     };
 
     const paletteTokens = createPalleteTokens(gravityTheme);
