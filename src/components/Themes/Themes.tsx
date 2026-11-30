@@ -190,6 +190,15 @@ const ThemesContent = () => {
         (preset: BrandPreset, index: number) => {
             // Invalidate any in-flight theme load so it can't overwrite this preset.
             applyGenerationRef.current += 1;
+            const brand = themeCreator.gravityTheme.baseColors.brand;
+            if (
+                index === activePresetIndex &&
+                !themeCreator.changesExist &&
+                brand.light.value === preset.brandColor &&
+                brand.dark.value === preset.brandColor
+            ) {
+                return;
+            }
             resetBoundDraft();
             setSubmittedTheme(null);
             applyBrandPreset(preset);
@@ -201,7 +210,7 @@ const ThemesContent = () => {
             // nothing was imported — the "Theme imported" toast only belongs
             // to applying a gallery theme.
         },
-        [applyBrandPreset, resetBoundDraft],
+        [activePresetIndex, applyBrandPreset, resetBoundDraft, themeCreator],
     );
 
     const performApplyTheme = useCallback(
