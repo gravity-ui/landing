@@ -16,6 +16,9 @@ export const ACTIVE_JOB_KEY = 'themes.activeSubmissionReceipt';
 
 export interface StoredSubmission {
     receipt: string;
+    // Renewal replaces the signed receipt in the original slot, atomically for all tabs.
+    storageReceipt?: string;
+    needsNewReceipt?: boolean;
     input: ThemeInput;
     expiresAt: number;
     dispatchAttempted: boolean;
@@ -24,6 +27,8 @@ export interface StoredSubmission {
     // Workflow run reported by the server; sent back so it does not search for the run again.
     runId?: number;
 }
+
+export const receiptSlot = (job: StoredSubmission) => job.storageReceipt ?? job.receipt;
 
 export class SubmissionStorageError extends Error {}
 
@@ -44,7 +49,7 @@ function readJob(key: string): StoredSubmission | null {
 export function loadSubmission(key: string, receipt: string): StoredSubmission | null {
     try {
         const job = readJob(submissionKey(key, receipt)) ?? readJob(key);
-        return job?.receipt === receipt ? job : null;
+        return job && receiptSlot(job) === receipt ? job : null;
     } catch {
         throw new SubmissionStorageError();
     }
@@ -71,11 +76,11 @@ export function findSubmission(
                 typeof job.receipt !== 'string' ||
                 !job.input?.metadata ||
                 !job.input.payload ||
-                (candidate !== key && candidate !== submissionKey(key, job.receipt))
+                (candidate !== key && candidate !== submissionKey(key, receiptSlot(job)))
             )
                 continue;
             if (!Number.isFinite(job.expiresAt) || job.expiresAt <= Date.now()) {
-                clearSubmission(key, job.receipt);
+                clearSubmission(key, receiptSlot(job));
                 continue;
             }
             jobs.push(job);
@@ -88,8 +93,14 @@ export function findSubmission(
         }
         return (
             jobs.find(matches) ??
-            jobs.find((job) => job.receipt === preferred && job.dispatchAttempted) ??
-            (includeDispatched ? jobs.find((job) => job.dispatchAttempted) : null) ??
+            jobs.find(
+                (job) =>
+                    receiptSlot(job) === preferred &&
+                    (job.dispatchAttempted || job.needsNewReceipt),
+            ) ??
+            (includeDispatched
+                ? jobs.find((job) => job.dispatchAttempted || job.needsNewReceipt)
+                : null) ??
             null
         );
     } catch {
@@ -100,8 +111,11 @@ export function findSubmission(
 export function saveSubmission(key: string, job: StoredSubmission) {
     try {
         // Existing receipts stay readable by tabs running the previous client.
+        const legacy = readJob(key);
         const target =
-            readJob(key)?.receipt === job.receipt ? key : submissionKey(key, job.receipt);
+            legacy && receiptSlot(legacy) === receiptSlot(job)
+                ? key
+                : submissionKey(key, receiptSlot(job));
         localStorage.setItem(target, JSON.stringify(job));
     } catch {
         throw new SubmissionStorageError();
@@ -111,7 +125,8 @@ export function saveSubmission(key: string, job: StoredSubmission) {
 export function clearSubmission(key: string, receipt: string) {
     try {
         localStorage.removeItem(submissionKey(key, receipt));
-        if (readJob(key)?.receipt === receipt) localStorage.removeItem(key);
+        const legacy = readJob(key);
+        if (legacy && receiptSlot(legacy) === receipt) localStorage.removeItem(key);
     } catch {
         throw new SubmissionStorageError();
     }
@@ -134,8 +149,8 @@ export function submissionResultBinding(
     }
     const theme = JSON.stringify(payload, null, 2);
     const themeKey = sharedThemeResultKey(`${key}:result`, theme);
-    const jobId = uuidv5(job.receipt, uuidv5.URL);
-    const draftKey = sharedThemeResultKey(themeKey, fingerprint || job.receipt);
+    const jobId = uuidv5(receiptSlot(job), uuidv5.URL);
+    const draftKey = sharedThemeResultKey(themeKey, fingerprint || receiptSlot(job));
     return {theme, draftKey, jobId};
 }
 
@@ -151,7 +166,7 @@ export function completeSubmission(
     const sharedSaved = saveSharedSubmissionResult(draftKey, record);
     if (sharedSaved) {
         try {
-            clearSubmission(key, job.receipt);
+            clearSubmission(key, receiptSlot(job));
         } catch {
             // A remaining receipt reconciles the same PR after reload.
         }
@@ -228,8 +243,14 @@ export function withSubmissionLock<T>(key: string, select: () => T): Promise<T> 
 
 async function dispatchJob(job: StoredSubmission, key: string, signal: AbortSignal) {
     const claimed = await withSubmissionLock(key, () => {
-        const stored = loadSubmission(key, job.receipt);
-        if (signal.aborted || !stored || stored.dispatchAttempted) return false;
+        const stored = loadSubmission(key, receiptSlot(job));
+        if (
+            signal.aborted ||
+            stored?.receipt !== job.receipt ||
+            stored.dispatchAttempted ||
+            stored.needsNewReceipt
+        )
+            return false;
         // A lost response must only be reconciled by polling.
         saveSubmission(key, {...stored, dispatchAttempted: true});
         return true;
@@ -260,8 +281,8 @@ async function dispatchJob(job: StoredSubmission, key: string, signal: AbortSign
         }
     }
     // An explicit rejection is not an ambiguous write. Retry can dispatch this receipt.
-    const current = loadSubmission(key, job.receipt);
-    if (current) {
+    const current = loadSubmission(key, receiptSlot(job));
+    if (current?.receipt === job.receipt && !signal.aborted) {
         saveSubmission(key, {...current, dispatchAttempted: false});
     }
     if (response.status === 401) {
@@ -272,12 +293,12 @@ async function dispatchJob(job: StoredSubmission, key: string, signal: AbortSign
 
 // Storage is fresher than the job object the polling loop started with.
 function storedRunId(job: StoredSubmission, key: string) {
-    return loadSubmission(key, job.receipt)?.runId;
+    return loadSubmission(key, receiptSlot(job))?.runId;
 }
 
 function saveRunId(job: StoredSubmission, key: string, runId: number | undefined) {
-    const stored = loadSubmission(key, job.receipt);
-    if (!stored || stored.runId === runId) {
+    const stored = loadSubmission(key, receiptSlot(job));
+    if (stored?.receipt !== job.receipt || stored.runId === runId) {
         return;
     }
     saveSubmission(key, {...stored, runId});

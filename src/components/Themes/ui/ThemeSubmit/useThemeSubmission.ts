@@ -33,6 +33,7 @@ import {
     completeSubmission,
     findSubmission,
     loadSubmission,
+    receiptSlot,
     saveSubmission,
     submissionKey,
     submissionResultBinding,
@@ -96,7 +97,11 @@ export function useThemeSubmission(
 
     const preparation = React.useRef<AbortController | null>(null);
     React.useEffect(() => () => preparation.current?.abort(), [user?.id]);
-    const preparedJob = React.useRef<{job: StoredSubmission; reuseBefore: number} | null>(null);
+    const preparedJob = React.useRef<{
+        job: StoredSubmission;
+        reuseBefore: number;
+        replaces?: string;
+    } | null>(null);
 
     const profileRequest = React.useRef<AbortController | null>(null);
     const polling = React.useRef<AbortController | null>(null);
@@ -293,7 +298,7 @@ export function useThemeSubmission(
             current.matchesDraft(activeJob) ? current.requestBody : null,
         );
         try {
-            window.sessionStorage.setItem(activeKey, activeJob.receipt);
+            window.sessionStorage.setItem(activeKey, receiptSlot(activeJob));
             if (current.matchesDraft(activeJob))
                 window.sessionStorage.setItem(resultKey, binding.draftKey);
         } catch {
@@ -319,7 +324,7 @@ export function useThemeSubmission(
             controller.abort();
             clearTimeout(timer);
             try {
-                clearSubmission(activeKey, activeJob.receipt);
+                clearSubmission(activeKey, receiptSlot(activeJob));
             } catch {
                 // Both the receipt and its completed result remain recoverable.
             }
@@ -341,9 +346,21 @@ export function useThemeSubmission(
             }
             try {
                 if (controller.signal.aborted || restoreCompletion()) return;
-                if (!loadSubmission(activeKey, activeJob.receipt)) {
+                const stored = loadSubmission(activeKey, receiptSlot(activeJob));
+                if (!stored) {
                     setActiveJob(null);
                     setState({status: 'idle'});
+                    return;
+                }
+                if (
+                    stored.receipt !== activeJob.receipt ||
+                    (stored.needsNewReceipt && !activeJob.needsNewReceipt)
+                ) {
+                    setActiveJob(stored);
+                    return;
+                }
+                if (activeJob.needsNewReceipt) {
+                    setState({status: 'error', code: 'receipt-expired'});
                     return;
                 }
                 const event = await advanceSubmission(
@@ -359,6 +376,14 @@ export function useThemeSubmission(
                     },
                 );
                 if (controller.signal.aborted) {
+                    return;
+                }
+                const latest = loadSubmission(activeKey, receiptSlot(activeJob));
+                if (latest?.receipt !== activeJob.receipt) {
+                    if (!restoreCompletion()) {
+                        setActiveJob(latest);
+                        if (!latest) setState({status: 'idle'});
+                    }
                     return;
                 }
                 transportFailures = 0;
@@ -390,8 +415,14 @@ export function useThemeSubmission(
                     // advanceSubmission dropped the stored run id; the next poll searches for the run.
                     pollInterval = DISPATCH_POLL_INTERVAL_MS;
                 } else {
+                    if (event.code === 'receipt-expired' && event.retryWithNewReceipt === true) {
+                        const renewable = {...latest, needsNewReceipt: true};
+                        setActiveJob(renewable);
+                        saveSubmission(activeKey, renewable);
+                        return;
+                    }
                     if (event.terminal) {
-                        clearSubmission(activeKey, activeJob.receipt);
+                        clearSubmission(activeKey, receiptSlot(activeJob));
                         setActiveJob(null);
                     }
                     setState({
@@ -451,13 +482,14 @@ export function useThemeSubmission(
         if (!user || !activeKey) {
             return;
         }
-        if (activeJob) {
+        const renewal = activeJob?.needsNewReceipt ? activeJob : null;
+        if (activeJob && !renewal) {
             // Re-enter polling without reserving another attempt.
             retryPolling();
             return;
         }
         try {
-            const pending = findSubmission(activeKey, user.id, matchesDraft, true);
+            const pending = !renewal && findSubmission(activeKey, user.id, matchesDraft, true);
             if (pending) {
                 if (
                     matchesDraft(pending) ||
@@ -477,11 +509,14 @@ export function useThemeSubmission(
             setState({status: 'error', code: 'storage'});
             return;
         }
-        if (Object.keys(fieldErrors).length) {
+        if (!renewal && Object.keys(fieldErrors).length) {
             setState({status: 'error', code: 'invalid-metadata', fields: fieldErrors});
             return;
         }
-        if (!requestBody) {
+        const body = renewal
+            ? JSON.stringify({receipt: renewal.receipt, input: renewal.input})
+            : requestBody;
+        if (!body) {
             setState({status: 'error', code: 'invalid'});
             return;
         }
@@ -498,7 +533,8 @@ export function useThemeSubmission(
             if (
                 !prepared ||
                 prepared.job.userId !== user.id ||
-                prepared.job.requestFingerprint !== requestBody ||
+                prepared.replaces !== renewal?.receipt ||
+                (!renewal && prepared.job.requestFingerprint !== requestBody) ||
                 prepared.reuseBefore <= Date.now() ||
                 prepared.job.expiresAt <= Date.now()
             ) {
@@ -508,7 +544,7 @@ export function useThemeSubmission(
                     method: 'POST',
                     credentials: 'same-origin',
                     headers: {'Content-Type': 'application/json'},
-                    body: requestBody,
+                    body,
                     signal: controller.signal,
                 });
                 const result = await response.json();
@@ -518,10 +554,24 @@ export function useThemeSubmission(
                         profileRequest.current?.abort();
                         changeUser(null);
                     }
+                    if (
+                        renewal &&
+                        (result.code === 'receipt-invalid' || result.code === 'receipt-expired') &&
+                        !result.retryWithNewReceipt
+                    ) {
+                        // The signed input can no longer be renewed. Leave the draft available for a fresh submission.
+                        const slot = receiptSlot(renewal);
+                        if (loadSubmission(activeKey, slot)?.receipt === renewal.receipt)
+                            clearSubmission(activeKey, slot);
+                        setActiveJob(null);
+                    }
                     setState({
                         status: 'error',
                         code: response.status === 401 ? 'session-expired' : result.code || 'github',
-                        rejectedName: result.code === 'name-taken' ? draft.name : undefined,
+                        rejectedName:
+                            result.code === 'name-taken'
+                                ? renewal?.input.metadata.name ?? draft.name
+                                : undefined,
                         fields: result.fields,
                     });
                     return;
@@ -530,15 +580,31 @@ export function useThemeSubmission(
                     ...result,
                     userId: user.id,
                     dispatchAttempted: false,
-                    requestFingerprint: requestBody,
+                    requestFingerprint: renewal
+                        ? renewal.requestFingerprint
+                        : requestBody ?? undefined,
+                    storageReceipt: renewal ? receiptSlot(renewal) : undefined,
                 };
-                prepared = {job, reuseBefore};
+                prepared = {job, reuseBefore, replaces: renewal?.receipt};
                 preparedJob.current = prepared;
             }
             // Both receipt and immutable canonical input are durable before dispatch starts.
             const {job} = prepared;
             await withSubmissionLock(activeKey, () => {
                 if (controller.signal.aborted) return;
+                if (renewal) {
+                    const current = loadSubmission(activeKey, receiptSlot(renewal));
+                    if (current?.receipt === renewal.receipt) {
+                        saveSubmission(activeKey, job);
+                        setActiveJob(job);
+                    } else if (current) {
+                        setActiveJob(current);
+                    } else {
+                        // A peer completed or cancelled while prepare was in flight.
+                        retryPolling();
+                    }
+                    return;
+                }
                 const current = findSubmission(activeKey, user.id, matchesDraft, true);
                 if (current && !matchesDraft(current)) {
                     setState({
@@ -575,7 +641,7 @@ export function useThemeSubmission(
         preparation.current?.abort();
         if (activeKey && activeJob) {
             try {
-                clearSubmission(activeKey, activeJob.receipt);
+                clearSubmission(activeKey, receiptSlot(activeJob));
             } catch {
                 setState({status: 'error', code: 'storage'});
                 return;
@@ -593,7 +659,10 @@ export function useThemeSubmission(
             return false;
         }
         try {
-            return Boolean(loadSubmission(activeKey, activeJob.receipt)?.dispatchAttempted);
+            return Boolean(
+                activeJob.needsNewReceipt ||
+                    loadSubmission(activeKey, receiptSlot(activeJob))?.dispatchAttempted,
+            );
         } catch {
             // Keep the receipt until its dispatch state can be checked.
             return true;
@@ -607,7 +676,7 @@ export function useThemeSubmission(
                     event.key === activeKey ||
                     (activeKey &&
                         activeJob &&
-                        event.key === submissionKey(activeKey, activeJob.receipt))
+                        event.key === submissionKey(activeKey, receiptSlot(activeJob)))
                 ) {
                     notify();
                 }
