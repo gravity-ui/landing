@@ -163,6 +163,7 @@ interface SubmitSnapshot {
     state: ThemeCreatorState | null;
     draft: StoredSubmitDraft | null;
     needsThemeConfirmation: boolean;
+    sharedSnapshotHash?: string;
 }
 
 function parseDraft(value: unknown): StoredSubmitDraft | null {
@@ -188,6 +189,10 @@ function parseSnapshot(raw: string | null): SubmitSnapshot | null {
             state,
             draft,
             needsThemeConfirmation: Boolean(draft && (!state || value.needsThemeConfirmation)),
+            sharedSnapshotHash:
+                !state && typeof value.sharedSnapshotHash === 'string'
+                    ? value.sharedSnapshotHash
+                    : undefined,
         };
     } catch {
         return null;
@@ -207,8 +212,14 @@ export function restoreSubmitReturn({
         parked = parseSnapshot(store?.getItem(STATE_KEY) ?? null);
         if (reopen) store?.setItem(REOPEN_KEY, '1');
         if (reopen && signInFailed) store?.setItem(SIGN_IN_FAILED_KEY, '1');
-        if (parked?.draft) return parked;
-        const saved = parseSnapshot(window.localStorage.getItem(DRAFT_KEY));
+        if (parked?.draft && !parked.sharedSnapshotHash) return parked;
+        const sharedRaw = window.localStorage.getItem(DRAFT_KEY);
+        const saved = parseSnapshot(sharedRaw);
+        if (parked?.sharedSnapshotHash) {
+            return sharedRaw && uuidv5(sharedRaw, uuidv5.URL) === parked.sharedSnapshotHash
+                ? saved
+                : parked;
+        }
         // Legacy metadata had no revision. Keep its text, but require an explicit theme choice.
         if (parked && saved?.draft && !saved.state) {
             return {...parked, draft: saved.draft, needsThemeConfirmation: true};
@@ -227,27 +238,37 @@ export function saveSubmitDraft(
     const raw = JSON.stringify({state, draft, needsThemeConfirmation});
     const store = storage();
     let tabAlreadySaved = false;
+    let tabWriteFailed = false;
     try {
         tabAlreadySaved = store?.getItem(STATE_KEY) === raw;
         if (!tabAlreadySaved) store?.setItem(STATE_KEY, raw);
     } catch {
-        // The shared copy can still restore this revision.
+        tabWriteFailed = true;
     }
 
     try {
         const previous = window.localStorage.getItem(DRAFT_KEY);
-        if (previous === raw) return;
-        // Retry a failed copy only while the other tab's draft has not changed.
-        if (
-            tabAlreadySaved &&
-            store?.getItem(PENDING_DRAFT_KEY) !== uuidv5(previous ?? '', uuidv5.URL)
-        )
-            return;
-        try {
-            window.localStorage.setItem(DRAFT_KEY, raw);
-        } catch {
-            store?.setItem(PENDING_DRAFT_KEY, uuidv5(previous ?? '', uuidv5.URL));
-            return;
+        if (previous !== raw) {
+            // Retry a failed copy only while the other tab's draft has not changed.
+            if (
+                tabAlreadySaved &&
+                store?.getItem(PENDING_DRAFT_KEY) !== uuidv5(previous ?? '', uuidv5.URL)
+            ) {
+                return;
+            }
+            try {
+                window.localStorage.setItem(DRAFT_KEY, raw);
+            } catch {
+                store?.setItem(PENDING_DRAFT_KEY, uuidv5(previous ?? '', uuidv5.URL));
+                return;
+            }
+        }
+        if (tabWriteFailed) {
+            // Keep this tab's text even if another tab later replaces the shared theme.
+            store?.setItem(
+                STATE_KEY,
+                JSON.stringify({draft, sharedSnapshotHash: uuidv5(raw, uuidv5.URL)}),
+            );
         }
         store?.removeItem(PENDING_DRAFT_KEY);
     } catch {
@@ -261,10 +282,16 @@ export function clearSubmitDraft() {
         const raw = store?.getItem(STATE_KEY);
         store?.removeItem(PENDING_DRAFT_KEY);
         if (!raw) return;
-        if (window.localStorage.getItem(DRAFT_KEY) === raw) {
+        const snapshot = parseSnapshot(raw);
+        const sharedRaw = window.localStorage.getItem(DRAFT_KEY);
+        if (
+            sharedRaw === raw ||
+            (snapshot?.sharedSnapshotHash &&
+                sharedRaw &&
+                uuidv5(sharedRaw, uuidv5.URL) === snapshot.sharedSnapshotHash)
+        ) {
             window.localStorage.removeItem(DRAFT_KEY);
         }
-        const snapshot = parseSnapshot(raw);
         store?.setItem(STATE_KEY, JSON.stringify({state: snapshot?.state, draft: null}));
     } catch {
         // Storage may be disabled.
