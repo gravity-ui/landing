@@ -150,6 +150,7 @@ function parseParkedState(value: unknown): ThemeCreatorState | null {
 }
 
 const DRAFT_KEY = 'gravity-landing:theme-submit:draft';
+const PENDING_DRAFT_KEY = `${DRAFT_KEY}:retry`;
 
 export interface StoredSubmitDraft {
     name: string;
@@ -224,18 +225,33 @@ export function saveSubmitDraft(
     needsThemeConfirmation: boolean,
 ) {
     const raw = JSON.stringify({state, draft, needsThemeConfirmation});
+    const store = storage();
+    let tabAlreadySaved = false;
     try {
-        const store = storage();
-        // Reopening this tab must not replace a newer shared draft from another tab.
-        if (store?.getItem(STATE_KEY) === raw) return;
-        store?.setItem(STATE_KEY, raw);
+        tabAlreadySaved = store?.getItem(STATE_KEY) === raw;
+        if (!tabAlreadySaved) store?.setItem(STATE_KEY, raw);
     } catch {
-        // The shared copy can still restore the complete revision on a later visit.
+        // The shared copy can still restore this revision.
     }
+
     try {
-        window.localStorage.setItem(DRAFT_KEY, raw);
+        const previous = window.localStorage.getItem(DRAFT_KEY);
+        if (previous === raw) return;
+        // Retry a failed copy only while the other tab's draft has not changed.
+        if (
+            tabAlreadySaved &&
+            store?.getItem(PENDING_DRAFT_KEY) !== uuidv5(previous ?? '', uuidv5.URL)
+        )
+            return;
+        try {
+            window.localStorage.setItem(DRAFT_KEY, raw);
+        } catch {
+            store?.setItem(PENDING_DRAFT_KEY, uuidv5(previous ?? '', uuidv5.URL));
+            return;
+        }
+        store?.removeItem(PENDING_DRAFT_KEY);
     } catch {
-        // The tab copy can still restore the complete revision on reload.
+        // The tab copy remains available if shared storage is disabled.
     }
 }
 
@@ -243,6 +259,7 @@ export function clearSubmitDraft() {
     try {
         const store = storage();
         const raw = store?.getItem(STATE_KEY);
+        store?.removeItem(PENDING_DRAFT_KEY);
         if (!raw) return;
         if (window.localStorage.getItem(DRAFT_KEY) === raw) {
             window.localStorage.removeItem(DRAFT_KEY);
