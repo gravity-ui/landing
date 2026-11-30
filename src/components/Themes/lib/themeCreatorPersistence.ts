@@ -55,17 +55,47 @@ export function clearSubmitReturn() {
 const isPullRequestUrl = (url: string) =>
     /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/[1-9]\d*$/.test(url);
 
-export function saveSubmittedPullRequest(url: string, theme: string): boolean {
+export function saveSubmittedPullRequest(
+    url: string,
+    theme: string,
+    shared?: {key: string; fingerprint: string},
+): boolean {
     try {
         const store = storage();
         if (!store || !isPullRequestUrl(url)) {
             return false;
         }
         store.setItem(PULL_REQUEST_KEY, JSON.stringify({url, theme}));
+        if (shared) {
+            window.localStorage.setItem(
+                shared.key,
+                JSON.stringify({url, fingerprint: shared.fingerprint}),
+            );
+        }
         return true;
     } catch {
         return false;
     }
+}
+
+// A visible tab may finish polling a job started elsewhere. Keep its result with the
+// same account and request so the originating tab can recover it after a reload.
+export function loadSharedSubmissionResult(key: string, fingerprint: string) {
+    try {
+        const raw = window.localStorage.getItem(key);
+        const result: unknown = raw ? JSON.parse(raw) : null;
+        if (
+            isRecord(result) &&
+            result.fingerprint === fingerprint &&
+            typeof result.url === 'string' &&
+            isPullRequestUrl(result.url)
+        ) {
+            return {url: result.url, theme: JSON.stringify(JSON.parse(fingerprint).theme, null, 2)};
+        }
+    } catch {
+        // A tab can still use its own saved result when shared storage is unavailable.
+    }
+    return null;
 }
 
 export function loadSubmittedPullRequest(theme: string): string | null {
