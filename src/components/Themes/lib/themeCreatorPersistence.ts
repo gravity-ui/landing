@@ -55,13 +55,16 @@ export function clearSubmitReturn() {
 const isPullRequestUrl = (url: string) =>
     /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/[1-9]\d*$/.test(url);
 
-export function saveSubmittedPullRequest(state: ThemeCreatorState, url: string, theme: string) {
+export function saveSubmittedPullRequest(url: string, theme: string): boolean {
     try {
-        if (isPullRequestUrl(url) && saveSubmitReturn(state)) {
-            storage()?.setItem(PULL_REQUEST_KEY, JSON.stringify({url, theme}));
+        const store = storage();
+        if (!store || !isPullRequestUrl(url)) {
+            return false;
         }
+        store.setItem(PULL_REQUEST_KEY, JSON.stringify({url, theme}));
+        return true;
     } catch {
-        // The current editor can still show the result when storage is unavailable.
+        return false;
     }
 }
 

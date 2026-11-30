@@ -48,7 +48,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
     onConfirmTheme,
     onUpdateDraft,
     onDiscardDraft,
-    onDone,
+    onSubmitted,
 }) => {
     const {t, i18n} = useTranslation('themes');
     const titleId = React.useId();
@@ -68,13 +68,12 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         isJobDispatched,
         isRenderedVersionStale,
         matchesSubmittedDraft,
-        matchesSubmittedTheme,
         signIn,
         signOut,
         logoutStatus,
         submit,
         reset,
-    } = useThemeSubmission(isOpen, draft);
+    } = useThemeSubmission(isOpen, draft, onSubmitted);
     const {gravityTheme} = useThemeCreator();
 
     const updateDraft = (patch: Partial<SubmissionDraft>) => onUpdateDraft({...draft, ...patch});
@@ -97,9 +96,6 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         if (state.status !== 'success') {
             return;
         }
-        if (matchesSubmittedTheme) {
-            onDone(state.pullRequestUrl);
-        }
         if (matchesSubmittedDraft) {
             onDiscardDraft();
         }
@@ -107,6 +103,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         onClose();
     };
 
+    const closeDialog = state.status === 'success' ? handleDone : onClose;
     let main: React.ReactNode;
     let buttons: React.ReactNode;
 
@@ -200,7 +197,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         <Modal
             open={isOpen}
             onOpenChange={(open) => {
-                if (!open) onClose();
+                if (!open) closeDialog();
             }}
             aria-labelledby={titleId}
             contentClassName={b('modal', {touch: !isDesktop})}
@@ -215,7 +212,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                     <Button
                         view="flat-secondary"
                         size={controlSize}
-                        onClick={onClose}
+                        onClick={closeDialog}
                         aria-label={t('submit_theme_close')}
                     >
                         <Icon data={Xmark} size={16} />
