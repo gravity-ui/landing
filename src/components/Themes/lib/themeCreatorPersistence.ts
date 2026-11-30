@@ -90,10 +90,9 @@ export function saveSharedSubmissionResult(key: string, result: StoredResult) {
     }
 }
 
-export function loadSharedReceiptResult(key: string, jobId: string) {
+export function loadSharedResult(key: string) {
     try {
-        const result = parseResult(window.localStorage.getItem(key));
-        return result?.jobId === jobId ? result.url : null;
+        return parseResult(window.localStorage.getItem(key));
     } catch {
         return null;
     }
@@ -132,7 +131,7 @@ export function loadSubmissionResult(
     }
     try {
         if (selected?.startsWith(themeKey + ':')) {
-            const result = parseResult(window.localStorage.getItem(selected));
+            const result = loadSharedResult(selected);
             if (result) return result;
         }
         // Old account records with a full fingerprint still identify the exact draft.
