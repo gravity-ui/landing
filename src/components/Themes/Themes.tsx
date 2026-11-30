@@ -36,17 +36,20 @@ import './Themes.scss';
 // arriving at /themes from another page left the UI samples (AsideHeader in
 // particular) completely unstyled until a hard reload.
 import type {ThemePreviewMode} from './gallery';
-import {loadThemePayload} from './gallery';
+import {THEME_TAGS, loadThemePayload, type ThemeTag} from './gallery';
 import {useThemeCreator, useThemeCreatorMethods} from './hooks';
 import {DEFAULT_THEME} from './lib/constants';
 import type {BrandPreset} from './lib/constants';
 import {normalizeImportedTheme} from './lib/normalizeImportedTheme';
+import type {SubmissionDraft} from './lib/submissionValidation';
 import {exportTheme} from './lib/themeCreatorExport';
 import {
     SIGN_IN_FAILED_PARAM,
     SUBMIT_RETURN_PARAM,
+    clearSubmitDraft,
     loadSubmittedPullRequest,
     restoreSubmitReturn,
+    saveSubmitDraft,
     saveSubmittedPullRequest,
     submitReturnCleanupPath,
     takeSubmitReopen,
@@ -134,6 +137,17 @@ const ThemesContent = () => {
     const [isStickyBarVisible, setStickyBarVisible] = useState(false);
     const [forcedPreviewMode, setForcedPreviewMode] = useState<ThemePreviewMode | null>(null);
 
+    const [draft, setDraft] = useState<SubmissionDraft | null>(null);
+    const [needsThemeConfirmation, setNeedsThemeConfirmation] = useState(false);
+    const discardDraft = () => {
+        clearSubmitDraft();
+        setDraft(null);
+        setNeedsThemeConfirmation(false);
+    };
+    const resetBoundDraft = useCallback(() => {
+        if (!needsThemeConfirmation) setDraft(null);
+    }, [needsThemeConfirmation]);
+
     const openExportDialog = useCallback(() => setIsExportDialogVisible(true), []);
     const closeExportDialog = useCallback(() => setIsExportDialogVisible(false), []);
     const openImportDialog = useCallback(() => setIsImportDialogVisible(true), []);
@@ -151,13 +165,14 @@ const ThemesContent = () => {
     // generation also drops a gallery load still in flight so it can't land on
     // top of the freshly imported theme.
     const handleImportSuccess = useCallback(() => {
+        resetBoundDraft();
         setSubmittedTheme(null);
         sendAnalyticsEvent('theme_import');
         applyGenerationRef.current += 1;
         setActiveThemeId(null);
         setActivePresetIndex(null);
         setForcedPreviewMode(null);
-    }, []);
+    }, [resetBoundDraft]);
 
     const showThemeImportedToast = useCallback(() => {
         addToast({
@@ -183,6 +198,7 @@ const ThemesContent = () => {
         (preset: BrandPreset, index: number) => {
             // Invalidate any in-flight theme load so it can't overwrite this preset.
             applyGenerationRef.current += 1;
+            resetBoundDraft();
             setSubmittedTheme(null);
             applyBrandPreset(preset);
             sendAnalyticsEvent('theme_preset_select', parseRgbStringToHex(preset.brandColor));
@@ -193,7 +209,7 @@ const ThemesContent = () => {
             // nothing was imported — the "Theme imported" toast only belongs
             // to applying a gallery theme.
         },
-        [applyBrandPreset],
+        [applyBrandPreset, resetBoundDraft],
     );
 
     const performApplyTheme = useCallback(
@@ -206,6 +222,7 @@ const ThemesContent = () => {
                     return;
                 }
                 const gravityTheme = normalizeImportedTheme(parseJSON(payload), payload);
+                resetBoundDraft();
                 setSubmittedTheme(null);
                 importTheme(gravityTheme);
                 sendAnalyticsEvent('theme_apply', id);
@@ -230,10 +247,11 @@ const ThemesContent = () => {
                 showThemeApplyErrorToast();
             }
         },
-        [importTheme, showThemeImportedToast, showThemeApplyErrorToast, isMobile],
+        [importTheme, showThemeImportedToast, showThemeApplyErrorToast, isMobile, resetBoundDraft],
     );
 
     const handleStartFromScratch = useCallback(() => {
+        resetBoundDraft();
         setSubmittedTheme(null);
         sendAnalyticsEvent('theme_start_scratch');
         applyGenerationRef.current += 1;
@@ -242,7 +260,7 @@ const ThemesContent = () => {
         setActiveThemeId(null);
         setActivePresetIndex(null);
         setForcedPreviewMode(null);
-    }, [importTheme]);
+    }, [importTheme, resetBoundDraft]);
 
     const handleImportFromModal = useCallback(() => {
         setCommunityModalOpen(false);
@@ -386,10 +404,20 @@ const ThemesContent = () => {
         }
         parkedStateRestored.current = true;
         const isOAuthReturn = router.query[SUBMIT_RETURN_PARAM] === '1';
-        const parkedState = restoreSubmitReturn({
+        const snapshot = restoreSubmitReturn({
             signInFailed: router.query[SIGN_IN_FAILED_PARAM] === '1',
             reopen: isOAuthReturn,
         });
+        if (snapshot?.draft) {
+            setDraft({
+                ...snapshot.draft,
+                tags: snapshot.draft.tags.filter((tag): tag is ThemeTag =>
+                    THEME_TAGS.includes(tag as ThemeTag),
+                ),
+            });
+            setNeedsThemeConfirmation(snapshot.needsThemeConfirmation);
+        }
+        const parkedState = snapshot?.state;
         if (parkedState) {
             restoreState(parkedState);
             const theme = exportTheme({themeState: parkedState, format: 'json'});
@@ -407,6 +435,10 @@ const ThemesContent = () => {
         }
         setRestoreComplete(true);
     }, [router, restoreState]);
+
+    useEffect(() => {
+        if (restoreComplete && draft) saveSubmitDraft(draft, themeCreator, needsThemeConfirmation);
+    }, [draft, needsThemeConfirmation, restoreComplete, themeCreator]);
 
     useEffect(() => {
         if (restoreComplete && takeSubmitReopen()) {
@@ -577,6 +609,11 @@ const ThemesContent = () => {
             <ThemeSubmit
                 isOpen={isSubmitDialogVisible}
                 onClose={closeSubmitDialog}
+                draft={draft}
+                needsThemeConfirmation={needsThemeConfirmation}
+                onConfirmTheme={() => setNeedsThemeConfirmation(false)}
+                onUpdateDraft={setDraft}
+                onDiscardDraft={discardDraft}
                 onDone={handleSubmitDone}
                 onCreateTheme={handleStartFromScratch}
             />

@@ -2,15 +2,8 @@ import {SIGN_IN_FAILED_PARAM, SUBMIT_RETURN_PARAM} from '../../../api/themes/typ
 
 import type {ThemeCreatorState} from './types';
 
-// Survives the GitHub sign-in round trip of the submit dialog: the Themer
-// keeps its theme only in memory, so the whole editor state is parked in
-// sessionStorage before leaving and the dialog reopens on return
-// (`/themes?submitTheme=1`), or after a reload if sign-in was interrupted.
-// The saved revision is retained until another theme is explicitly loaded.
-// It keeps its unsaved-changes flag, so the restored editor stays guarded.
-// The exported theme JSON is not enough: custom
-// fonts keep their titles and links in `typography`, outside the theme.
-
+// A tab restores its own editor and form together. The shared draft supports a later
+// visit, while the full editor state preserves custom fonts and unsaved changes.
 const STATE_KEY = 'gravity-landing:theme-submit:state';
 const PULL_REQUEST_KEY = 'gravity-landing:theme-submit:pull-request';
 const REOPEN_KEY = 'gravity-landing:theme-submit:reopen';
@@ -39,21 +32,24 @@ function storage() {
 export function saveSubmitReturn(state: ThemeCreatorState): boolean {
     try {
         const store = storage();
-        if (!store) {
-            return false;
-        }
-        const json = JSON.stringify(state);
-        store.setItem(STATE_KEY, json);
-        return store.getItem(STATE_KEY) === json;
+        if (!store) return false;
+        const snapshot = parseSnapshot(store.getItem(STATE_KEY));
+        store.setItem(STATE_KEY, JSON.stringify({...snapshot, state}));
+        return true;
     } catch {
         return false;
     }
 }
 
 export function clearSubmitReturn() {
+    clearSubmitDraft();
     const store = storage();
-    store?.removeItem(STATE_KEY);
-    store?.removeItem(PULL_REQUEST_KEY);
+    try {
+        store?.removeItem(PULL_REQUEST_KEY);
+        store?.setItem(STATE_KEY, JSON.stringify({state: null, draft: null}));
+    } catch {
+        store?.removeItem(STATE_KEY);
+    }
 }
 
 const isPullRequestUrl = (url: string) =>
@@ -89,59 +85,29 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 // Checks the parts of a parked state the Themer reads without guards. Every
 // font of the theme must have its settings, or the font picker breaks.
-function parseParkedState(json: string): ThemeCreatorState | null {
-    try {
-        const value = JSON.parse(json) as Partial<ThemeCreatorState>;
-        const theme = value.gravityTheme;
-        if (
-            !isRecord(value) ||
-            !isRecord(theme) ||
-            !isRecord(theme.baseColors) ||
-            !isRecord(theme.privateColors) ||
-            !isRecord(theme.utilityColors) ||
-            !isRecord(theme.borders) ||
-            !isRecord(theme.typography) ||
-            !isRecord(theme.typography.fontFamilies) ||
-            !isRecord(value.paletteTokens) ||
-            !isRecord(value.borders) ||
-            !isRecord(value.typography) ||
-            !isRecord(value.typography.fontFamilies)
-        ) {
-            return null;
-        }
-        const fontSettings = value.typography.fontFamilies;
-        const fontsComplete = Object.keys(theme.typography.fontFamilies).every((key) =>
-            isRecord(fontSettings[key]),
-        );
-        return fontsComplete ? (value as ThemeCreatorState) : null;
-    } catch {
+function parseParkedState(value: unknown): ThemeCreatorState | null {
+    if (!isRecord(value)) return null;
+    const theme = value.gravityTheme;
+    if (
+        !isRecord(theme) ||
+        !isRecord(theme.baseColors) ||
+        !isRecord(theme.privateColors) ||
+        !isRecord(theme.utilityColors) ||
+        !isRecord(theme.borders) ||
+        !isRecord(theme.typography) ||
+        !isRecord(theme.typography.fontFamilies) ||
+        !isRecord(value.paletteTokens) ||
+        !isRecord(value.borders) ||
+        !isRecord(value.typography) ||
+        !isRecord(value.typography.fontFamilies)
+    ) {
         return null;
     }
-}
-
-// Retains the saved revision so repeated reloads can restore it safely.
-// Only an OAuth return reopens the submit dialog.
-// `signInFailed` marks a return where GitHub let the user in but the server
-// could not finish the sign-in: the reopened dialog reports it.
-export function restoreSubmitReturn({
-    signInFailed,
-    reopen,
-}: {
-    signInFailed: boolean;
-    reopen: boolean;
-}): ThemeCreatorState | null {
-    const store = storage();
-    if (!store) {
-        return null;
-    }
-    const stateJson = store.getItem(STATE_KEY);
-    if (reopen) {
-        store.setItem(REOPEN_KEY, '1');
-    }
-    if (reopen && signInFailed) {
-        store.setItem(SIGN_IN_FAILED_KEY, '1');
-    }
-    return stateJson ? parseParkedState(stateJson) : null;
+    const fontSettings = value.typography.fontFamilies;
+    const fontsComplete = Object.keys(theme.typography.fontFamilies).every((key) =>
+        isRecord(fontSettings[key]),
+    );
+    return fontsComplete ? (value as unknown as ThemeCreatorState) : null;
 }
 
 const DRAFT_KEY = 'gravity-landing:theme-submit:draft';
@@ -153,50 +119,99 @@ export interface StoredSubmitDraft {
     tags: string[];
 }
 
-function localStore() {
-    try {
-        return typeof window === 'undefined' ? null : window.localStorage;
-    } catch {
-        return null;
-    }
+interface SubmitSnapshot {
+    state: ThemeCreatorState | null;
+    draft: StoredSubmitDraft | null;
+    needsThemeConfirmation: boolean;
 }
 
-// The form text survives closing the dialog, reloads and coming back later;
-// it is dropped once the pull request is opened.
-export function loadSubmitDraft(): StoredSubmitDraft | null {
+function parseDraft(value: unknown): StoredSubmitDraft | null {
+    if (!isRecord(value) || typeof value.name !== 'string') return null;
+    return {
+        name: value.name,
+        descriptionEn: typeof value.descriptionEn === 'string' ? value.descriptionEn : '',
+        descriptionRu: typeof value.descriptionRu === 'string' ? value.descriptionRu : '',
+        tags: Array.isArray(value.tags)
+            ? value.tags.filter((tag): tag is string => typeof tag === 'string')
+            : [],
+    };
+}
+
+function parseSnapshot(raw: string | null): SubmitSnapshot | null {
+    if (!raw) return null;
     try {
-        const raw = localStore()?.getItem(DRAFT_KEY);
-        if (!raw) {
-            return null;
-        }
-        const value = JSON.parse(raw) as Partial<StoredSubmitDraft>;
-        const text = (field: unknown) => (typeof field === 'string' ? field : '');
+        const value: unknown = JSON.parse(raw);
+        if (!isRecord(value)) return null;
+        const state = parseParkedState('state' in value ? value.state : value);
+        const draft = parseDraft('draft' in value ? value.draft : value);
         return {
-            name: text(value.name),
-            descriptionEn: text(value.descriptionEn),
-            descriptionRu: text(value.descriptionRu),
-            tags: Array.isArray(value.tags)
-                ? value.tags.filter((tag): tag is string => typeof tag === 'string')
-                : [],
+            state,
+            draft,
+            needsThemeConfirmation: Boolean(draft && (!state || value.needsThemeConfirmation)),
         };
     } catch {
         return null;
     }
 }
 
-export function saveSubmitDraft(draft: StoredSubmitDraft) {
+export function restoreSubmitReturn({
+    signInFailed,
+    reopen,
+}: {
+    signInFailed: boolean;
+    reopen: boolean;
+}): SubmitSnapshot | null {
+    const store = storage();
+    let parked = null;
     try {
-        localStore()?.setItem(DRAFT_KEY, JSON.stringify(draft));
+        parked = parseSnapshot(store?.getItem(STATE_KEY) ?? null);
+        if (reopen) store?.setItem(REOPEN_KEY, '1');
+        if (reopen && signInFailed) store?.setItem(SIGN_IN_FAILED_KEY, '1');
+        if (parked?.draft) return parked;
+        const saved = parseSnapshot(window.localStorage.getItem(DRAFT_KEY));
+        // Legacy metadata had no revision. Keep its text, but require an explicit theme choice.
+        if (parked && saved?.draft && !saved.state) {
+            return {...parked, draft: saved.draft, needsThemeConfirmation: true};
+        }
+        return parked ?? saved;
     } catch {
-        // Storage full or disabled: the form just is not restored.
+        return parked;
+    }
+}
+
+export function saveSubmitDraft(
+    draft: StoredSubmitDraft,
+    state: ThemeCreatorState,
+    needsThemeConfirmation: boolean,
+) {
+    const raw = JSON.stringify({state, draft, needsThemeConfirmation});
+    try {
+        const store = storage();
+        // Reopening this tab must not replace a newer shared draft from another tab.
+        if (store?.getItem(STATE_KEY) === raw) return;
+        store?.setItem(STATE_KEY, raw);
+    } catch {
+        // The shared copy can still restore the complete revision on a later visit.
+    }
+    try {
+        window.localStorage.setItem(DRAFT_KEY, raw);
+    } catch {
+        // The tab copy can still restore the complete revision on reload.
     }
 }
 
 export function clearSubmitDraft() {
     try {
-        localStore()?.removeItem(DRAFT_KEY);
+        const store = storage();
+        const raw = store?.getItem(STATE_KEY);
+        if (!raw) return;
+        if (window.localStorage.getItem(DRAFT_KEY) === raw) {
+            window.localStorage.removeItem(DRAFT_KEY);
+        }
+        const snapshot = parseSnapshot(raw);
+        store?.setItem(STATE_KEY, JSON.stringify({state: snapshot?.state, draft: null}));
     } catch {
-        // Nothing to clear.
+        // Storage may be disabled.
     }
 }
 
