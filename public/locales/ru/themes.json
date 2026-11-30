@@ -369,6 +369,8 @@
   "submit_theme_field_tags_invalid-tags": "Выберите не больше 3 тегов из списка.",
   "submit_theme_other_submission_title": "Другая тема уже отправляется",
   "submit_theme_other_submission_message": "Завершите отправку в другой вкладке и попробуйте ещё раз.",
+  "submit_theme_error_storage_title": "Хранилище браузера недоступно",
+  "submit_theme_error_storage_message": "Разрешите сохранение данных или освободите место и повторите попытку в этой вкладке.",
   "submit_theme_error_receipt_title": "Отправка прервалась",
   "submit_theme_error_receipt_message": "Отправьте тему ещё раз.",
   "submit_theme_preview": "Предпросмотр карточки",

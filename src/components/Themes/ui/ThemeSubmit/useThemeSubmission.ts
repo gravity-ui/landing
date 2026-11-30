@@ -21,6 +21,7 @@ import {saveSubmitReturn, takeSignInFailed} from '../../lib/themeCreatorPersiste
 import {
     ACTIVE_JOB_KEY,
     API_BASE,
+    SubmissionStorageError,
     advanceSubmission,
     clearSubmission,
     loadSubmission,
@@ -82,6 +83,8 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
     const [state, setState] = React.useState<SubmissionState>({status: 'idle'});
     const [activeJob, setActiveJob] = React.useState<StoredSubmission | null>(null);
 
+    const preparedJob = React.useRef<StoredSubmission | null>(null);
+
     // Back from a GitHub sign-in that the server could not finish.
     React.useEffect(() => {
         if (isOpen && takeSignInFailed()) {
@@ -141,6 +144,7 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
                 credentials: 'same-origin',
             });
             if (response.ok) {
+                preparedJob.current = null;
                 setUser(null);
                 setActiveJob(null);
                 setState({status: 'idle'});
@@ -259,8 +263,12 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
                     });
                     return;
                 }
-            } catch {
+            } catch (error) {
                 if (controller.signal.aborted) {
+                    return;
+                }
+                if (error instanceof SubmissionStorageError) {
+                    setState({status: 'error', code: 'storage'});
                     return;
                 }
                 // A lost response is not a new submission. Resume the same durable job.
@@ -319,52 +327,72 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
             stepCount: SUBMISSION_STEP_COUNT,
         });
         try {
-            const response = await fetch(`${API_BASE}/submit`, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: {'Content-Type': 'application/json'},
-                body: requestBody,
-            });
-            const result = await response.json();
-            if (response.ok && typeof result.receipt === 'string') {
-                const job: StoredSubmission = {
+            let job = preparedJob.current;
+            if (
+                !job ||
+                job.userId !== user.id ||
+                job.requestFingerprint !== requestBody ||
+                job.expiresAt <= Date.now()
+            ) {
+                const response = await fetch(`${API_BASE}/submit`, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {'Content-Type': 'application/json'},
+                    body: requestBody,
+                });
+                const result = await response.json();
+                if (!response.ok || typeof result.receipt !== 'string') {
+                    if (response.status === 401 || result.code === 'session-expired') {
+                        setUser(null);
+                    }
+                    setState({
+                        status: 'error',
+                        code: response.status === 401 ? 'session-expired' : result.code || 'github',
+                        rejectedName: result.code === 'name-taken' ? draft.name : undefined,
+                        fields: result.fields,
+                    });
+                    return;
+                }
+                job = {
                     ...result,
                     userId: user.id,
                     dispatchAttempted: false,
                     requestFingerprint: requestBody,
-                };
-                // Both receipt and immutable canonical input are durable before dispatch starts.
-                const current = loadSubmission(activeKey);
-                if (current && current.userId === user.id && current.expiresAt > Date.now()) {
-                    if (current.requestFingerprint === job.requestFingerprint) {
-                        setActiveJob(current);
-                    } else {
-                        setState({status: 'error', code: 'other-submission'});
-                    }
+                } as StoredSubmission;
+                preparedJob.current = job;
+            }
+            // Both receipt and immutable canonical input are durable before dispatch starts.
+            const current = loadSubmission(activeKey);
+            if (current && current.userId === user.id && current.expiresAt > Date.now()) {
+                if (current.requestFingerprint === job.requestFingerprint) {
+                    setActiveJob(current);
                 } else {
-                    saveSubmission(activeKey, job);
-                    setActiveJob(job);
+                    setState({status: 'error', code: 'other-submission'});
                 }
             } else {
-                if (response.status === 401 || result.code === 'session-expired') {
-                    setUser(null);
-                }
-                setState({
-                    status: 'error',
-                    code: response.status === 401 ? 'session-expired' : result.code || 'github',
-                    rejectedName: result.code === 'name-taken' ? draft.name : undefined,
-                    fields: result.fields,
-                });
+                saveSubmission(activeKey, job);
+                setActiveJob(job);
             }
-        } catch {
-            setState({status: 'error', code: 'github'});
+
+            preparedJob.current = null;
+        } catch (error) {
+            setState({
+                status: 'error',
+                code: error instanceof SubmissionStorageError ? 'storage' : 'github',
+            });
         }
     }, [activeJob, fieldErrors, requestBody, user, activeKey, draft.name]);
 
     const reset = React.useCallback(() => {
         if (activeKey && activeJob) {
-            clearSubmission(activeKey, activeJob.receipt);
+            try {
+                clearSubmission(activeKey, activeJob.receipt);
+            } catch {
+                setState({status: 'error', code: 'storage'});
+                return;
+            }
         }
+        preparedJob.current = null;
         setActiveJob(null);
         setState({status: 'idle'});
     }, [activeKey, activeJob]);
@@ -373,16 +401,17 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
         state.status === 'error' && activeJob && activeJob.requestFingerprint !== requestBody,
     );
     // dispatchJob persists the flag before the request, so storage is fresher than activeJob.
-    const isJobDispatched = React.useMemo(
-        () =>
-            Boolean(
-                state.status === 'error' &&
-                    activeJob &&
-                    activeKey &&
-                    loadSubmission(activeKey, activeJob.receipt)?.dispatchAttempted,
-            ),
-        [state, activeJob, activeKey],
-    );
+    const isJobDispatched = React.useMemo(() => {
+        if (state.status !== 'error' || !activeJob || !activeKey) {
+            return false;
+        }
+        try {
+            return Boolean(loadSubmission(activeKey, activeJob.receipt)?.dispatchAttempted);
+        } catch {
+            // Keep the receipt until its dispatch state can be checked.
+            return true;
+        }
+    }, [state, activeJob, activeKey]);
     // A dispatched job has spent a daily attempt and the server finalizes the rendered input,
     // so it is kept until it completes or fails terminally. Only an undispatched job is dropped.
     React.useEffect(() => {

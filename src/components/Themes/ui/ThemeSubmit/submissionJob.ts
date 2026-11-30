@@ -17,19 +17,33 @@ export interface StoredSubmission {
     runId?: number;
 }
 
+export class SubmissionStorageError extends Error {}
+
 export function loadSubmission(key: string, receipt?: string): StoredSubmission | null {
-    const value = localStorage.getItem(key);
-    const job: StoredSubmission | null = value ? JSON.parse(value) : null;
-    return receipt === undefined || job?.receipt === receipt ? job : null;
+    try {
+        const value = localStorage.getItem(key);
+        const job: StoredSubmission | null = value ? JSON.parse(value) : null;
+        return receipt === undefined || job?.receipt === receipt ? job : null;
+    } catch {
+        throw new SubmissionStorageError();
+    }
 }
 
 export function saveSubmission(key: string, job: StoredSubmission) {
-    localStorage.setItem(key, JSON.stringify(job));
+    try {
+        localStorage.setItem(key, JSON.stringify(job));
+    } catch {
+        throw new SubmissionStorageError();
+    }
 }
 
 export function clearSubmission(key: string, receipt: string) {
     if (loadSubmission(key)?.receipt === receipt) {
-        localStorage.removeItem(key);
+        try {
+            localStorage.removeItem(key);
+        } catch {
+            throw new SubmissionStorageError();
+        }
     }
 }
 
