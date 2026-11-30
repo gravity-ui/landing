@@ -20,7 +20,7 @@ import {
     previousClosedPr,
     resolveSubmission,
 } from './github-pr';
-import {hashJobInput, isJobInputValid} from './job-input';
+import {hashJobInput, validatedJobPayload} from './job-input';
 import {
     UserSessionExpiredError,
     createUserOctokit,
@@ -79,7 +79,7 @@ async function authenticate(token: string, receipt: unknown) {
 
 export async function dispatchThemeJob(token: string, receipt: unknown, input: ThemeInput) {
     const {job} = await authenticate(token, receipt);
-    if (!isJobInputValid(input, job.themeHash)) {
+    if (!validatedJobPayload(input, job.themeHash)) {
         throw new ReceiptError('receipt-input');
     }
     const ci = createCiOctokit();

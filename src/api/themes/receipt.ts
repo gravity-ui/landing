@@ -4,13 +4,18 @@ import {SignJWT, jwtVerify} from 'jose';
 import type {JWTPayload} from 'jose';
 
 import {DISPATCH_WINDOW_MS} from './config';
-import type {UpstreamState} from './github-pr';
 
 const ISSUER = 'gravity-landing/themes';
 const AUDIENCE = 'theme-submission';
 export const RECEIPT_TTL_SECONDS = 24 * 60 * 60;
 
+export interface UpstreamState {
+    commitSha: string;
+    treeSha: string;
+}
+
 export interface ThemeJob {
+    version?: 2;
     id: string;
     userId: number;
     createdAt: number;
@@ -29,13 +34,11 @@ function receiptKey() {
     if (!secret || secret.length < 32) {
         throw new Error('Invalid THEMES_SESSION_SECRET');
     }
-    return new Uint8Array(
-        hkdfSync('sha256', secret, 'gravity-landing-themes', 'submission-receipt-v1', 32),
-    );
+    return new Uint8Array(hkdfSync('sha256', secret, 'gravity-landing-themes', 'submission-receipt-v1', 32));
 }
 
-export async function signReceipt(job: ThemeJob) {
-    return new SignJWT({...job})
+export async function signReceipt(job: ThemeJob & {previousPr: number}) {
+    return new SignJWT({...job, version: 2})
         .setProtectedHeader({alg: 'HS256', typ: 'JWT'})
         .setIssuer(ISSUER)
         .setAudience(AUDIENCE)
@@ -72,6 +75,7 @@ function isReceiptJobValid(job: ThemeJob, payload: JWTPayload) {
     return (
         /^[a-f0-9-]{36}$/.test(job.id) &&
         /^[a-f0-9]{64}$/.test(job.themeHash) &&
+        (job.version === undefined || (job.version === 2 && job.previousPr !== undefined)) &&
         (job.previousPr === undefined ||
             (Number.isSafeInteger(job.previousPr) && job.previousPr >= 0)) &&
         /^[a-f0-9]{40}$/.test(job.revision) &&
