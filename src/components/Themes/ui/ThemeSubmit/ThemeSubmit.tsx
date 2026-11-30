@@ -158,7 +158,11 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
     } else {
         const errorCode: SubmissionErrorCode | null = state.status === 'error' ? state.code : null;
         const buttonLabel =
-            state.status === 'error' ? t('submit_theme_retry_btn') : t('submit_theme_submit_btn');
+            state.status === 'error' && state.resumeReceipt
+                ? t('submit_theme_resume_previous')
+                : state.status === 'error'
+                ? t('submit_theme_retry_btn')
+                : t('submit_theme_submit_btn');
         main = (
             <ThemeSubmitForm
                 size={controlSize}
@@ -180,7 +184,12 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                 view="action"
                 size="xl"
                 // Retry of a dispatched job only resumes the rendered version, whatever the draft is now.
-                disabled={logoutStatus === 'pending' || (!isJobDispatched && !canSubmit)}
+                disabled={
+                    logoutStatus === 'pending' ||
+                    (!isJobDispatched &&
+                        !(state.status === 'error' && state.resumeReceipt) &&
+                        !canSubmit)
+                }
                 onClick={submit}
             >
                 {buttonLabel}
