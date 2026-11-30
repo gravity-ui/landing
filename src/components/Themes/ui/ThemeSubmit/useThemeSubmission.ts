@@ -17,9 +17,8 @@ import {
 } from '../../lib/submissionValidation';
 import {exportTheme} from '../../lib/themeCreatorExport';
 import {
-    loadSharedSubmissionResult,
+    loadSubmissionResult,
     saveSubmitReturn,
-    saveSubmittedPullRequest,
     sharedThemeResultKey,
     takeSignInFailed,
 } from '../../lib/themeCreatorPersistence';
@@ -76,7 +75,8 @@ type SubmissionState =
 export function useThemeSubmission(
     isOpen: boolean,
     draft: SubmissionDraft,
-    onSubmitted: (result: SubmittedTheme) => void,
+    onSubmitted: (result: SubmittedTheme | null) => void,
+    hasDraft = true,
 ) {
     const takenNames = useThemeNames(isOpen);
     const fieldErrors = React.useMemo(
@@ -95,6 +95,21 @@ export function useThemeSubmission(
     React.useEffect(() => () => preparation.current?.abort(), [user?.id]);
     const preparedJob = React.useRef<{job: StoredSubmission; reuseBefore: number} | null>(null);
 
+    const profileRequest = React.useRef<AbortController | null>(null);
+    const polling = React.useRef<AbortController | null>(null);
+    const accountId = React.useRef<number | null>(null);
+    const changeUser = React.useCallback((profile: GithubUser | null) => {
+        if (accountId.current !== (profile?.id ?? null)) {
+            preparation.current?.abort();
+            polling.current?.abort();
+            preparedJob.current = null;
+            setActiveJob(null);
+            setState({status: 'idle'});
+        }
+        accountId.current = profile?.id ?? null;
+        setUser((previous) => (previous?.id === profile?.id ? previous : profile));
+    }, []);
+
     // Back from a GitHub sign-in that the server could not finish.
     React.useEffect(() => {
         if (isOpen && takeSignInFailed()) {
@@ -105,22 +120,36 @@ export function useThemeSubmission(
     // The session is checked with the page, not on opening, so the dialog
     // opens straight on the right step.
     React.useEffect(() => {
-        const controller = new AbortController();
-        fetch(`${API_BASE}/auth/me`, {signal: controller.signal, credentials: 'same-origin'})
-            .then((response) => (response.ok ? response.json() : null))
-            .then((data: GithubUser | null) => {
-                if (data && Number.isSafeInteger(data.id) && data.id > 0) {
-                    setUser(data);
+        const refresh = async () => {
+            profileRequest.current?.abort();
+            const controller = new AbortController();
+            profileRequest.current = controller;
+            try {
+                const response = await fetch(`${API_BASE}/auth/me`, {
+                    signal: controller.signal,
+                    credentials: 'same-origin',
+                });
+                const profile = response.ok ? await response.json() : null;
+                if (!controller.signal.aborted && (response.ok || response.status === 401)) {
+                    changeUser(
+                        profile && Number.isSafeInteger(profile.id) && profile.id > 0
+                            ? profile
+                            : null,
+                    );
                 }
-                setUserLoading(false);
-            })
-            .catch(() => {
-                if (!controller.signal.aborted) {
-                    setUserLoading(false);
-                }
-            });
-        return () => controller.abort();
-    }, []);
+            } catch {
+                // A failed refresh does not establish a different account.
+            } finally {
+                if (!controller.signal.aborted) setUserLoading(false);
+            }
+        };
+        refresh();
+        window.addEventListener('focus', refresh);
+        return () => {
+            profileRequest.current?.abort();
+            window.removeEventListener('focus', refresh);
+        };
+    }, [changeUser]);
 
     const theme = React.useMemo(() => {
         try {
@@ -181,10 +210,8 @@ export function useThemeSubmission(
                 credentials: 'same-origin',
             });
             if (response.ok) {
-                preparedJob.current = null;
-                setUser(null);
-                setActiveJob(null);
-                setState({status: 'idle'});
+                profileRequest.current?.abort();
+                changeUser(null);
                 setLogoutStatus('idle');
                 return;
             }
@@ -192,28 +219,54 @@ export function useThemeSubmission(
             // The session may still be active after a lost response.
         }
         setLogoutStatus('error');
-    }, []);
+    }, [changeUser]);
 
     const [pollAttempt, retryPolling] = React.useReducer((value: number) => value + 1, 0);
     const activeKey = user ? `${ACTIVE_JOB_KEY}:${user.id}` : null;
     const resultKey = activeKey ? `${activeKey}:result` : null;
+    const themeKey = React.useMemo(
+        () => resultKey && theme && sharedThemeResultKey(resultKey, theme),
+        [resultKey, theme],
+    );
+    const draftKey = React.useMemo(
+        () => themeKey && requestBody && sharedThemeResultKey(themeKey, requestBody),
+        [themeKey, requestBody],
+    );
+    const publishedUrl = React.useRef<string | null>(null);
+    const publish = React.useCallback(
+        (result: SubmittedTheme | null) => {
+            if (!result && !publishedUrl.current) return;
+            publishedUrl.current = result?.url ?? null;
+            onSubmitted(result);
+        },
+        [onSubmitted],
+    );
     React.useEffect(() => {
-        if (!resultKey || !theme) return undefined;
-        const themeKey = sharedThemeResultKey(resultKey, theme);
+        if (!resultKey || !themeKey || !theme) {
+            publish(null);
+            return undefined;
+        }
         const restoreResult = () => {
-            const result = loadSharedSubmissionResult(resultKey, themeKey, theme);
-            if (result) {
-                saveSubmittedPullRequest(result.url, result.theme);
-                onSubmitted(result);
-            }
+            const result = loadSubmissionResult(
+                resultKey,
+                themeKey,
+                hasDraft ? draftKey : null,
+                requestBody,
+            );
+            publish(result ? {url: result.url, theme} : null);
         };
         restoreResult();
         const onStorage = (event: StorageEvent) => {
-            if (event.key === themeKey || event.key === resultKey) restoreResult();
+            if (
+                event.key === draftKey ||
+                event.key === resultKey ||
+                (!hasDraft && event.key?.startsWith(themeKey))
+            )
+                restoreResult();
         };
         window.addEventListener('storage', onStorage);
         return () => window.removeEventListener('storage', onStorage);
-    }, [resultKey, theme, onSubmitted]);
+    }, [resultKey, themeKey, draftKey, hasDraft, theme, requestBody, publish]);
 
     React.useEffect(() => {
         try {
@@ -227,15 +280,24 @@ export function useThemeSubmission(
         }
     }, [activeKey, user]);
     React.useEffect(() => {
-        if (!activeJob || !user || !activeKey || !resultKey) {
+        if (!activeJob || !user || activeJob.userId !== user.id || !activeKey || !resultKey) {
             return undefined;
         }
         try {
             window.sessionStorage.setItem(activeKey, activeJob.receipt);
+            const current = editor.current;
+            if (current.theme && current.requestBody && current.matchesDraft(activeJob)) {
+                const scope = sharedThemeResultKey(resultKey, current.theme);
+                window.sessionStorage.setItem(
+                    resultKey,
+                    sharedThemeResultKey(scope, current.requestBody),
+                );
+            }
         } catch {
             // Shared receipt discovery still works if the tab cannot remember its selection.
         }
         const controller = new AbortController();
+        polling.current = controller;
         let timer: ReturnType<typeof setTimeout>;
         let pollInterval = DISPATCH_POLL_INTERVAL_MS;
         let transportFailures = 0;
@@ -270,11 +332,18 @@ export function useThemeSubmission(
                 }
                 transportFailures = 0;
                 if (event.type === 'error' && event.code === 'session-expired') {
-                    setUser(null);
+                    profileRequest.current?.abort();
+                    changeUser(null);
                 }
                 if (event.type === 'done') {
-                    const result = completeSubmission(activeKey, activeJob, event.pullRequestUrl);
-                    if (result.theme === editor.current.theme) onSubmitted(result);
+                    const matches = editor.current.matchesDraft(activeJob);
+                    const result = completeSubmission(
+                        activeKey,
+                        activeJob,
+                        event.pullRequestUrl,
+                        matches ? editor.current.requestBody : null,
+                    );
+                    if (matches) publish(result);
                     setActiveJob(null);
                     setState({
                         status: 'success',
@@ -351,7 +420,7 @@ export function useThemeSubmission(
             clearTimeout(timer);
             document.removeEventListener('visibilitychange', resumeWhenVisible);
         };
-    }, [activeJob, user, activeKey, resultKey, pollAttempt, onSubmitted]);
+    }, [activeJob, user, activeKey, resultKey, pollAttempt, publish, changeUser]);
 
     const submit = React.useCallback(async () => {
         if (!user || !activeKey) {
@@ -421,7 +490,8 @@ export function useThemeSubmission(
                 if (controller.signal.aborted) return;
                 if (!response.ok || typeof result.receipt !== 'string') {
                     if (response.status === 401 || result.code === 'session-expired') {
-                        setUser(null);
+                        profileRequest.current?.abort();
+                        changeUser(null);
                     }
                     setState({
                         status: 'error',
@@ -464,7 +534,17 @@ export function useThemeSubmission(
                 code: error instanceof SubmissionStorageError ? 'storage' : 'github',
             });
         }
-    }, [activeJob, fieldErrors, requestBody, user, activeKey, draft.name, matchesDraft, state]);
+    }, [
+        activeJob,
+        fieldErrors,
+        requestBody,
+        user,
+        activeKey,
+        draft.name,
+        matchesDraft,
+        state,
+        changeUser,
+    ]);
 
     const reset = React.useCallback(() => {
         preparation.current?.abort();

@@ -57,66 +57,83 @@ export function clearSubmitReturn() {
 export const isPullRequestUrl = (url: string) =>
     /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/[1-9]\d*$/.test(url);
 
-export function saveSubmittedPullRequest(url: string, theme: string) {
+interface StoredResult {
+    url: string;
+    jobId?: string;
+}
+
+export function sharedThemeResultKey(key: string, value: string) {
+    return `${key}:${uuidv5(value, uuidv5.URL)}`;
+}
+
+export function saveSubmittedPullRequest(key: string, result: StoredResult) {
     try {
         const store = storage();
-        if (!store || !isPullRequestUrl(url)) return false;
-        store.setItem(PULL_REQUEST_KEY, JSON.stringify({url, theme}));
+        if (!store) return false;
+        store.setItem(PULL_REQUEST_KEY, JSON.stringify({key, ...result}));
         return true;
     } catch {
         return false;
     }
 }
 
-// One small URL per account and theme. Metadata edits do not change the submitted theme.
-export function sharedThemeResultKey(key: string, theme: string) {
-    return `${key}:${uuidv5(theme, uuidv5.URL)}`;
-}
-
-export function saveSharedSubmissionResult(key: string, url: string) {
+export function saveSharedSubmissionResult(key: string, result: StoredResult) {
     try {
-        window.localStorage.setItem(key, url);
+        window.localStorage.setItem(key, JSON.stringify(result));
         return true;
     } catch {
         return false;
     }
 }
 
-export function loadSharedSubmissionResult(key: string, themeKey: string, theme: string) {
+function parseResult(raw: string | null): StoredResult | null {
+    if (!raw) return null;
+    const value = JSON.parse(raw);
+    return isRecord(value) && typeof value.url === 'string' && isPullRequestUrl(value.url)
+        ? {url: value.url, jobId: typeof value.jobId === 'string' ? value.jobId : undefined}
+        : null;
+}
+
+export function loadSubmissionResult(
+    accountResultKey: string,
+    themeKey: string,
+    draftKey: string | null,
+    fingerprint: string | null,
+) {
+    let selected = draftKey;
     try {
-        const url = window.localStorage.getItem(themeKey);
-        if (url && isPullRequestUrl(url)) return {url, theme};
-        // Earlier versions kept the full submission fingerprint in one account slot.
-        const raw = window.localStorage.getItem(key);
-        const result = raw ? JSON.parse(raw) : null;
+        // After Done clears the form, only this tab's selection may identify its draft.
+        selected ??= storage()?.getItem(accountResultKey) ?? null;
+        const raw = storage()?.getItem(PULL_REQUEST_KEY);
+        const tabKey = raw && JSON.parse(raw)?.key;
         if (
-            result &&
-            typeof result.url === 'string' &&
-            isPullRequestUrl(result.url) &&
-            typeof result.fingerprint === 'string' &&
-            JSON.stringify(JSON.parse(result.fingerprint).theme, null, 2) === theme
+            typeof tabKey === 'string' &&
+            tabKey.startsWith(themeKey + ':') &&
+            (!selected || tabKey === selected)
         ) {
-            return {url: result.url, theme};
+            const result = parseResult(raw);
+            if (result) return result;
         }
     } catch {
-        // The tab copy remains available if the shared store cannot be read.
+        // The account-scoped shared record can still be read.
+    }
+    try {
+        if (selected?.startsWith(themeKey + ':')) {
+            const result = parseResult(window.localStorage.getItem(selected));
+            if (result) return result;
+        }
+        // Old account records with a full fingerprint still identify the exact draft.
+        const raw = window.localStorage.getItem(accountResultKey);
+        if (raw && fingerprint && JSON.parse(raw)?.fingerprint === fingerprint)
+            return parseResult(raw);
+        if (!draftKey) {
+            const url = window.localStorage.getItem(themeKey);
+            if (url && isPullRequestUrl(url)) return {url};
+        }
+    } catch {
+        // An unreadable or ambiguous legacy result cannot identify this submission.
     }
     return null;
-}
-
-export function loadSubmittedPullRequest(theme: string): string | null {
-    try {
-        const value = storage()?.getItem(PULL_REQUEST_KEY);
-        const result: unknown = value ? JSON.parse(value) : null;
-        return isRecord(result) &&
-            result.theme === theme &&
-            typeof result.url === 'string' &&
-            isPullRequestUrl(result.url)
-            ? result.url
-            : null;
-    } catch {
-        return null;
-    }
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>

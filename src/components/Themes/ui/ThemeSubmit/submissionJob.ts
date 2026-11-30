@@ -1,3 +1,5 @@
+import {v5 as uuidv5} from 'uuid';
+
 import {SUBMISSION_STEP} from '../../../../api/themes/types';
 import type {SubmissionEvent, ThemeInput} from '../../../../api/themes/types';
 import {
@@ -115,25 +117,34 @@ export function clearSubmission(key: string, receipt: string) {
     }
 }
 
-export function completeSubmission(key: string, job: StoredSubmission, url: string) {
+export function completeSubmission(
+    key: string,
+    job: StoredSubmission,
+    url: string,
+    matchedFingerprint?: string | null,
+) {
     // The canonical payload also identifies jobs prepared before fingerprints were stored.
     let payload = job.input.payload;
-    if (job.requestFingerprint) {
+    const fingerprint = job.requestFingerprint || matchedFingerprint;
+    if (fingerprint) {
         try {
-            payload = JSON.parse(job.requestFingerprint).theme ?? payload;
+            payload = JSON.parse(fingerprint).theme ?? payload;
         } catch {
             // The server already confirmed the canonical input for this receipt.
         }
     }
     const theme = JSON.stringify(payload, null, 2);
     const themeKey = sharedThemeResultKey(`${key}:result`, theme);
-    const sessionSaved = saveSubmittedPullRequest(url, theme);
-    const sharedSaved = saveSharedSubmissionResult(themeKey, url);
+    const jobId = uuidv5(job.receipt, uuidv5.URL);
+    const draftKey = sharedThemeResultKey(themeKey, fingerprint || job.receipt);
+    const record = {url, jobId};
+    const sessionSaved = saveSubmittedPullRequest(draftKey, record);
+    const sharedSaved = saveSharedSubmissionResult(draftKey, record);
     if (sessionSaved || sharedSaved) {
         try {
             clearSubmission(key, job.receipt);
             // Removing the receipt can free the space needed by the shared URL.
-            if (!sharedSaved) saveSharedSubmissionResult(themeKey, url);
+            if (!sharedSaved) saveSharedSubmissionResult(draftKey, record);
         } catch {
             // A remaining receipt reconciles the same PR after reload.
         }
