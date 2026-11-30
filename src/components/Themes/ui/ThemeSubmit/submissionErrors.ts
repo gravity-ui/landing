@@ -1,4 +1,4 @@
-import type {SubmissionErrorCode} from './useThemeSubmission';
+import type {SubmissionErrorCode} from './types';
 
 export const ERROR_KEYS: Record<SubmissionErrorCode, {title: string; message: string}> = {
     'receipt-expired': {

@@ -5,7 +5,6 @@ import {
     SUBMISSION_STEP_COUNT,
     SUBMIT_RETURN_PARAM,
 } from '../../../../api/themes/types';
-import type {SubmissionErrorCode as ServerSubmissionErrorCode} from '../../../../api/themes/types';
 import {allowNextPageUnload} from '../../../../hooks/useOnLeavePageConfirmation';
 import {useThemeNames} from '../../gallery';
 import {toThemeId} from '../../gallery/schema';
@@ -32,7 +31,7 @@ import {
     saveSubmission,
 } from './submissionJob';
 import type {StoredSubmission} from './submissionJob';
-import type {SubmittedTheme} from './types';
+import type {SubmissionErrorCode, SubmittedTheme} from './types';
 
 // Fast polling only while the dispatched run is not found yet.
 const DISPATCH_POLL_INTERVAL_MS = 2000;
@@ -41,13 +40,6 @@ const RENDERING_POLL_INTERVAL_MS = 10000;
 // Network errors and proxy error pages are retried with backoff, then shown as a GitHub error.
 const MAX_TRANSPORT_FAILURES = 5;
 const MAX_TRANSPORT_BACKOFF_MS = 60000;
-
-// 'run-invalid' is recovered by the polling loop and never shown.
-export type SubmissionErrorCode =
-    | Exclude<ServerSubmissionErrorCode, 'run-invalid'>
-    | 'sign-in'
-    | 'storage'
-    | 'other-submission';
 
 export interface GithubUser {
     id: number;
