@@ -5,13 +5,11 @@ import {
     isValueWithReference,
     parseCSS,
     parseJSON,
-    updateBaseColor,
 } from '@gravity-ui/uikit-themer';
 import React from 'react';
 
 import {useThemeCreatorMethods} from '../hooks';
 
-import {DEFAULT_BRAND_COLORS} from './constants';
 import {normalizeImportedTheme} from './normalizeImportedTheme';
 
 const getThemeFromJson = (userString: string) => {
@@ -56,20 +54,7 @@ export function useImportTheme({onImportError, onImportSuccess}: UseImportThemeP
             const importStrategy = isJSON(userInput) ? getThemeFromJson : getThemeFromCss;
 
             try {
-                let theme = importStrategy(userInput);
-
-                if (!theme.baseColors.brand) {
-                    theme = updateBaseColor({
-                        theme,
-                        colorToken: 'brand',
-                        value: {
-                            light: DEFAULT_BRAND_COLORS[0],
-                            dark: DEFAULT_BRAND_COLORS[0],
-                        },
-                    });
-                }
-
-                importTheme(theme);
+                importTheme(importStrategy(userInput));
             } catch (error) {
                 onImportError?.(error instanceof Error ? error.message : undefined);
                 return;
