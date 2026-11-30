@@ -1,5 +1,6 @@
 import {SUBMISSION_STEP} from '../../../../api/themes/types';
 import type {SubmissionEvent, ThemeInput} from '../../../../api/themes/types';
+import {isPullRequestUrl} from '../../lib/themeCreatorPersistence';
 
 import {ERROR_KEYS} from './submissionErrors';
 
@@ -12,7 +13,7 @@ export interface StoredSubmission {
     expiresAt: number;
     dispatchAttempted: boolean;
     userId: number;
-    requestFingerprint: string;
+    requestFingerprint?: string;
     // Workflow run reported by the server; sent back so it does not search for the run again.
     runId?: number;
 }
@@ -64,7 +65,9 @@ function isSubmissionEvent(value: unknown): value is SubmissionEvent {
             );
         case 'done':
             return (
-                typeof event.pullRequestUrl === 'string' && isFiniteNumber(event.pullRequestNumber)
+                typeof event.pullRequestUrl === 'string' &&
+                isPullRequestUrl(event.pullRequestUrl) &&
+                isFiniteNumber(event.pullRequestNumber)
             );
         case 'error':
             return (
