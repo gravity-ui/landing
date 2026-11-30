@@ -35,6 +35,8 @@ export type SubmissionErrorCode =
 export interface SubmissionFailure {
     code: SubmissionErrorCode;
     forkUrl?: string;
+    retryWithNewReceipt?: true;
+    existingPullRequestUrl?: string;
     fields?: SubmissionFieldErrors;
 }
 

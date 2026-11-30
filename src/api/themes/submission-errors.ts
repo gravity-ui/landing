@@ -1,6 +1,6 @@
 import {InvalidRunIdError, WorkflowInputTooLargeError} from './ci';
 import {SubmissionMetadataError, SubmissionValidationError} from './gallery-files';
-import {ForkOutdatedError} from './github-pr';
+import {ExistingSubmissionConflict, ForkOutdatedError} from './github-pr';
 import {UserSessionExpiredError} from './oauth';
 import {QuotaSearchExhaustedError} from './quota';
 import {ReceiptError} from './receipt';
@@ -20,6 +20,14 @@ export function submissionError(error: unknown): SubmissionFailure {
                 error.message === 'receipt-expired' || error.message === 'dispatch-expired'
                     ? 'receipt-expired'
                     : 'receipt-invalid',
+        };
+    }
+    if (error instanceof ExistingSubmissionConflict) {
+        return {
+            code: 'name-taken',
+            fields: {name: 'name-taken'},
+            existingPullRequestUrl: error.pullRequestUrl,
+            retryWithNewReceipt: true,
         };
     }
     if (error instanceof ForkOutdatedError) {

@@ -8,6 +8,7 @@ import {GALLERY_DIR, PREVIEWS_DIR, UPSTREAM_BRANCH, UPSTREAM_OWNER, UPSTREAM_REP
 import type {GalleryFile} from './gallery-files';
 import type {GithubProfile} from './oauth';
 import {getErrorStatus} from './oauth';
+import {pullRequestProof} from './receipt';
 import type {ThemeJob, UpstreamState} from './receipt';
 
 const upstream = {owner: UPSTREAM_OWNER, repo: UPSTREAM_REPO};
@@ -307,30 +308,73 @@ async function findPullRequest(octokit: Octokit, profile: GithubProfile, branch:
     return pr;
 }
 
-async function matchesGalleryFiles(octokit: Octokit, number: number, files: GalleryFile[]) {
+type SubmissionPr = NonNullable<Awaited<ReturnType<typeof findPullRequest>>>;
+
+function proofMarker(job: ThemeJob, headRepository: string, branch: string, sha: string) {
+    const target = `${upstream.owner}/${upstream.repo}:${UPSTREAM_BRANCH}`.toLowerCase();
+    const head = `${headRepository.toLowerCase()}:${branch}`;
+    return `<!-- themer-pr-v1:${pullRequestProof(job, target, head, sha)} -->`;
+}
+
+export class ExistingSubmissionConflict extends Error {
+    readonly pullRequestUrl: string;
+
+    constructor(pullRequestUrl: string) {
+        super('Existing submission differs from the rendered files');
+        this.pullRequestUrl = pullRequestUrl;
+    }
+}
+
+async function matchesGalleryFiles(
+    octokit: Octokit,
+    pr: SubmissionPr,
+    files: GalleryFile[],
+    job: ThemeJob,
+) {
     // One extra entry also detects a diff larger than this page.
     const {data} = await octokit.pulls.listFiles({
         ...upstream,
-        pull_number: number,
+        pull_number: pr.number,
         per_page: files.length + 1,
     });
-    return (
-        data.length === files.length &&
-        files.every(({path, content}) => {
-            const bytes = typeof content === 'string' ? Buffer.from(content) : content;
-            const blob = createHash('sha1')
-                .update(`blob ${bytes.length}\0`)
-                .update(new Uint8Array(bytes))
-                .digest('hex');
-            return data.some(
-                (file) => file.filename === path && file.status === 'added' && file.sha === blob,
-            );
-        })
-    );
+    if (data.length !== files.length) {
+        return false;
+    }
+    let changedPreview = false;
+    for (const {path, content} of files) {
+        const entry = data.find((file) => file.filename === path && file.status === 'added');
+        if (!entry) {
+            return false;
+        }
+        const bytes = typeof content === 'string' ? Buffer.from(content) : content;
+        const blob = createHash('sha1')
+            .update(`blob ${bytes.length}\0`)
+            .update(new Uint8Array(bytes))
+            .digest('hex');
+        if (entry.sha !== blob) {
+            if (typeof content === 'string') {
+                return false;
+            }
+            changedPreview = true;
+        }
+    }
+    if (changedPreview) {
+        const headRepository = pr.head.repo?.full_name;
+        const marker = headRepository && proofMarker(job, headRepository, pr.head.ref, pr.head.sha);
+        if (!marker || !pr.body?.split('\n').includes(marker)) {
+            throw new ExistingSubmissionConflict(pr.html_url);
+        }
+        // listFiles reads the live PR; only reuse the head the server originally attested.
+        const {data: latest} = await octokit.pulls.get({...upstream, pull_number: pr.number});
+        if (latest.head.sha !== pr.head.sha) {
+            throw new Error('Submission pull request changed externally');
+        }
+    }
+    return true;
 }
 
-function contentBranch(themeId: string, themeHash: string, previousPr: number) {
-    const branch = `theme/${themeId}-${themeHash}`;
+function contentBranch(themeId: string, branchKey: string, previousPr: number) {
+    const branch = `theme/${themeId}-${branchKey}`;
     return previousPr ? `${branch}-after-${previousPr}` : branch;
 }
 
@@ -363,21 +407,38 @@ export async function resolveSubmission(
     files: GalleryFile[],
 ) {
     const prefix = `theme/${themeId}-`;
-    const branch = contentBranch(themeId, job.themeHash, job.previousPr ?? 0);
-    // A pre-upgrade receipt may already have a PR under its job id, including a merged PR.
-    const legacy =
-        job.previousPr === undefined
-            ? await findPullRequest(octokit, profile, `${prefix}${job.id}`)
-            : undefined;
-    const pr = legacy ?? (await findPullRequest(octokit, profile, branch));
+    // Old instances finalize pre-content receipts on job.id.
+    const key = job.previousPr === undefined ? job.id : job.themeHash;
+    const branch = contentBranch(themeId, key, job.previousPr ?? 0);
+    let pr = await findPullRequest(octokit, profile, branch);
+    if (!pr && key !== job.themeHash) {
+        const shared = await findPullRequest(
+            octokit,
+            profile,
+            contentBranch(themeId, job.themeHash, 0),
+        );
+        if (shared?.state === 'open' || shared?.merged_at) {
+            pr = shared;
+        }
+    }
     if (pr) {
-        if (!(await matchesGalleryFiles(octokit, pr.number, files))) {
-            throw new Error('Submission pull request changed externally');
+        if (!(await matchesGalleryFiles(octokit, pr, files, job))) {
+            throw new ExistingSubmissionConflict(pr.html_url);
         }
         return {branch, pr};
     }
 
-    // Legacy heads use random receipt ids. Include PRs closed while this receipt was in flight.
+    return {branch, pr: await findLegacySubmission(octokit, profile, prefix, job, files)};
+}
+
+async function findLegacySubmission(
+    octokit: Octokit,
+    profile: GithubProfile,
+    prefix: string,
+    job: ThemeJob,
+    files: GalleryFile[],
+) {
+    // A fresh submission must never adopt another receipt's closed, unmerged PR.
     const since = Math.floor(job.createdAt / 1000) * 1000;
     for (const state of ['open', 'closed'] as const) {
         const pages = octokit.paginate.iterator(octokit.pulls.list, {
@@ -391,22 +452,23 @@ export async function resolveSubmission(
         for await (const {data} of pages) {
             for (const candidate of data) {
                 if (state === 'closed' && Date.parse(candidate.updated_at) < since) {
-                    return {branch, pr: null};
+                    return null;
                 }
                 if (
-                    (!candidate.closed_at || Date.parse(candidate.closed_at) >= since) &&
+                    (candidate.state === 'open' ||
+                        (candidate.merged_at && Date.parse(candidate.merged_at) >= since)) &&
                     candidate.user?.id === profile.id &&
                     candidate.head.repo?.owner.id === profile.id &&
                     candidate.head.ref.startsWith(prefix) &&
                     /^[a-f0-9-]{36}$/.test(candidate.head.ref.slice(prefix.length)) &&
-                    (await matchesGalleryFiles(octokit, candidate.number, files))
+                    (await matchesGalleryFiles(octokit, candidate, files, job))
                 ) {
-                    return {branch, pr: candidate};
+                    return candidate;
                 }
             }
         }
     }
-    return {branch, pr: null};
+    return null;
 }
 
 export async function openPullRequest({
@@ -416,6 +478,7 @@ export async function openPullRequest({
     profile,
     branch,
     commitSha,
+    job,
 }: {
     octokit: Octokit;
     fork: ForkRef;
@@ -423,6 +486,7 @@ export async function openPullRequest({
     profile: GithubProfile;
     branch: string;
     commitSha: string;
+    job: ThemeJob;
 }) {
     const head = `${fork.owner}:${branch}`;
     const reconcile = async () => {
@@ -448,7 +512,10 @@ export async function openPullRequest({
             base: UPSTREAM_BRANCH,
             head,
             title: getPullRequestTitle(metadata),
-            body: getPullRequestBody({metadata, login: profile.login, fork, commitSha}),
+            body: [
+                getPullRequestBody({metadata, login: profile.login, fork, commitSha}),
+                proofMarker(job, `${fork.owner}/${fork.repo}`, branch, commitSha),
+            ].join('\n\n'),
             maintainer_can_modify: true,
         });
         if (data.head.sha !== commitSha) {
