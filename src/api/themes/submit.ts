@@ -13,7 +13,13 @@ import {
 } from './ci';
 import {DISPATCH_RECONCILIATION_MS, DISPATCH_WINDOW_MS} from './config';
 import {buildGalleryFiles} from './gallery-files';
-import {commitGalleryFiles, findMergedSubmission, openPullRequest, prepareFork} from './github-pr';
+import {
+    commitGalleryFiles,
+    openPullRequest,
+    prepareFork,
+    previousClosedPr,
+    resolveSubmission,
+} from './github-pr';
 import {hashJobInput, isJobInputValid} from './job-input';
 import {
     UserSessionExpiredError,
@@ -30,14 +36,20 @@ import type {SubmissionEvent, ThemeInput} from './types';
 // Preparation has no external write or quota charge: save its response before dispatch.
 export async function submitTheme(token: string, body: unknown) {
     const config = ciConfig();
-    const {profile, metadata, payload, upstreamState} = await validateThemeSubmission(token, body);
+    const {octokit, profile, metadata, payload, upstreamState} = await validateThemeSubmission(
+        token,
+        body,
+    );
+    const themeHash = hashJobInput(metadata, payload);
+    const previousPr = await previousClosedPr(octokit, profile, metadata.id, themeHash);
     const createdAt = Date.now();
     const job = {
         id: submissionJobId(profile.id, randomUUID()),
         userId: profile.id,
         createdAt,
         dispatchBefore: createdAt + DISPATCH_WINDOW_MS,
-        themeHash: hashJobInput(metadata, payload),
+        themeHash,
+        previousPr,
         revision: config.revision,
         repository: `${config.owner}/${config.repo}`,
         rendererTag: config.tag,
@@ -137,15 +149,21 @@ export async function finalizeThemeJob(
     }
     const {metadata, payload} = result.input;
     const files = buildGalleryFiles({metadata, payload, previews: result.previews});
-    const branch = `theme/${metadata.id}-${job.id}`;
-    const merged = await findMergedSubmission(octokit, profile, branch, files);
-    if (merged) {
-        return {type: 'done', pullRequestUrl: merged.url, pullRequestNumber: merged.number};
+    const {branch, pr: existing} = await resolveSubmission(
+        octokit,
+        profile,
+        metadata.id,
+        job,
+        files,
+    );
+    if (existing) {
+        return {
+            type: 'done',
+            pullRequestUrl: existing.html_url,
+            pullRequestNumber: existing.number,
+        };
     }
-    const fork = await prepareFork(octokit);
-    if (fork.owner.toLowerCase() !== profile.login.toLowerCase()) {
-        throw new Error('Fork ownership mismatch');
-    }
+    const fork = await prepareFork(octokit, profile);
     const commitSha = await commitGalleryFiles({
         octokit,
         fork,

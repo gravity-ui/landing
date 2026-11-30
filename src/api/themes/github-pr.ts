@@ -8,6 +8,7 @@ import {GALLERY_DIR, PREVIEWS_DIR, UPSTREAM_BRANCH, UPSTREAM_OWNER, UPSTREAM_REP
 import type {GalleryFile} from './gallery-files';
 import type {GithubProfile} from './oauth';
 import {getErrorStatus} from './oauth';
+import type {ThemeJob} from './receipt';
 
 const upstream = {owner: UPSTREAM_OWNER, repo: UPSTREAM_REPO};
 
@@ -64,8 +65,14 @@ export interface ForkRef {
 }
 
 // Forks the upstream into the user's account (or reuses the fork) and syncs it.
-export async function prepareFork(octokit: Octokit): Promise<ForkRef> {
+export async function prepareFork(octokit: Octokit, profile: GithubProfile): Promise<ForkRef> {
     const {data} = await octokit.repos.createFork({...upstream, default_branch_only: true});
+    if (
+        data.owner.id !== profile.id ||
+        data.owner.login.toLowerCase() !== profile.login.toLowerCase()
+    ) {
+        throw new Error('Fork ownership mismatch');
+    }
     const fork = {owner: data.owner.login, repo: data.name, defaultBranch: data.default_branch};
 
     // Forking is asynchronous on GitHub's side: wait until the branch exists.
@@ -138,7 +145,7 @@ function getPullRequestTitle(metadata: ThemeMetadata) {
     return `feat(themes): add ${name || metadata.id} theme`;
 }
 
-// A deterministic branch per receipt; never overwrite existing branch contents.
+// Creating the shared ref is atomic in the fork, including across Landing instances.
 export async function commitGalleryFiles({
     octokit,
     fork,
@@ -173,11 +180,13 @@ export async function commitGalleryFiles({
             return {path: file.path, mode: '100644' as const, type: 'blob' as const, sha: blob.sha};
         }),
     );
-    const {data: newTree} = await octokit.git.createTree({
-        ...repo,
-        ...(state.treeSha === EMPTY_TREE_SHA ? {} : {base_tree: state.treeSha}),
-        tree,
-    });
+    const createTree = (baseTree: string) =>
+        octokit.git.createTree({
+            ...repo,
+            ...(baseTree === EMPTY_TREE_SHA ? {} : {base_tree: baseTree}),
+            tree,
+        });
+    const {data: newTree} = await createTree(state.treeSha);
     const {data: commit} = await octokit.git.createCommit({
         ...repo,
         message: getCommitMessage(metadata),
@@ -185,33 +194,53 @@ export async function commitGalleryFiles({
         parents: [state.commitSha],
     });
 
-    // GitHub answers 404 when the branch would bring workflow changes the fork
-    // does not have yet.
-    const rethrow = async (error: unknown): Promise<never> => {
-        if (getErrorStatus(error) === 404 && (await isForkBehind(octokit, fork))) {
-            throw new ForkOutdatedError(fork);
-        }
-        throw error;
-    };
-
     try {
         await octokit.git.createRef({...repo, ref: `refs/heads/${branch}`, sha: commit.sha});
         return commit.sha;
     } catch (error) {
-        if (getErrorStatus(error) !== 422) {
-            await rethrow(error);
+        const status = getErrorStatus(error);
+        if (status === 404 && (await isForkBehind(octokit, fork))) {
+            throw new ForkOutdatedError(fork);
         }
-        const {data: existing} = await octokit.git.getRef({...repo, ref: `heads/${branch}`});
+        if (status !== undefined && status < 500 && status !== 409 && status !== 422) {
+            throw error;
+        }
+        // A concurrent creator or a lost response can leave the ref at the winning commit.
+        const {data: existing} = await octokit.git
+            .getRef({...repo, ref: `heads/${branch}`})
+            .catch((readError: unknown) => {
+                throw getErrorStatus(readError) === 404 ? error : readError;
+            });
         const {data: existingCommit} = await octokit.git.getCommit({
             ...repo,
             commit_sha: existing.object.sha,
         });
         if (
-            existingCommit.tree.sha !== newTree.sha ||
             existingCommit.message !== getCommitMessage(metadata) ||
-            existingCommit.parents.length !== 1 ||
-            existingCommit.parents[0].sha !== state.commitSha
+            existingCommit.parents.length !== 1
         ) {
+            throw new Error('Submission branch has external changes; refusing to overwrite');
+        }
+        let expectedTree = newTree.sha;
+        const parent = existingCommit.parents[0].sha;
+        if (parent !== state.commitSha) {
+            // Another receipt may have observed a different upstream snapshot.
+            const {data: comparison} = await octokit.repos.compareCommitsWithBasehead({
+                ...upstream,
+                basehead: `${parent}...${UPSTREAM_BRANCH}`,
+            });
+            if (comparison.merge_base_commit.sha !== parent) {
+                throw new Error('Submission branch has a non-upstream parent');
+            }
+            const parentTree = comparison.merge_base_commit.commit.tree.sha;
+            if (
+                await isThemeNameTaken(octokit, {commitSha: parent, treeSha: parentTree}, metadata)
+            ) {
+                throw new Error('Submission branch replaces an existing theme');
+            }
+            expectedTree = (await createTree(parentTree)).data.sha;
+        }
+        if (existingCommit.tree.sha !== expectedTree) {
             throw new Error('Submission branch has external changes; refusing to overwrite');
         }
         return existing.object.sha;
@@ -292,9 +321,10 @@ async function matchesGalleryFiles(octokit: Octokit, number: number, files: Gall
     return (
         data.length === files.length &&
         files.every(({path, content}) => {
+            const bytes = typeof content === 'string' ? Buffer.from(content) : content;
             const blob = createHash('sha1')
-                .update(`blob ${Buffer.byteLength(content)}\0`)
-                .update(typeof content === 'string' ? content : new Uint8Array(content))
+                .update(`blob ${bytes.length}\0`)
+                .update(new Uint8Array(bytes))
                 .digest('hex');
             return data.some(
                 (file) => file.filename === path && file.status === 'added' && file.sha === blob,
@@ -303,20 +333,84 @@ async function matchesGalleryFiles(octokit: Octokit, number: number, files: Gall
     );
 }
 
-export async function findMergedSubmission(
+function contentBranch(themeId: string, themeHash: string, previousPr: number) {
+    const branch = `theme/${themeId}-${themeHash}`;
+    return previousPr ? `${branch}-after-${previousPr}` : branch;
+}
+
+// Freeze the choice on the receipt: closing a PR cannot redirect a pending finalize to a new PR.
+export async function previousClosedPr(
     octokit: Octokit,
     profile: GithubProfile,
-    branch: string,
+    themeId: string,
+    themeHash: string,
+) {
+    let previous = 0;
+    for (;;) {
+        const pr = await findPullRequest(
+            octokit,
+            profile,
+            contentBranch(themeId, themeHash, previous),
+        );
+        if (!pr || pr.state === 'open' || pr.merged_at) {
+            return previous;
+        }
+        previous = pr.number;
+    }
+}
+
+export async function resolveSubmission(
+    octokit: Octokit,
+    profile: GithubProfile,
+    themeId: string,
+    job: ThemeJob,
     files: GalleryFile[],
 ) {
-    const pr = await findPullRequest(octokit, profile, branch);
-    if (!pr?.merged_at) {
-        return null;
+    const prefix = `theme/${themeId}-`;
+    const branch = contentBranch(themeId, job.themeHash, job.previousPr ?? 0);
+    // A pre-upgrade receipt may already have a PR under its job id, including a merged PR.
+    const legacy =
+        job.previousPr === undefined
+            ? await findPullRequest(octokit, profile, `${prefix}${job.id}`)
+            : undefined;
+    const pr = legacy ?? (await findPullRequest(octokit, profile, branch));
+    if (pr) {
+        if (!(await matchesGalleryFiles(octokit, pr.number, files))) {
+            throw new Error('Submission pull request changed externally');
+        }
+        return {branch, pr};
     }
-    if (!(await matchesGalleryFiles(octokit, pr.number, files))) {
-        throw new Error('Submission pull request changed externally');
+
+    // Legacy heads use random receipt ids. Include PRs closed while this receipt was in flight.
+    const since = Math.floor(job.createdAt / 1000) * 1000;
+    for (const state of ['open', 'closed'] as const) {
+        const pages = octokit.paginate.iterator(octokit.pulls.list, {
+            ...upstream,
+            base: UPSTREAM_BRANCH,
+            state,
+            sort: 'updated',
+            direction: 'desc',
+            per_page: 100,
+        });
+        for await (const {data} of pages) {
+            for (const candidate of data) {
+                if (state === 'closed' && Date.parse(candidate.updated_at) < since) {
+                    return {branch, pr: null};
+                }
+                if (
+                    (!candidate.closed_at || Date.parse(candidate.closed_at) >= since) &&
+                    candidate.user?.id === profile.id &&
+                    candidate.head.repo?.owner.id === profile.id &&
+                    candidate.head.ref.startsWith(prefix) &&
+                    /^[a-f0-9-]{36}$/.test(candidate.head.ref.slice(prefix.length)) &&
+                    (await matchesGalleryFiles(octokit, candidate.number, files))
+                ) {
+                    return {branch, pr: candidate};
+                }
+            }
+        }
     }
-    return {url: pr.html_url, number: pr.number};
+    return {branch, pr: null};
 }
 
 export async function openPullRequest({
@@ -361,6 +455,9 @@ export async function openPullRequest({
             body: getPullRequestBody({metadata, login: profile.login, fork, commitSha}),
             maintainer_can_modify: true,
         });
+        if (data.head.sha !== commitSha) {
+            throw new Error('Submission pull request changed externally');
+        }
         return {url: data.html_url, number: data.number};
     } catch (error) {
         // Includes accepted writes whose HTTP response was lost and concurrent creators.
