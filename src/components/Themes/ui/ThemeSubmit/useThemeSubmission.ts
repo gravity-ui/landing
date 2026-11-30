@@ -35,6 +35,7 @@ import {
     loadSubmission,
     saveSubmission,
     submissionKey,
+    withSubmissionLock,
 } from './submissionJob';
 import type {StoredSubmission} from './submissionJob';
 import type {SubmissionErrorCode, SubmittedTheme} from './types';
@@ -67,6 +68,7 @@ type SubmissionState =
           status: 'error';
           code: SubmissionErrorCode;
           rejectedName?: string;
+          resumeReceipt?: string;
           forkUrl?: string;
           fields?: SubmissionFieldErrors;
       };
@@ -89,6 +91,8 @@ export function useThemeSubmission(
     const [state, setState] = React.useState<SubmissionState>({status: 'idle'});
     const [activeJob, setActiveJob] = React.useState<StoredSubmission | null>(null);
 
+    const preparation = React.useRef<AbortController | null>(null);
+    React.useEffect(() => () => preparation.current?.abort(), [user?.id]);
     const preparedJob = React.useRef<{job: StoredSubmission; reuseBefore: number} | null>(null);
 
     // Back from a GitHub sign-in that the server could not finish.
@@ -134,10 +138,26 @@ export function useThemeSubmission(
             }),
         [draft, brandColor.value, theme],
     );
-    const editor = React.useRef({theme, requestBody});
+    const matchesDraft = React.useCallback(
+        (job: StoredSubmission) => {
+            if (job.requestFingerprint) return job.requestFingerprint === requestBody;
+            const {metadata, payload} = job.input;
+            return (
+                metadata.name === draft.name.trim() &&
+                metadata.description?.en === draft.descriptionEn.trim() &&
+                metadata.description?.ru ===
+                    (draft.descriptionRu.trim() || draft.descriptionEn.trim()) &&
+                (!metadata.brandColor || metadata.brandColor === brandColor.value) &&
+                JSON.stringify(metadata.tags) === JSON.stringify(draft.tags) &&
+                JSON.stringify(payload, null, 2) === theme
+            );
+        },
+        [requestBody, draft, theme, brandColor.value],
+    );
+    const editor = React.useRef({theme, requestBody, matchesDraft});
     React.useEffect(() => {
-        editor.current = {theme, requestBody};
-    }, [theme, requestBody]);
+        editor.current = {theme, requestBody, matchesDraft};
+    }, [theme, requestBody, matchesDraft]);
     // GitHub sign-in leaves the page: the unsaved editor state is kept for the
     // way back, where the Themer restores it and reopens this dialog.
     const signIn = React.useCallback(() => {
@@ -153,6 +173,7 @@ export function useThemeSubmission(
 
     const [logoutStatus, setLogoutStatus] = React.useState<'idle' | 'pending' | 'error'>('idle');
     const signOut = React.useCallback(async () => {
+        preparation.current?.abort();
         setLogoutStatus('pending');
         try {
             const response = await fetch(`${API_BASE}/auth/logout`, {
@@ -198,7 +219,7 @@ export function useThemeSubmission(
         try {
             setActiveJob(
                 activeKey && user
-                    ? findSubmission(activeKey, user.id, editor.current.requestBody)
+                    ? findSubmission(activeKey, user.id, editor.current.matchesDraft)
                     : null,
             );
         } catch {
@@ -341,6 +362,27 @@ export function useThemeSubmission(
             retryPolling();
             return;
         }
+        try {
+            const pending = findSubmission(activeKey, user.id, matchesDraft, true);
+            if (pending) {
+                if (
+                    matchesDraft(pending) ||
+                    (state.status === 'error' && state.resumeReceipt === pending.receipt)
+                ) {
+                    setActiveJob(pending);
+                } else {
+                    setState({
+                        status: 'error',
+                        code: 'other-submission',
+                        resumeReceipt: pending.receipt,
+                    });
+                }
+                return;
+            }
+        } catch {
+            setState({status: 'error', code: 'storage'});
+            return;
+        }
         if (Object.keys(fieldErrors).length) {
             setState({status: 'error', code: 'invalid-metadata', fields: fieldErrors});
             return;
@@ -354,6 +396,9 @@ export function useThemeSubmission(
             stepIndex: SUBMISSION_STEP.sending,
             stepCount: SUBMISSION_STEP_COUNT,
         });
+        preparation.current?.abort();
+        const controller = new AbortController();
+        preparation.current = controller;
         try {
             let prepared = preparedJob.current;
             if (
@@ -370,8 +415,10 @@ export function useThemeSubmission(
                     credentials: 'same-origin',
                     headers: {'Content-Type': 'application/json'},
                     body: requestBody,
+                    signal: controller.signal,
                 });
                 const result = await response.json();
+                if (controller.signal.aborted) return;
                 if (!response.ok || typeof result.receipt !== 'string') {
                     if (response.status === 401 || result.code === 'session-expired') {
                         setUser(null);
@@ -395,28 +442,32 @@ export function useThemeSubmission(
             }
             // Both receipt and immutable canonical input are durable before dispatch starts.
             const {job} = prepared;
-            const current = findSubmission(activeKey, user.id, job.requestFingerprint);
-            if (current) {
-                if (current.requestFingerprint === job.requestFingerprint) {
-                    setActiveJob(current);
+            await withSubmissionLock(activeKey, () => {
+                if (controller.signal.aborted) return;
+                const current = findSubmission(activeKey, user.id, matchesDraft, true);
+                if (current && !matchesDraft(current)) {
+                    setState({
+                        status: 'error',
+                        code: 'other-submission',
+                        resumeReceipt: current.receipt,
+                    });
                 } else {
-                    setState({status: 'error', code: 'other-submission'});
+                    if (!current) saveSubmission(activeKey, job);
+                    setActiveJob(current ?? job);
                 }
-            } else {
-                saveSubmission(activeKey, job);
-                setActiveJob(job);
-            }
-
+            });
             preparedJob.current = null;
         } catch (error) {
+            if (controller.signal.aborted) return;
             setState({
                 status: 'error',
                 code: error instanceof SubmissionStorageError ? 'storage' : 'github',
             });
         }
-    }, [activeJob, fieldErrors, requestBody, user, activeKey, draft.name]);
+    }, [activeJob, fieldErrors, requestBody, user, activeKey, draft.name, matchesDraft, state]);
 
     const reset = React.useCallback(() => {
+        preparation.current?.abort();
         if (activeKey && activeJob) {
             try {
                 clearSubmission(activeKey, activeJob.receipt);
@@ -430,18 +481,6 @@ export function useThemeSubmission(
         setState({status: 'idle'});
     }, [activeKey, activeJob]);
 
-    const matchesDraft = (job: StoredSubmission) => {
-        if (job.requestFingerprint) return job.requestFingerprint === requestBody;
-        const {metadata, payload} = job.input;
-        return (
-            metadata.name === draft.name.trim() &&
-            metadata.description?.en === draft.descriptionEn.trim() &&
-            metadata.description?.ru ===
-                (draft.descriptionRu.trim() || draft.descriptionEn.trim()) &&
-            JSON.stringify(metadata.tags) === JSON.stringify(draft.tags) &&
-            JSON.stringify(payload, null, 2) === theme
-        );
-    };
     const isJobEdited = Boolean(state.status === 'error' && activeJob && !matchesDraft(activeJob));
     // dispatchJob persists the flag before the request, so storage is fresher than activeJob.
     const readDispatchFlag = React.useCallback(() => {
@@ -479,12 +518,13 @@ export function useThemeSubmission(
         () => false,
     );
     // A dispatched job has spent a daily attempt and the server finalizes the rendered input,
-    // so it is kept until it completes or fails terminally. Only an undispatched job is dropped.
+    // so keep polling the original input. Editing a form only detaches an undispatched receipt.
     React.useEffect(() => {
         if (isJobEdited && !isJobDispatched && !readDispatchFlag()) {
-            reset();
+            setActiveJob(null);
+            setState({status: 'idle'});
         }
-    }, [isJobEdited, isJobDispatched, readDispatchFlag, reset]);
+    }, [isJobEdited, isJobDispatched, readDispatchFlag]);
     const isRenderedVersionStale = isJobEdited && isJobDispatched;
 
     const matchesSubmittedDraft = state.status === 'success' && matchesDraft(state.job);

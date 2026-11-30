@@ -48,7 +48,12 @@ export function loadSubmission(key: string, receipt: string): StoredSubmission |
     }
 }
 
-export function findSubmission(key: string, userId: number, fingerprint?: string | null) {
+export function findSubmission(
+    key: string,
+    userId: number,
+    matches: (job: StoredSubmission) => boolean,
+    includeDispatched = false,
+) {
     try {
         // Only discovery scans keys. Polling and cleanup address the receipt directly.
         const keys = Array.from({length: localStorage.length}, (_, index) =>
@@ -62,7 +67,8 @@ export function findSubmission(key: string, userId: number, fingerprint?: string
                 !job ||
                 job.userId !== userId ||
                 typeof job.receipt !== 'string' ||
-                !job.input ||
+                !job.input?.metadata ||
+                !job.input.payload ||
                 (candidate !== key && candidate !== submissionKey(key, job.receipt))
             )
                 continue;
@@ -79,11 +85,9 @@ export function findSubmission(key: string, userId: number, fingerprint?: string
             // Other tabs can still resume a receipt from the shared store.
         }
         return (
-            (fingerprint
-                ? jobs.find((job) => job.requestFingerprint === fingerprint)
-                : undefined) ??
-            jobs.find((job) => job.receipt === preferred) ??
-            jobs[0] ??
+            jobs.find(matches) ??
+            jobs.find((job) => job.receipt === preferred && job.dispatchAttempted) ??
+            (includeDispatched ? jobs.find((job) => job.dispatchAttempted) : null) ??
             null
         );
     } catch {
@@ -198,13 +202,21 @@ async function requestJob(path: string, body: unknown, signal: AbortSignal) {
     return toSubmissionEvent(await readJson(response));
 }
 
+// Web Storage has no cross-tab compare-and-set. Serialize receipt selection and dispatch claims.
+export function withSubmissionLock<T>(key: string, select: () => T): Promise<T> {
+    const locks = window.navigator?.locks;
+    return locks ? locks.request(key, select) : Promise.resolve(select());
+}
+
 async function dispatchJob(job: StoredSubmission, key: string, signal: AbortSignal) {
-    const stored = loadSubmission(key, job.receipt);
-    if (!stored || stored.dispatchAttempted) {
-        return null;
-    }
-    // Persist before the write: a lost response must only be reconciled by polling.
-    saveSubmission(key, {...stored, dispatchAttempted: true});
+    const claimed = await withSubmissionLock(key, () => {
+        const stored = loadSubmission(key, job.receipt);
+        if (signal.aborted || !stored || stored.dispatchAttempted) return false;
+        // A lost response must only be reconciled by polling.
+        saveSubmission(key, {...stored, dispatchAttempted: true});
+        return true;
+    });
+    if (!claimed) return null;
     let response: Response;
     try {
         response = await fetch(`${API_BASE}/dispatch`, {
