@@ -60,9 +60,10 @@ export function submissionTreeProof(
     head: string,
     parent: string,
     tree: string,
+    sources: string,
 ) {
     return createHmac('sha256', signingKey('submission-commit-tree-v1'))
-        .update(JSON.stringify([job.userId, job.themeHash, target, head, parent, tree]))
+        .update(JSON.stringify([job.userId, job.themeHash, target, head, parent, tree, sources]))
         .digest('hex');
 }
 
