@@ -164,11 +164,18 @@ export function completeSubmission(
     const record = {url, jobId};
     const sessionSaved = saveSubmittedPullRequest(draftKey, record);
     const sharedSaved = saveSharedSubmissionResult(draftKey, record);
-    if (sharedSaved) {
+    if (sharedSaved || sessionSaved) {
         try {
-            clearSubmission(key, receiptSlot(job));
+            const slot = receiptSlot(job);
+            const stored = loadSubmission(key, slot);
+            if (stored?.receipt === job.receipt) {
+                clearSubmission(key, slot);
+                // Removing the large receipt may free enough quota for the shared result.
+                if (!sharedSaved && !saveSharedSubmissionResult(draftKey, record))
+                    saveSubmission(key, stored);
+            }
         } catch {
-            // A remaining receipt reconciles the same PR after reload.
+            // At least one durable URL already exists.
         }
     }
     return sessionSaved || sharedSaved;
@@ -236,26 +243,22 @@ async function requestJob(path: string, body: unknown, signal: AbortSignal) {
 }
 
 // Web Storage has no cross-tab compare-and-set. Serialize receipt selection and dispatch claims.
-export function withSubmissionLock<T>(key: string, select: () => T): Promise<T> {
-    const locks = window.navigator?.locks;
-    return locks ? locks.request(key, select) : Promise.resolve(select());
+export async function withSubmissionLock(key: string, select: () => void | Promise<void>) {
+    if (!navigator.locks) throw new SubmissionStorageError();
+    await navigator.locks.request(key, select);
 }
 
 async function dispatchJob(job: StoredSubmission, key: string, signal: AbortSignal) {
-    const claimed = await withSubmissionLock(key, () => {
-        const stored = loadSubmission(key, receiptSlot(job));
-        if (
-            signal.aborted ||
-            stored?.receipt !== job.receipt ||
-            stored.dispatchAttempted ||
-            stored.needsNewReceipt
-        )
-            return false;
-        // A lost response must only be reconciled by polling.
-        saveSubmission(key, {...stored, dispatchAttempted: true});
-        return true;
-    });
-    if (!claimed) return null;
+    const stored = loadSubmission(key, receiptSlot(job));
+    if (
+        signal.aborted ||
+        stored?.receipt !== job.receipt ||
+        stored.dispatchAttempted ||
+        stored.needsNewReceipt
+    )
+        return null;
+    // A lost response must only be reconciled by polling.
+    saveSubmission(key, {...stored, dispatchAttempted: true});
     let response: Response;
     try {
         response = await fetch(`${API_BASE}/dispatch`, {

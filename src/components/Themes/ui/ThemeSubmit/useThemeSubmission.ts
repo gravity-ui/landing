@@ -19,7 +19,7 @@ import {
 import {exportTheme} from '../../lib/themeCreatorExport';
 import {
     isPullRequestUrl,
-    loadSharedReceiptResult,
+    loadSharedResult,
     loadSubmissionResult,
     saveSubmitReturn,
     sharedThemeResultKey,
@@ -336,8 +336,9 @@ export function useThemeSubmission(
             });
         };
         const restoreCompletion = () => {
-            const url = loadSharedReceiptResult(binding.draftKey, binding.jobId);
-            if (!url || controller.signal.aborted) return false;
+            const result = loadSharedResult(binding.draftKey);
+            if (result?.jobId !== binding.jobId || controller.signal.aborted) return false;
+            const {url} = result;
             controller.abort();
             clearTimeout(timer);
             try {
@@ -356,7 +357,7 @@ export function useThemeSubmission(
         // Every open tab would spend the shared GitHub App rate limit: only the visible one polls.
         // The loop pauses while the page is hidden and resumes when it is shown again.
         let isPaused = false;
-        const poll = async () => {
+        const pollOnce = async () => {
             if (document.visibilityState !== 'visible') {
                 isPaused = true;
                 return;
@@ -478,6 +479,11 @@ export function useThemeSubmission(
                 Math.min(pollInterval * 2 ** transportFailures, MAX_TRANSPORT_BACKOFF_MS),
             );
         };
+        // The visible windows may both be polling. Only one may advance or replace this receipt at a time.
+        const poll = () =>
+            withSubmissionLock(activeKey, pollOnce).catch(() => {
+                if (!controller.signal.aborted) setState({status: 'error', code: 'storage'});
+            });
         const resumeWhenVisible = () => {
             if (isPaused && document.visibilityState === 'visible') {
                 isPaused = false;
@@ -550,6 +556,7 @@ export function useThemeSubmission(
         preparation.current?.abort();
         const controller = new AbortController();
         preparation.current = controller;
+        const previousResult = draftKey ? loadSharedResult(draftKey) : null;
         try {
             let prepared = preparedJob.current;
             if (
@@ -640,7 +647,27 @@ export function useThemeSubmission(
                         resumeReceipt: current.receipt,
                     });
                 } else {
-                    if (!current) saveSubmission(activeKey, job);
+                    if (!current) {
+                        const completed = draftKey ? loadSharedResult(draftKey) : null;
+                        if (
+                            completed?.jobId &&
+                            completed.jobId !== previousResult?.jobId &&
+                            theme
+                        ) {
+                            if (editor.current.matchesDraft(job))
+                                publish({url: completed.url, theme});
+                            setState({
+                                status: 'success',
+                                job,
+                                pullRequestUrl: completed.url,
+                                pullRequestNumber: Number(
+                                    completed.url.slice(completed.url.lastIndexOf('/') + 1),
+                                ),
+                            });
+                            return;
+                        }
+                        saveSubmission(activeKey, job);
+                    }
                     setActiveJob(current ?? job);
                 }
             });
@@ -662,13 +689,19 @@ export function useThemeSubmission(
         matchesDraft,
         state,
         changeUser,
+        draftKey,
+        theme,
+        publish,
     ]);
 
     const reset = React.useCallback(() => {
         preparation.current?.abort();
+        polling.current?.abort();
         if (activeKey && activeJob) {
             try {
-                clearSubmission(activeKey, receiptSlot(activeJob));
+                const slot = receiptSlot(activeJob);
+                if (loadSubmission(activeKey, slot)?.receipt === activeJob.receipt)
+                    clearSubmission(activeKey, slot);
             } catch {
                 setState({status: 'error', code: 'storage'});
                 return;
