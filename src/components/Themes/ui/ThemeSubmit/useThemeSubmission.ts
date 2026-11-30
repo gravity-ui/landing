@@ -1,7 +1,6 @@
 import React from 'react';
 
 import {DISPATCH_WINDOW_MS} from '../../../../api/themes/config';
-
 import {
     SUBMISSION_STEP,
     SUBMISSION_STEP_COUNT,
@@ -19,7 +18,6 @@ import {
 import {exportTheme} from '../../lib/themeCreatorExport';
 import {
     loadSharedSubmissionResult,
-    saveSharedSubmissionResult,
     saveSubmitReturn,
     saveSubmittedPullRequest,
     sharedThemeResultKey,
@@ -32,6 +30,7 @@ import {
     SubmissionStorageError,
     advanceSubmission,
     clearSubmission,
+    completeSubmission,
     findSubmission,
     loadSubmission,
     saveSubmission,
@@ -63,7 +62,6 @@ type SubmissionState =
           pullRequestUrl: string;
           pullRequestNumber: number;
           job: StoredSubmission;
-          theme: string;
       }
     | {
           status: 'error';
@@ -254,37 +252,14 @@ export function useThemeSubmission(
                     setUser(null);
                 }
                 if (event.type === 'done') {
-                    // Old receipts can lack a request fingerprint; the canonical payload is still theirs.
-                    const theme = JSON.stringify(
-                        activeJob.requestFingerprint
-                            ? JSON.parse(activeJob.requestFingerprint).theme
-                            : activeJob.input.payload,
-                        null,
-                        2,
-                    );
-                    const themeKey = sharedThemeResultKey(resultKey, theme);
-                    const sessionSaved = saveSubmittedPullRequest(event.pullRequestUrl, theme);
-                    const sharedSaved = saveSharedSubmissionResult(themeKey, event.pullRequestUrl);
-                    if (theme === editor.current.theme) {
-                        onSubmitted({url: event.pullRequestUrl, theme});
-                    }
-                    if (sessionSaved || sharedSaved) {
-                        try {
-                            clearSubmission(activeKey, activeJob.receipt);
-                            // Removing the receipt can free the space needed by the shared URL.
-                            if (!sharedSaved)
-                                saveSharedSubmissionResult(themeKey, event.pullRequestUrl);
-                        } catch {
-                            // A remaining receipt reconciles the same PR after reload.
-                        }
-                    }
+                    const result = completeSubmission(activeKey, activeJob, event.pullRequestUrl);
+                    if (result.theme === editor.current.theme) onSubmitted(result);
                     setActiveJob(null);
                     setState({
                         status: 'success',
                         pullRequestUrl: event.pullRequestUrl,
                         pullRequestNumber: event.pullRequestNumber,
                         job: activeJob,
-                        theme,
                     });
                     return;
                 }
@@ -455,9 +430,19 @@ export function useThemeSubmission(
         setState({status: 'idle'});
     }, [activeKey, activeJob]);
 
-    const isJobEdited = Boolean(
-        state.status === 'error' && activeJob && activeJob.requestFingerprint !== requestBody,
-    );
+    const matchesDraft = (job: StoredSubmission) => {
+        if (job.requestFingerprint) return job.requestFingerprint === requestBody;
+        const {metadata, payload} = job.input;
+        return (
+            metadata.name === draft.name.trim() &&
+            metadata.description?.en === draft.descriptionEn.trim() &&
+            metadata.description?.ru ===
+                (draft.descriptionRu.trim() || draft.descriptionEn.trim()) &&
+            JSON.stringify(metadata.tags) === JSON.stringify(draft.tags) &&
+            JSON.stringify(payload, null, 2) === theme
+        );
+    };
+    const isJobEdited = Boolean(state.status === 'error' && activeJob && !matchesDraft(activeJob));
     // dispatchJob persists the flag before the request, so storage is fresher than activeJob.
     const readDispatchFlag = React.useCallback(() => {
         if (state.status !== 'error' || !activeJob || !activeKey) {
@@ -502,16 +487,7 @@ export function useThemeSubmission(
     }, [isJobEdited, isJobDispatched, readDispatchFlag, reset]);
     const isRenderedVersionStale = isJobEdited && isJobDispatched;
 
-    const matchesSubmittedDraft =
-        state.status === 'success' &&
-        (state.job.requestFingerprint
-            ? state.job.requestFingerprint === requestBody
-            : state.theme === theme &&
-              state.job.input.metadata.name === draft.name.trim() &&
-              state.job.input.metadata.description?.en === draft.descriptionEn.trim() &&
-              state.job.input.metadata.description?.ru ===
-                  (draft.descriptionRu.trim() || draft.descriptionEn.trim()) &&
-              JSON.stringify(state.job.input.metadata.tags) === JSON.stringify(draft.tags));
+    const matchesSubmittedDraft = state.status === 'success' && matchesDraft(state.job);
     return {
         user,
         isUserLoading,
