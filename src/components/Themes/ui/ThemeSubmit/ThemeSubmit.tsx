@@ -17,14 +17,9 @@ import {useWindowBreakpoint} from 'src/hooks/useWindowBreakpoint';
 
 import githubIcon from '../../../../assets/icons/github.svg';
 import {block} from '../../../../utils/block';
-import {THEME_TAGS, type ThemePreviewMode, type ThemeTag} from '../../gallery';
+import type {ThemePreviewMode} from '../../gallery';
 import {useThemeCreator} from '../../hooks';
 import type {SubmissionDraft} from '../../lib/submissionValidation';
-import {
-    clearSubmitDraft,
-    loadSubmitDraft,
-    saveSubmitDraft,
-} from '../../lib/themeCreatorPersistence';
 import {isBuiltInFontFamily} from '../../lib/typography/utils';
 import {TAG_LABEL_KEYS} from '../ThemeCard/ThemeCard';
 
@@ -48,6 +43,11 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
     isOpen,
     onClose,
     onCreateTheme,
+    draft: savedDraft,
+    needsThemeConfirmation,
+    onConfirmTheme,
+    onUpdateDraft,
+    onDiscardDraft,
     onDone,
 }) => {
     const {t, i18n} = useTranslation('themes');
@@ -59,7 +59,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
     const breakpoint = useWindowBreakpoint();
     const isDesktop = breakpoint >= BREAKPOINTS.sm;
 
-    const [draft, setDraft] = React.useState<SubmissionDraft>(INITIAL_DRAFT);
+    const draft = savedDraft ?? INITIAL_DRAFT;
     const {
         user,
         isUserLoading,
@@ -77,33 +77,14 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
     } = useThemeSubmission(isOpen, draft);
     const {gravityTheme} = useThemeCreator();
 
-    // The saved draft is read after mount: storage is not available during SSR.
-    React.useEffect(() => {
-        const saved = loadSubmitDraft();
-        if (saved) {
-            setDraft({
-                ...saved,
-                tags: saved.tags.filter((tag): tag is ThemeTag =>
-                    THEME_TAGS.includes(tag as ThemeTag),
-                ),
-            });
-        }
-    }, []);
-
-    const updateDraft = React.useCallback((patch: Partial<SubmissionDraft>) => {
-        setDraft((prev) => {
-            const next = {...prev, ...patch};
-            saveSubmitDraft(next);
-            return next;
-        });
-    }, []);
+    const updateDraft = (patch: Partial<SubmissionDraft>) => onUpdateDraft({...draft, ...patch});
 
     // The gallery stores only the theme JSON, so the loading link of a custom
     // font would be lost and the published theme would fall back to the default font.
     const hasCustomFont = Object.entries(gravityTheme.typography.fontFamilies).some(
         ([fontType, options]) => !isBuiltInFontFamily(fontType, options?.mainFont),
     );
-    const canSubmit = !Object.keys(fieldErrors).length && !hasCustomFont;
+    const canSubmit = !needsThemeConfirmation && !Object.keys(fieldErrors).length && !hasCustomFont;
     const controlSize = isDesktop ? 'l' : 'xl';
     const author = user?.login
         ? `@${user.login}`
@@ -111,11 +92,6 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
     const russianDescription = previewLanguage === 'ru' ? draft.descriptionRu.trim() : '';
     const description = russianDescription || draft.descriptionEn.trim();
     const descriptionLanguage = russianDescription ? 'ru' : 'en';
-
-    const discardDraft = () => {
-        clearSubmitDraft();
-        setDraft(INITIAL_DRAFT);
-    };
 
     const handleDone = () => {
         if (state.status !== 'success') {
@@ -125,7 +101,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
             onDone(state.pullRequestUrl);
         }
         if (matchesSubmittedDraft) {
-            discardDraft();
+            onDiscardDraft();
         }
         reset();
         onClose();
@@ -173,7 +149,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                 <Button
                     size="xl"
                     onClick={() => {
-                        discardDraft();
+                        onDiscardDraft();
                         reset();
                         onCreateTheme();
                     }}
@@ -330,6 +306,19 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                         </div>
                     </div>
                     <div className={b('main')}>
+                        {needsThemeConfirmation &&
+                            user &&
+                            (state.status === 'idle' || state.status === 'error') && (
+                                <Alert
+                                    theme="warning"
+                                    title={t('submit_theme_unbound_title')}
+                                    actions={
+                                        <Button onClick={onConfirmTheme}>
+                                            {t('submit_theme_confirm_current')}
+                                        </Button>
+                                    }
+                                />
+                            )}
                         {logoutStatus === 'error' && user && (
                             <Alert theme="danger" title={t('submit_theme_logout_error')} />
                         )}
