@@ -153,21 +153,42 @@ $block: '.#{variables.$ns}theme-submit';
         box-sizing: border-box;
         min-height: 135.65px;
         padding: 16px;
+        color: var(--submit-preview-text, var(--g-color-text-primary));
+        font: 400 12px/18px Arial, sans-serif;
         overflow-wrap: anywhere;
     }
 
+    &__preview-name {
+        font-weight: 700;
+        font-size: 19px;
+        line-height: 24px;
+        letter-spacing: -0.35px;
+
+        &_empty {
+            font-family: var(--g-font-family-sans);
+            font-weight: 400;
+        }
+    }
+
     &__preview-author {
-        font-size: 12px;
-        line-height: 18px;
+        color: var(--submit-preview-author, var(--g-color-text-secondary));
     }
 
     &__preview-description {
         margin: 6px 0 0;
+        color: var(--submit-preview-description, var(--g-color-text-secondary));
+        font-size: 13px;
         line-height: 18.85px;
     }
 
     &__preview-tags {
         margin-top: 12px;
+    }
+
+    &__preview-tag {
+        padding: 3px 8px;
+        border-radius: 5px;
+        background: var(--submit-preview-tag, var(--g-color-base-neutral-light));
     }
 
     &__main,
@@ -333,7 +354,7 @@ $block: '.#{variables.$ns}theme-submit';
 
         #{$block}__preview-details {
             min-height: 140.69px;
-            padding: 14px;
+            padding: 12px 14px;
         }
 
         #{$block}__preview-description {
@@ -380,6 +401,10 @@ $block: '.#{variables.$ns}theme-submit';
 .g-root_theme_dark #{$block}__modal {
     --g-color-base-modal: #241d29;
     --submit-preview-surface: #1c1820;
+    --submit-preview-text: #f4eff6;
+    --submit-preview-author: #b5a9bc;
+    --submit-preview-description: #cfc6d1;
+    --submit-preview-tag: rgb(255 255 255 / 7%);
     --submit-tag-selected: rgb(255 190 92 / 20%);
     --submit-tag-text: #ffd28d;
 }
