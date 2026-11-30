@@ -142,14 +142,19 @@ export async function findRun(octokit: Octokit, job: ThemeJob, knownRunId?: numb
     return best;
 }
 
+export class RendererRevisionChangedError extends Error {}
+
+export function assertJobRepository(job: ThemeJob, config: ReturnType<typeof ciConfig>) {
+    if (job.repository !== `${config.owner}/${config.repo}`) {
+        throw new ReceiptError('receipt-configuration');
+    }
+}
+
 export function assertJobConfiguration(job: ThemeJob) {
     const config = ciConfig();
-    if (
-        job.repository !== `${config.owner}/${config.repo}` ||
-        job.revision !== config.revision ||
-        job.rendererTag !== config.tag
-    ) {
-        throw new ReceiptError('receipt-configuration');
+    assertJobRepository(job, config);
+    if (job.revision !== config.revision || job.rendererTag !== config.tag) {
+        throw new RendererRevisionChangedError('Receipt requires a different renderer');
     }
 }
 

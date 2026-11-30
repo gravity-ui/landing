@@ -3,6 +3,7 @@ import {randomUUID} from 'crypto';
 import {
     RendererWorkflowFailedError,
     assertJobConfiguration,
+    assertJobRepository,
     ciConfig,
     collectResult,
     createCiOctokit,
@@ -17,7 +18,7 @@ import {
     commitGalleryFiles,
     openPullRequest,
     prepareFork,
-    previousClosedPr,
+    prepareSubmissionBranch,
     resolveSubmission,
 } from './github-pr';
 import {hashJobInput, validatedJobPayload} from './job-input';
@@ -36,12 +37,19 @@ import type {SubmissionEvent, ThemeInput} from './types';
 // Preparation has no external write or quota charge: save its response before dispatch.
 export async function submitTheme(token: string, body: unknown) {
     const config = ciConfig();
-    const {octokit, profile, metadata, payload, upstreamState} = await validateThemeSubmission(
-        token,
-        body,
-    );
+    const {octokit, profile, metadata, payload, upstreamState, priorJob} =
+        await validateThemeSubmission(token, body);
+    if (priorJob) {
+        assertJobRepository(priorJob, config);
+    }
     const themeHash = hashJobInput(metadata, payload);
-    const previousPr = await previousClosedPr(octokit, profile, metadata.id, themeHash);
+    const branch = await prepareSubmissionBranch(
+        octokit,
+        profile,
+        metadata.id,
+        themeHash,
+        priorJob,
+    );
     const createdAt = Date.now();
     const job = {
         id: submissionJobId(profile.id, randomUUID()),
@@ -49,7 +57,7 @@ export async function submitTheme(token: string, body: unknown) {
         createdAt,
         dispatchBefore: createdAt + DISPATCH_WINDOW_MS,
         themeHash,
-        previousPr,
+        ...branch,
         revision: config.revision,
         repository: `${config.owner}/${config.repo}`,
         rendererTag: config.tag,
