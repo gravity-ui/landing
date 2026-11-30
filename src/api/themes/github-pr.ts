@@ -1,9 +1,12 @@
+import {createHash} from 'crypto';
+
 import type {Octokit} from '@octokit/rest';
 
 import type {ThemeMetadata} from '../../components/Themes/gallery/schema';
 
 import {GALLERY_DIR, PREVIEWS_DIR, UPSTREAM_BRANCH, UPSTREAM_OWNER, UPSTREAM_REPO} from './config';
 import type {GalleryFile} from './gallery-files';
+import type {GithubProfile} from './oauth';
 import {getErrorStatus} from './oauth';
 
 const upstream = {owner: UPSTREAM_OWNER, repo: UPSTREAM_REPO};
@@ -142,14 +145,14 @@ export async function commitGalleryFiles({
     state,
     metadata,
     files,
-    jobId,
+    branch,
 }: {
     octokit: Octokit;
     fork: ForkRef;
     state: UpstreamState;
     metadata: ThemeMetadata;
     files: GalleryFile[];
-    jobId: string;
+    branch: string;
 }) {
     const repo = {owner: fork.owner, repo: fork.repo};
     const tree = await Promise.all(
@@ -191,10 +194,9 @@ export async function commitGalleryFiles({
         throw error;
     };
 
-    const branch = `theme/${metadata.id}-${jobId}`;
     try {
         await octokit.git.createRef({...repo, ref: `refs/heads/${branch}`, sha: commit.sha});
-        return {branch, commitSha: commit.sha};
+        return commit.sha;
     } catch (error) {
         if (getErrorStatus(error) !== 422) {
             await rethrow(error);
@@ -212,7 +214,7 @@ export async function commitGalleryFiles({
         ) {
             throw new Error('Submission branch has external changes; refusing to overwrite');
         }
-        return {branch, commitSha: existing.object.sha};
+        return existing.object.sha;
     }
 }
 
@@ -259,44 +261,89 @@ function getPullRequestBody({
     return lines.join('\n');
 }
 
+async function findPullRequest(octokit: Octokit, profile: GithubProfile, branch: string) {
+    const existing = await octokit.paginate(octokit.pulls.list, {
+        ...upstream,
+        head: `${profile.login}:${branch}`,
+        base: UPSTREAM_BRANCH,
+        state: 'all',
+        per_page: 100,
+    });
+    const matches = existing.filter(
+        (pr) => pr.head.ref === branch && pr.base.ref === UPSTREAM_BRANCH,
+    );
+    if (matches.length > 1) {
+        throw new Error('Multiple submission pull requests');
+    }
+    const pr = matches[0];
+    if (pr && (pr.user?.id !== profile.id || pr.head.repo?.owner.id !== profile.id)) {
+        throw new Error('Submission pull request ownership mismatch');
+    }
+    return pr;
+}
+
+async function matchesGalleryFiles(octokit: Octokit, number: number, files: GalleryFile[]) {
+    // One extra entry also detects a diff larger than this page.
+    const {data} = await octokit.pulls.listFiles({
+        ...upstream,
+        pull_number: number,
+        per_page: files.length + 1,
+    });
+    return (
+        data.length === files.length &&
+        files.every(({path, content}) => {
+            const blob = createHash('sha1')
+                .update(`blob ${Buffer.byteLength(content)}\0`)
+                .update(typeof content === 'string' ? content : new Uint8Array(content))
+                .digest('hex');
+            return data.some(
+                (file) => file.filename === path && file.status === 'added' && file.sha === blob,
+            );
+        })
+    );
+}
+
+export async function findMergedSubmission(
+    octokit: Octokit,
+    profile: GithubProfile,
+    branch: string,
+    files: GalleryFile[],
+) {
+    const pr = await findPullRequest(octokit, profile, branch);
+    if (!pr?.merged_at) {
+        return null;
+    }
+    if (!(await matchesGalleryFiles(octokit, pr.number, files))) {
+        throw new Error('Submission pull request changed externally');
+    }
+    return {url: pr.html_url, number: pr.number};
+}
+
 export async function openPullRequest({
     octokit,
     fork,
     metadata,
-    login,
+    profile,
     branch,
     commitSha,
 }: {
     octokit: Octokit;
     fork: ForkRef;
     metadata: ThemeMetadata;
-    login: string;
+    profile: GithubProfile;
     branch: string;
     commitSha: string;
 }) {
     const head = `${fork.owner}:${branch}`;
     const reconcile = async () => {
-        const existing = await octokit.paginate(octokit.pulls.list, {
-            ...upstream,
-            head,
-            base: UPSTREAM_BRANCH,
-            state: 'all',
-            per_page: 100,
-        });
-        const matches = existing.filter(
-            (pr) =>
-                pr.head.ref === branch &&
-                pr.head.repo?.full_name.toLowerCase() ===
-                    `${fork.owner}/${fork.repo}`.toLowerCase(),
-        );
-        if (matches.length > 1) {
-            throw new Error('Multiple submission pull requests');
-        }
-        const pr = matches[0];
+        const pr = await findPullRequest(octokit, profile, branch);
         if (!pr) {
             return null;
         }
-        if (pr.head.sha !== commitSha) {
+        if (
+            pr.head.sha !== commitSha ||
+            pr.head.repo?.full_name.toLowerCase() !== `${fork.owner}/${fork.repo}`.toLowerCase()
+        ) {
             throw new Error('Submission pull request changed externally');
         }
         return {url: pr.html_url, number: pr.number};
@@ -311,7 +358,7 @@ export async function openPullRequest({
             base: UPSTREAM_BRANCH,
             head,
             title: getPullRequestTitle(metadata),
-            body: getPullRequestBody({metadata, login, fork, commitSha}),
+            body: getPullRequestBody({metadata, login: profile.login, fork, commitSha}),
             maintainer_can_modify: true,
         });
         return {url: data.html_url, number: data.number};

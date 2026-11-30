@@ -13,7 +13,7 @@ import {
 } from './ci';
 import {DISPATCH_RECONCILIATION_MS, DISPATCH_WINDOW_MS} from './config';
 import {buildGalleryFiles} from './gallery-files';
-import {commitGalleryFiles, openPullRequest, prepareFork} from './github-pr';
+import {commitGalleryFiles, findMergedSubmission, openPullRequest, prepareFork} from './github-pr';
 import {hashJobInput, isJobInputValid} from './job-input';
 import {
     UserSessionExpiredError,
@@ -144,17 +144,23 @@ export async function finalizeThemeJob(
         };
     }
     const {metadata, payload} = result.input;
+    const files = buildGalleryFiles({metadata, payload, previews: result.previews});
+    const branch = `theme/${metadata.id}-${job.id}`;
+    const merged = await findMergedSubmission(octokit, profile, branch, files);
+    if (merged) {
+        return {type: 'done', pullRequestUrl: merged.url, pullRequestNumber: merged.number};
+    }
     const fork = await prepareFork(octokit);
     if (fork.owner.toLowerCase() !== profile.login.toLowerCase()) {
         throw new Error('Fork ownership mismatch');
     }
-    const {branch, commitSha} = await commitGalleryFiles({
+    const commitSha = await commitGalleryFiles({
         octokit,
         fork,
         state: job.upstream,
         metadata,
-        files: buildGalleryFiles({metadata, payload, previews: result.previews}),
-        jobId: job.id,
+        files,
+        branch,
     });
     const {data: ref} = await octokit.git.getRef({
         owner: fork.owner,
@@ -168,7 +174,7 @@ export async function finalizeThemeJob(
         octokit,
         fork,
         metadata,
-        login: profile.login,
+        profile,
         branch,
         commitSha,
     });
