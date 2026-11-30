@@ -1,4 +1,4 @@
-import {InvalidRunIdError, WorkflowInputTooLargeError} from './ci';
+import {InvalidRunIdError, RendererRevisionChangedError, WorkflowInputTooLargeError} from './ci';
 import {SubmissionMetadataError, SubmissionValidationError} from './gallery-files';
 import {ExistingSubmissionConflict, ForkOutdatedError} from './github-pr';
 import {UserSessionExpiredError} from './oauth';
@@ -10,6 +10,9 @@ import type {SubmissionFailure} from './types';
 export function submissionError(error: unknown): SubmissionFailure {
     if (error instanceof WorkflowInputTooLargeError) {
         return {code: 'workflow-input-too-large'};
+    }
+    if (error instanceof RendererRevisionChangedError) {
+        return {code: 'receipt-expired', retryWithNewReceipt: true};
     }
     if (error instanceof InvalidRunIdError) {
         return {code: 'run-invalid'};

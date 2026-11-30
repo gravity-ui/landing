@@ -22,11 +22,17 @@ export interface ThemeJob {
     dispatchBefore: number;
     themeHash: string;
     previousPr?: number;
+    // A renewed receipt keeps the original branch even when color normalization changes its hash.
+    branchKey?: string;
     revision: string;
     repository: string;
     rendererTag: string;
     upstream: UpstreamState;
 }
+export function submissionBranchKey(job: ThemeJob) {
+    return job.branchKey ?? (job.previousPr === undefined ? job.id : job.themeHash);
+}
+
 export class ReceiptError extends Error {}
 
 function signingKey(purpose = 'submission-receipt-v1') {
@@ -78,13 +84,23 @@ async function readReceiptPayload(receipt: unknown) {
     }
 }
 
+function hasValidBranchClaims(job: ThemeJob) {
+    return (
+        (job.version === undefined || (job.version === 2 && job.previousPr !== undefined)) &&
+        (job.branchKey === undefined ||
+            (job.version === 2 &&
+                typeof job.branchKey === 'string' &&
+                /^(?:[a-f0-9-]{36}|[a-f0-9]{64})$/.test(job.branchKey))) &&
+        (job.previousPr === undefined ||
+            (Number.isSafeInteger(job.previousPr) && job.previousPr >= 0))
+    );
+}
+
 function isReceiptJobValid(job: ThemeJob, payload: JWTPayload) {
     return (
         /^[a-f0-9-]{36}$/.test(job.id) &&
         /^[a-f0-9]{64}$/.test(job.themeHash) &&
-        (job.version === undefined || (job.version === 2 && job.previousPr !== undefined)) &&
-        (job.previousPr === undefined ||
-            (Number.isSafeInteger(job.previousPr) && job.previousPr >= 0)) &&
+        hasValidBranchClaims(job) &&
         /^[a-f0-9]{40}$/.test(job.revision) &&
         Number.isSafeInteger(job.createdAt) &&
         Number.isSafeInteger(job.dispatchBefore) &&

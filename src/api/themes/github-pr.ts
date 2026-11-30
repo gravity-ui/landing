@@ -8,7 +8,7 @@ import {GALLERY_DIR, PREVIEWS_DIR, UPSTREAM_BRANCH, UPSTREAM_OWNER, UPSTREAM_REP
 import type {GalleryFile} from './gallery-files';
 import type {GithubProfile} from './oauth';
 import {getErrorStatus} from './oauth';
-import {pullRequestProof} from './receipt';
+import {pullRequestProof, submissionBranchKey} from './receipt';
 import type {ThemeJob, UpstreamState} from './receipt';
 
 const upstream = {owner: UPSTREAM_OWNER, repo: UPSTREAM_REPO};
@@ -379,12 +379,25 @@ function contentBranch(themeId: string, branchKey: string, previousPr: number) {
 }
 
 // Freeze the choice on the receipt: closing a PR cannot redirect a pending finalize to a new PR.
-export async function previousClosedPr(
+export async function prepareSubmissionBranch(
     octokit: Octokit,
     profile: GithubProfile,
     themeId: string,
     themeHash: string,
+    priorJob?: ThemeJob,
 ) {
+    if (priorJob && submissionBranchKey(priorJob) !== themeHash) {
+        const branchKey = submissionBranchKey(priorJob);
+        const previousPr = priorJob.previousPr ?? 0;
+        const prior = await findPullRequest(
+            octokit,
+            profile,
+            contentBranch(themeId, branchKey, previousPr),
+        );
+        if (!prior || prior.state === 'open' || prior.merged_at) {
+            return {branchKey, previousPr};
+        }
+    }
     let previous = 0;
     for (;;) {
         const pr = await findPullRequest(
@@ -393,7 +406,7 @@ export async function previousClosedPr(
             contentBranch(themeId, themeHash, previous),
         );
         if (!pr || pr.state === 'open' || pr.merged_at) {
-            return previous;
+            return {previousPr: previous};
         }
         previous = pr.number;
     }
@@ -407,8 +420,8 @@ export async function resolveSubmission(
     files: GalleryFile[],
 ) {
     const prefix = `theme/${themeId}-`;
-    // Old instances finalize pre-content receipts on job.id.
-    const key = job.previousPr === undefined ? job.id : job.themeHash;
+    // Old instances finalize pre-content receipts on job.id. Renewal also keeps that branch key.
+    const key = submissionBranchKey(job);
     const branch = contentBranch(themeId, key, job.previousPr ?? 0);
     let pr = await findPullRequest(octokit, profile, branch);
     if (!pr && key !== job.themeHash) {
