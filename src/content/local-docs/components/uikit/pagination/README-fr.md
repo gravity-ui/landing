@@ -1,8 +1,4 @@
-<!--GITHUB_BLOCK-->
-
-# Pagination
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_0_END
 
 `Pagination` affiche des contrôles de navigation de page — numéros de page avec des boutons précédent/suivant et un sélecteur de taille de page optionnel — utilisés pour diviser de longues listes ou tables sur plusieurs pages.
 
@@ -25,11 +21,11 @@ const pagination = <Pagination page={1} pageSize={100} total={1000} onUpdate={ha
 
 ## Composant personnalisé
 
-Vous pouvez remplacer l'élément racine des éléments de pagination cliquables (boutons de navigation et de page) à l'aide de la prop `pageComponent`. Passez `pageComponent="a"` et retournez `href` depuis `getPageProps` pour utiliser des liens ordinaires. Pour les intégrations de routeur, passez un composant conscient du routeur tel que `Link` et retournez des props spécifiques au routeur, par exemple `to`.
+Vous pouvez remplacer l'élément racine des éléments de pagination cliquables (boutons de navigation et de page) à l'aide de la prop `pageComponent`. Passez `pageComponent="a"` et retournez `href` depuis `getPageProps` pour utiliser des liens réguliers. Pour les intégrations de routeur, passez un composant conscient du routeur tel que `Link` et retournez des props spécifiques au routeur, par exemple `to`.
 
-`getPageProps` est appelé pour chaque élément cliquable (boutons de page et boutons de navigation). Il n'est **pas** appelé pour les points de suspension, l'indicateur "page de", l'élément de page simple (actuel) dans la disposition mobile, ou les boutons de navigation désactivés (ceux-ci restent toujours un `<button disabled>` natif inerte afin qu'ils ne puissent pas être activés, y compris via le clavier). Les props gérées par Pagination (`onClick`, `className`, `size`, `view`, `selected`, `disabled`, `qa`, `aria-current`, `extraProps`, `children`) ont la priorité sur les valeurs retournées par `getPageProps`.
+`getPageProps` est appelé pour chaque élément cliquable (boutons de page et boutons de navigation). Il n'est **pas** appelé pour les points de suspension, l'indicateur "page de", l'élément de page simple (actuel) dans la disposition mobile, ou les boutons de navigation désactivés (ceux-ci restent toujours un `<button disabled>` natif inerte afin qu'ils ne puissent pas être activés, y compris via le clavier). Les props gérées par Pagination (`onClick`, `className`, `size`, `view`, `selected`, `disabled`, `qa`, `aria-current`, `children`) ont la priorité sur les valeurs retournées par `getPageProps`.
 
-### Liens ordinaires (`pageComponent="a"`)
+### Liens réguliers (`pageComponent="a"`)
 
 ```jsx
 import {Pagination} from '@gravity-ui/uikit';
@@ -55,7 +51,7 @@ const pagination = (
 );
 ```
 
-### Liens de routeur (par exemple, `react-router`)
+### Liens de routeur (par exemple `react-router`)
 
 ```jsx
 import {Pagination} from '@gravity-ui/uikit';
