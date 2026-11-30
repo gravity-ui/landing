@@ -1,6 +1,11 @@
 import {SUBMISSION_STEP} from '../../../../api/themes/types';
 import type {SubmissionEvent, ThemeInput} from '../../../../api/themes/types';
-import {isPullRequestUrl} from '../../lib/themeCreatorPersistence';
+import {
+    isPullRequestUrl,
+    saveSharedSubmissionResult,
+    saveSubmittedPullRequest,
+    sharedThemeResultKey,
+} from '../../lib/themeCreatorPersistence';
 
 import {ERROR_KEYS} from './submissionErrors';
 
@@ -104,6 +109,32 @@ export function clearSubmission(key: string, receipt: string) {
     } catch {
         throw new SubmissionStorageError();
     }
+}
+
+export function completeSubmission(key: string, job: StoredSubmission, url: string) {
+    // The canonical payload also identifies jobs prepared before fingerprints were stored.
+    let payload = job.input.payload;
+    if (job.requestFingerprint) {
+        try {
+            payload = JSON.parse(job.requestFingerprint).theme ?? payload;
+        } catch {
+            // The server already confirmed the canonical input for this receipt.
+        }
+    }
+    const theme = JSON.stringify(payload, null, 2);
+    const themeKey = sharedThemeResultKey(`${key}:result`, theme);
+    const sessionSaved = saveSubmittedPullRequest(url, theme);
+    const sharedSaved = saveSharedSubmissionResult(themeKey, url);
+    if (sessionSaved || sharedSaved) {
+        try {
+            clearSubmission(key, job.receipt);
+            // Removing the receipt can free the space needed by the shared URL.
+            if (!sharedSaved) saveSharedSubmissionResult(themeKey, url);
+        } catch {
+            // A remaining receipt reconciles the same PR after reload.
+        }
+    }
+    return {url, theme};
 }
 
 const isFiniteNumber = (value: unknown): value is number =>
