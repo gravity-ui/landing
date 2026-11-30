@@ -325,6 +325,45 @@ export class ExistingSubmissionConflict extends Error {
     }
 }
 
+// Compare against the validated, formatted payload. Older catalogs wrote some hex colors
+// without the leading '#'. Every other byte, including references and mode keys, must agree.
+async function matchesLegacyColors(
+    octokit: Octokit,
+    pr: SubmissionPr,
+    path: string,
+    sha: string,
+    expected: string,
+) {
+    const repo = pr.head.repo;
+    if (!repo) return false;
+    const {data} = await octokit.repos.getContent({
+        owner: repo.owner.login,
+        repo: repo.name,
+        ref: pr.head.sha,
+        path,
+    });
+    if (
+        Array.isArray(data) ||
+        data.type !== 'file' ||
+        data.sha !== sha ||
+        data.encoding !== 'base64' ||
+        data.size > Buffer.byteLength(expected)
+    ) {
+        return false;
+    }
+    const original = Buffer.from(data.content, 'base64').toString('utf8').split('\n');
+    const lines = expected.split('\n');
+    return (
+        original.length === lines.length &&
+        lines.every(
+            (line, index) =>
+                original[index] === line ||
+                (/^\s*"value": "#(?:[a-f\d]{3,4}|[a-f\d]{6}|[a-f\d]{8})",?$/i.test(line) &&
+                    original[index] === line.replace('#', '')),
+        )
+    );
+}
+
 async function matchesGalleryFiles(
     octokit: Octokit,
     pr: SubmissionPr,
@@ -353,9 +392,15 @@ async function matchesGalleryFiles(
             .digest('hex');
         if (entry.sha !== blob) {
             if (typeof content === 'string') {
-                return false;
+                if (
+                    !path.endsWith('.theme.json') ||
+                    !(await matchesLegacyColors(octokit, pr, path, entry.sha, content))
+                ) {
+                    return false;
+                }
+            } else {
+                changedPreview = true;
             }
-            changedPreview = true;
         }
     }
     if (changedPreview) {
