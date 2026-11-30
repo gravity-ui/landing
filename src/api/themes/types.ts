@@ -4,8 +4,6 @@ import type {ThemeMetadata, ThemePayload} from '../../components/Themes/gallery/
 
 export type {SubmissionDraft} from '@gravity-ui/themes/draft';
 
-export const MAX_THEME_NAME_LENGTH = 40;
-export const MAX_DESCRIPTION_LENGTH = 200;
 export const MAX_TAGS = 3;
 
 export interface ThemeInput {
