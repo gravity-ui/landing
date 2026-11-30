@@ -3,11 +3,7 @@ import {Alert, Button, Flex, Icon, Text, TextArea, TextInput} from '@gravity-ui/
 import {useTranslation} from 'next-i18next';
 import React from 'react';
 
-import {
-    MAX_DESCRIPTION_LENGTH,
-    MAX_TAGS,
-    MAX_THEME_NAME_LENGTH,
-} from '../../../../api/themes/types';
+import {MAX_TAGS} from '../../../../api/themes/types';
 import {block} from '../../../../utils/block';
 import {SUBMISSION_THEME_TAGS, type ThemeTag} from '../../gallery';
 import type {SubmissionDraft, SubmissionFieldErrors} from '../../lib/submissionValidation';
@@ -135,7 +131,6 @@ export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
                     value={draft.name}
                     placeholder={t('submit_theme_name_placeholder')}
                     onUpdate={(name) => onChange({name})}
-                    controlProps={{maxLength: MAX_THEME_NAME_LENGTH}}
                     validationState={nameError ? 'invalid' : undefined}
                 />
             </Field>
@@ -156,7 +151,6 @@ export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
                     onUpdate={(descriptionEn) => onChange({descriptionEn})}
                     controlProps={{
                         className: b('textarea-control'),
-                        maxLength: MAX_DESCRIPTION_LENGTH,
                     }}
                 />
             </Field>
@@ -178,7 +172,6 @@ export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
                     onUpdate={(descriptionRu) => onChange({descriptionRu})}
                     controlProps={{
                         className: b('textarea-control'),
-                        maxLength: MAX_DESCRIPTION_LENGTH,
                     }}
                 />
             </Field>
