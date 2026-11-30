@@ -20,11 +20,67 @@ export interface StoredSubmission {
 
 export class SubmissionStorageError extends Error {}
 
-export function loadSubmission(key: string, receipt?: string): StoredSubmission | null {
+export function submissionKey(accountKey: string, receipt: string) {
+    return `${accountKey}:job:${receipt}`;
+}
+
+function readJob(key: string): StoredSubmission | null {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
     try {
-        const value = localStorage.getItem(key);
-        const job: StoredSubmission | null = value ? JSON.parse(value) : null;
-        return receipt === undefined || job?.receipt === receipt ? job : null;
+        return JSON.parse(raw);
+    } catch {
+        return null;
+    }
+}
+
+export function loadSubmission(key: string, receipt: string): StoredSubmission | null {
+    try {
+        const job = readJob(submissionKey(key, receipt)) ?? readJob(key);
+        return job?.receipt === receipt ? job : null;
+    } catch {
+        throw new SubmissionStorageError();
+    }
+}
+
+export function findSubmission(key: string, userId: number, fingerprint?: string | null) {
+    try {
+        // Only discovery scans keys. Polling and cleanup address the receipt directly.
+        const keys = Array.from({length: localStorage.length}, (_, index) =>
+            localStorage.key(index),
+        );
+        const jobs: StoredSubmission[] = [];
+        for (const candidate of keys) {
+            if (!candidate || (candidate !== key && !candidate.startsWith(`${key}:job:`))) continue;
+            const job = readJob(candidate);
+            if (
+                !job ||
+                job.userId !== userId ||
+                typeof job.receipt !== 'string' ||
+                !job.input ||
+                (candidate !== key && candidate !== submissionKey(key, job.receipt))
+            )
+                continue;
+            if (!Number.isFinite(job.expiresAt) || job.expiresAt <= Date.now()) {
+                clearSubmission(key, job.receipt);
+                continue;
+            }
+            jobs.push(job);
+        }
+        let preferred = null;
+        try {
+            preferred = window.sessionStorage.getItem(key);
+        } catch {
+            // Other tabs can still resume a receipt from the shared store.
+        }
+        return (
+            (fingerprint
+                ? jobs.find((job) => job.requestFingerprint === fingerprint)
+                : undefined) ??
+            jobs.find((job) => job.receipt === preferred) ??
+            jobs[0] ??
+            null
+        );
     } catch {
         throw new SubmissionStorageError();
     }
@@ -32,19 +88,21 @@ export function loadSubmission(key: string, receipt?: string): StoredSubmission 
 
 export function saveSubmission(key: string, job: StoredSubmission) {
     try {
-        localStorage.setItem(key, JSON.stringify(job));
+        // Existing receipts stay readable by tabs running the previous client.
+        const target =
+            readJob(key)?.receipt === job.receipt ? key : submissionKey(key, job.receipt);
+        localStorage.setItem(target, JSON.stringify(job));
     } catch {
         throw new SubmissionStorageError();
     }
 }
 
 export function clearSubmission(key: string, receipt: string) {
-    if (loadSubmission(key)?.receipt === receipt) {
-        try {
-            localStorage.removeItem(key);
-        } catch {
-            throw new SubmissionStorageError();
-        }
+    try {
+        localStorage.removeItem(submissionKey(key, receipt));
+        if (readJob(key)?.receipt === receipt) localStorage.removeItem(key);
+    } catch {
+        throw new SubmissionStorageError();
     }
 }
 

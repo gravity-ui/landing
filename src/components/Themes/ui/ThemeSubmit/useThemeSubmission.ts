@@ -30,8 +30,10 @@ import {
     SubmissionStorageError,
     advanceSubmission,
     clearSubmission,
+    findSubmission,
     loadSubmission,
     saveSubmission,
+    submissionKey,
 } from './submissionJob';
 import type {StoredSubmission} from './submissionJob';
 import type {SubmissionErrorCode, SubmittedTheme} from './types';
@@ -123,10 +125,6 @@ export function useThemeSubmission(
             return null;
         }
     }, [themeState]);
-    const editorTheme = React.useRef(theme);
-    React.useEffect(() => {
-        editorTheme.current = theme;
-    }, [theme]);
     const requestBody = React.useMemo(
         () =>
             theme &&
@@ -136,6 +134,10 @@ export function useThemeSubmission(
             }),
         [draft, brandColor.value, theme],
     );
+    const editor = React.useRef({theme, requestBody});
+    React.useEffect(() => {
+        editor.current = {theme, requestBody};
+    }, [theme, requestBody]);
     // GitHub sign-in leaves the page: the unsaved editor state is kept for the
     // way back, where the Themer restores it and reopens this dialog.
     const signIn = React.useCallback(() => {
@@ -194,30 +196,23 @@ export function useThemeSubmission(
 
     React.useEffect(() => {
         try {
-            const job = activeKey ? loadSubmission(activeKey) : null;
-            if (
-                job &&
-                (job.userId !== user?.id ||
-                    typeof job.receipt !== 'string' ||
-                    !job.input ||
-                    !Number.isFinite(job.expiresAt) ||
-                    job.expiresAt <= Date.now())
-            ) {
-                // A stale job from an earlier visit says nothing about the theme submitted now.
-                if (activeKey) {
-                    clearSubmission(activeKey, job.receipt);
-                }
-                setActiveJob(null);
-            } else {
-                setActiveJob(job);
-            }
+            setActiveJob(
+                activeKey && user
+                    ? findSubmission(activeKey, user.id, editor.current.requestBody)
+                    : null,
+            );
         } catch {
             setState({status: 'error', code: 'storage'});
         }
-    }, [activeKey, user?.id]);
+    }, [activeKey, user]);
     React.useEffect(() => {
         if (!activeJob || !user || !activeKey || !resultKey) {
             return undefined;
+        }
+        try {
+            window.sessionStorage.setItem(activeKey, activeJob.receipt);
+        } catch {
+            // Shared receipt discovery still works if the tab cannot remember its selection.
         }
         const controller = new AbortController();
         let timer: ReturnType<typeof setTimeout>;
@@ -268,7 +263,7 @@ export function useThemeSubmission(
                     const themeKey = sharedThemeResultKey(resultKey, theme);
                     const sessionSaved = saveSubmittedPullRequest(event.pullRequestUrl, theme);
                     const sharedSaved = saveSharedSubmissionResult(themeKey, event.pullRequestUrl);
-                    if (theme === editorTheme.current) {
+                    if (theme === editor.current.theme) {
                         onSubmitted({url: event.pullRequestUrl, theme});
                     }
                     if (sessionSaved || sharedSaved) {
@@ -418,8 +413,8 @@ export function useThemeSubmission(
                 preparedJob.current = job;
             }
             // Both receipt and immutable canonical input are durable before dispatch starts.
-            const current = loadSubmission(activeKey);
-            if (current && current.userId === user.id && current.expiresAt > Date.now()) {
+            const current = findSubmission(activeKey, user.id, job.requestFingerprint);
+            if (current) {
                 if (current.requestFingerprint === job.requestFingerprint) {
                     setActiveJob(current);
                 } else {
@@ -471,12 +466,20 @@ export function useThemeSubmission(
     const subscribeToDispatch = React.useCallback(
         (notify: () => void) => {
             const onStorage = (event: StorageEvent) => {
-                if (event.key === activeKey || event.key === null) notify();
+                if (
+                    event.key === null ||
+                    event.key === activeKey ||
+                    (activeKey &&
+                        activeJob &&
+                        event.key === submissionKey(activeKey, activeJob.receipt))
+                ) {
+                    notify();
+                }
             };
             window.addEventListener('storage', onStorage);
             return () => window.removeEventListener('storage', onStorage);
         },
-        [activeKey],
+        [activeJob, activeKey],
     );
     const isJobDispatched = React.useSyncExternalStore(
         subscribeToDispatch,
