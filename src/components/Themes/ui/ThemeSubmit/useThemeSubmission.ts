@@ -415,7 +415,7 @@ export function useThemeSubmission(
         state.status === 'error' && activeJob && activeJob.requestFingerprint !== requestBody,
     );
     // dispatchJob persists the flag before the request, so storage is fresher than activeJob.
-    const isJobDispatched = React.useMemo(() => {
+    const readDispatchFlag = React.useCallback(() => {
         if (state.status !== 'error' || !activeJob || !activeKey) {
             return false;
         }
@@ -426,13 +426,28 @@ export function useThemeSubmission(
             return true;
         }
     }, [state, activeJob, activeKey]);
+    const subscribeToDispatch = React.useCallback(
+        (notify: () => void) => {
+            const onStorage = (event: StorageEvent) => {
+                if (event.key === activeKey || event.key === null) notify();
+            };
+            window.addEventListener('storage', onStorage);
+            return () => window.removeEventListener('storage', onStorage);
+        },
+        [activeKey],
+    );
+    const isJobDispatched = React.useSyncExternalStore(
+        subscribeToDispatch,
+        readDispatchFlag,
+        () => false,
+    );
     // A dispatched job has spent a daily attempt and the server finalizes the rendered input,
     // so it is kept until it completes or fails terminally. Only an undispatched job is dropped.
     React.useEffect(() => {
-        if (isJobEdited && !isJobDispatched) {
+        if (isJobEdited && !isJobDispatched && !readDispatchFlag()) {
             reset();
         }
-    }, [isJobEdited, isJobDispatched, reset]);
+    }, [isJobEdited, isJobDispatched, readDispatchFlag, reset]);
     const isRenderedVersionStale = isJobEdited && isJobDispatched;
 
     const matchesSubmittedDraft =
