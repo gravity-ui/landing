@@ -1,4 +1,12 @@
-import {parseCSS, parseJSON, updateBaseColor} from '@gravity-ui/uikit-themer';
+import {
+    type JsonTheme,
+    isColorCssVariable,
+    isIllustrationColorCssVariable,
+    isValueWithReference,
+    parseCSS,
+    parseJSON,
+    updateBaseColor,
+} from '@gravity-ui/uikit-themer';
 import React from 'react';
 
 import {useThemeCreatorMethods} from '../hooks';
@@ -7,7 +15,15 @@ import {DEFAULT_BRAND_COLORS} from './constants';
 import {normalizeImportedTheme} from './normalizeImportedTheme';
 
 const getThemeFromJson = (userString: string) => {
-    const parsedUserInput = JSON.parse(userString);
+    const parsedUserInput: JsonTheme = JSON.parse(userString);
+    for (const [key, color] of Object.entries(parsedUserInput)) {
+        if (
+            (isColorCssVariable(key) || isIllustrationColorCssVariable(key)) &&
+            isValueWithReference(color)
+        ) {
+            parsedUserInput[key] = {light: color, dark: color};
+        }
+    }
     // generateJSON emits color refs as raw CSS-var names, which parseJSON keeps
     // as-is but generateCSS doesn't understand — so without this the colors of
     // any pasted JSON theme (incl. our own JSON export) fall back to default.
