@@ -4,6 +4,7 @@ import {Button, Drawer, Flex, Icon, Loader, Text} from '@gravity-ui/uikit';
 import {useTranslation} from 'next-i18next';
 import React from 'react';
 
+import {useMatchMedia} from '../../../../hooks/useMatchMedia';
 import {useWindowBreakpoint} from '../../../../hooks/useWindowBreakpoint';
 import {block, getContentScrollElement} from '../../../../utils';
 import type {ThemePreviewMode} from '../../gallery';
@@ -12,22 +13,6 @@ import {GalleryLoadError} from '../GalleryLoadError/GalleryLoadError';
 import {ThemeCard} from '../ThemeCard/ThemeCard';
 
 import './ThemeGalleryDrawer.scss';
-
-const useMatchMedia = (query: string): boolean => {
-    const subscribe = React.useCallback(
-        (callback: () => void) => {
-            const mql = window.matchMedia(query);
-            mql.addEventListener('change', callback);
-            return () => mql.removeEventListener('change', callback);
-        },
-        [query],
-    );
-    return React.useSyncExternalStore(
-        subscribe,
-        () => window.matchMedia(query).matches,
-        () => false,
-    );
-};
 
 const b = block('theme-gallery-drawer');
 

@@ -5,7 +5,7 @@ import {useTranslation} from 'next-i18next';
 import React from 'react';
 
 import githubIcon from '../../../../assets/icons/github.svg';
-import {useWindowBreakpoint} from '../../../../hooks/useWindowBreakpoint';
+import {useMatchMedia} from '../../../../hooks/useMatchMedia';
 import {block} from '../../../../utils';
 import {ThemeExport} from '../ThemeExport/ThemeExport';
 import {ThemeSection} from '../ThemeSection';
@@ -18,7 +18,7 @@ const b = block('export-theme-section');
 export const ExportThemeSection = () => {
     const {t} = useTranslation('themes');
     const [isDialogVisible, toggleDialog] = React.useReducer((isOpen) => !isOpen, false);
-    const isTouch = useWindowBreakpoint() < BREAKPOINTS.sm;
+    const isTouch = useMatchMedia(`(max-width: ${BREAKPOINTS.sm}px)`);
     const actions = React.useContext(ThemeSubmitContext);
     const pullRequestUrl = actions?.pullRequestUrl;
 
