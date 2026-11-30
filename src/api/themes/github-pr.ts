@@ -5,7 +5,7 @@ import type {Octokit} from '@octokit/rest';
 import type {ThemeMetadata} from '../../components/Themes/gallery/schema';
 
 import {GALLERY_DIR, PREVIEWS_DIR, UPSTREAM_BRANCH, UPSTREAM_OWNER, UPSTREAM_REPO} from './config';
-import {galleryPaths} from './gallery-files';
+import {galleryPaths, sha256} from './gallery-files';
 import type {GalleryFile} from './gallery-files';
 import type {GithubProfile} from './oauth';
 import {getErrorStatus} from './oauth';
@@ -162,6 +162,12 @@ export async function commitGalleryFiles({
     const repo = {owner: fork.owner, repo: fork.repo};
     const state = job.upstream;
     const message = getCommitMessage(metadata);
+    // A formatter update can change the JSON bytes for the same signed input.
+    const sources = sha256(
+        JSON.stringify(
+            files.map(({path, content}) => [path, typeof content === 'string' ? content : null]),
+        ),
+    );
     const signedMessage = (parent: string, tree: string) => {
         const proof = submissionTreeProof(
             job,
@@ -169,6 +175,7 @@ export async function commitGalleryFiles({
             `${fork.owner}/${fork.repo}:${branch}`,
             parent,
             tree,
+            sources,
         );
         return `${message}\n\nThemer-Tree: ${proof}`;
     };
