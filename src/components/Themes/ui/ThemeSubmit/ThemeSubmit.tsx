@@ -5,7 +5,6 @@ import {
     Button,
     Flex,
     Icon,
-    Label,
     Loader,
     Modal,
     SegmentedRadioGroup,
@@ -88,6 +87,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
     const author = user?.login
         ? `@${user.login}`
         : t('submit_theme_author_placeholder', {lng: previewLanguage});
+    const previewName = draft.name.trim();
     const russianDescription = previewLanguage === 'ru' ? draft.descriptionRu.trim() : '';
     const description = russianDescription || draft.descriptionEn.trim();
     const descriptionLanguage = russianDescription ? 'ru' : 'en';
@@ -273,29 +273,25 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                                 )}
                             </div>
                             <div className={b('preview-details')} lang={previewLanguage}>
-                                <Text variant="header-1" as="div">
-                                    {draft.name.trim() ||
+                                <div className={b('preview-name', {empty: !previewName})}>
+                                    {previewName ||
                                         t('submit_theme_name_label', {lng: previewLanguage})}
-                                </Text>
-                                <Text color="secondary" as="div" className={b('preview-author')}>
-                                    {author}
-                                </Text>
+                                </div>
+                                <div className={b('preview-author')}>{author}</div>
                                 {description && (
-                                    <Text
-                                        color="secondary"
-                                        as="p"
+                                    <p
                                         className={b('preview-description')}
                                         lang={descriptionLanguage}
                                     >
                                         {description}
-                                    </Text>
+                                    </p>
                                 )}
                                 {draft.tags.length > 0 && (
                                     <Flex gap={2} wrap className={b('preview-tags')}>
                                         {draft.tags.map((tag) => (
-                                            <Label key={tag} size="m" theme="unknown">
+                                            <span key={tag} className={b('preview-tag')}>
                                                 {t(TAG_LABEL_KEYS[tag], {lng: previewLanguage})}
-                                            </Label>
+                                            </span>
                                         ))}
                                     </Flex>
                                 )}
