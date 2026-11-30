@@ -1,5 +1,7 @@
 import React from 'react';
 
+import {DISPATCH_WINDOW_MS} from '../../../../api/themes/config';
+
 import {
     SUBMISSION_STEP,
     SUBMISSION_STEP_COUNT,
@@ -89,7 +91,7 @@ export function useThemeSubmission(
     const [state, setState] = React.useState<SubmissionState>({status: 'idle'});
     const [activeJob, setActiveJob] = React.useState<StoredSubmission | null>(null);
 
-    const preparedJob = React.useRef<StoredSubmission | null>(null);
+    const preparedJob = React.useRef<{job: StoredSubmission; reuseBefore: number} | null>(null);
 
     // Back from a GitHub sign-in that the server could not finish.
     React.useEffect(() => {
@@ -378,13 +380,16 @@ export function useThemeSubmission(
             stepCount: SUBMISSION_STEP_COUNT,
         });
         try {
-            let job = preparedJob.current;
+            let prepared = preparedJob.current;
             if (
-                !job ||
-                job.userId !== user.id ||
-                job.requestFingerprint !== requestBody ||
-                job.expiresAt <= Date.now()
+                !prepared ||
+                prepared.job.userId !== user.id ||
+                prepared.job.requestFingerprint !== requestBody ||
+                prepared.reuseBefore <= Date.now() ||
+                prepared.job.expiresAt <= Date.now()
             ) {
+                // Preparation has no side effects. Only reuse it while dispatch can still start.
+                const reuseBefore = Date.now() + DISPATCH_WINDOW_MS;
                 const response = await fetch(`${API_BASE}/submit`, {
                     method: 'POST',
                     credentials: 'same-origin',
@@ -404,15 +409,17 @@ export function useThemeSubmission(
                     });
                     return;
                 }
-                job = {
+                const job: StoredSubmission = {
                     ...result,
                     userId: user.id,
                     dispatchAttempted: false,
                     requestFingerprint: requestBody,
-                } as StoredSubmission;
-                preparedJob.current = job;
+                };
+                prepared = {job, reuseBefore};
+                preparedJob.current = prepared;
             }
             // Both receipt and immutable canonical input are durable before dispatch starts.
+            const {job} = prepared;
             const current = findSubmission(activeKey, user.id, job.requestFingerprint);
             if (current) {
                 if (current.requestFingerprint === job.requestFingerprint) {
