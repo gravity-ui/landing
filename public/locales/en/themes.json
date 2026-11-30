@@ -367,6 +367,8 @@
   "submit_theme_field_descriptionEn_too-long": "Use no more than 200 characters.",
   "submit_theme_field_descriptionRu_too-long": "Use no more than 200 characters.",
   "submit_theme_field_tags_invalid-tags": "Choose up to 3 tags from the list.",
+  "submit_theme_other_submission_title": "Another theme is being submitted",
+  "submit_theme_other_submission_message": "Finish the submission in the other tab, then try again.",
   "submit_theme_error_receipt_title": "Submission was interrupted",
   "submit_theme_error_receipt_message": "Submit the theme again.",
   "submit_theme_preview": "Card preview",

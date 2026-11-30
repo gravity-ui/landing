@@ -17,17 +17,20 @@ export interface StoredSubmission {
     runId?: number;
 }
 
-export function loadSubmission(key: string): StoredSubmission | null {
+export function loadSubmission(key: string, receipt?: string): StoredSubmission | null {
     const value = localStorage.getItem(key);
-    return value ? JSON.parse(value) : null;
+    const job: StoredSubmission | null = value ? JSON.parse(value) : null;
+    return receipt === undefined || job?.receipt === receipt ? job : null;
 }
 
 export function saveSubmission(key: string, job: StoredSubmission) {
     localStorage.setItem(key, JSON.stringify(job));
 }
 
-export function clearSubmission(key: string) {
-    localStorage.removeItem(key);
+export function clearSubmission(key: string, receipt: string) {
+    if (loadSubmission(key)?.receipt === receipt) {
+        localStorage.removeItem(key);
+    }
 }
 
 const isFiniteNumber = (value: unknown): value is number =>
@@ -90,11 +93,12 @@ async function requestJob(path: string, body: unknown, signal: AbortSignal) {
 }
 
 async function dispatchJob(job: StoredSubmission, key: string, signal: AbortSignal) {
-    if (job.dispatchAttempted || loadSubmission(key)?.dispatchAttempted) {
+    const stored = loadSubmission(key, job.receipt);
+    if (!stored || stored.dispatchAttempted) {
         return null;
     }
     // Persist before the write: a lost response must only be reconciled by polling.
-    saveSubmission(key, {...job, dispatchAttempted: true});
+    saveSubmission(key, {...stored, dispatchAttempted: true});
     let response: Response;
     try {
         response = await fetch(`${API_BASE}/dispatch`, {
@@ -120,7 +124,10 @@ async function dispatchJob(job: StoredSubmission, key: string, signal: AbortSign
         }
     }
     // An explicit rejection is not an ambiguous write. Retry can dispatch this receipt.
-    saveSubmission(key, {...job, dispatchAttempted: false});
+    const current = loadSubmission(key, job.receipt);
+    if (current) {
+        saveSubmission(key, {...current, dispatchAttempted: false});
+    }
     if (response.status === 401) {
         return {type: 'error', code: 'session-expired'} as const;
     }
@@ -129,13 +136,12 @@ async function dispatchJob(job: StoredSubmission, key: string, signal: AbortSign
 
 // Storage is fresher than the job object the polling loop started with.
 function storedRunId(job: StoredSubmission, key: string) {
-    const stored = loadSubmission(key);
-    return stored?.receipt === job.receipt ? stored.runId : undefined;
+    return loadSubmission(key, job.receipt)?.runId;
 }
 
 function saveRunId(job: StoredSubmission, key: string, runId: number | undefined) {
-    const stored = loadSubmission(key);
-    if (stored?.receipt !== job.receipt || stored.runId === runId) {
+    const stored = loadSubmission(key, job.receipt);
+    if (!stored || stored.runId === runId) {
         return;
     }
     saveSubmission(key, {...stored, runId});

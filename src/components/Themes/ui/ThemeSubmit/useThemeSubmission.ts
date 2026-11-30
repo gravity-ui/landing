@@ -40,7 +40,8 @@ const MAX_TRANSPORT_BACKOFF_MS = 60000;
 export type SubmissionErrorCode =
     | Exclude<ServerSubmissionErrorCode, 'run-invalid'>
     | 'sign-in'
-    | 'storage';
+    | 'storage'
+    | 'other-submission';
 
 export interface GithubUser {
     id: number;
@@ -167,7 +168,7 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
             ) {
                 // A stale job from an earlier visit says nothing about the theme submitted now.
                 if (activeKey) {
-                    clearSubmission(activeKey);
+                    clearSubmission(activeKey, job.receipt);
                 }
                 setActiveJob(null);
             } else {
@@ -194,7 +195,9 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
                 return;
             }
             try {
-                if (activeJob.userId !== user.id) {
+                if (activeJob.userId !== user.id || !loadSubmission(activeKey, activeJob.receipt)) {
+                    setActiveJob(null);
+                    setState({status: 'idle'});
                     return;
                 }
                 const event = await advanceSubmission(
@@ -217,7 +220,7 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
                     setUser(null);
                 }
                 if (event.type === 'done') {
-                    clearSubmission(activeKey);
+                    clearSubmission(activeKey, activeJob.receipt);
                     setActiveJob(null);
                     setState({
                         status: 'success',
@@ -243,7 +246,7 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
                     pollInterval = DISPATCH_POLL_INTERVAL_MS;
                 } else {
                     if (event.terminal) {
-                        clearSubmission(activeKey);
+                        clearSubmission(activeKey, activeJob.receipt);
                         setActiveJob(null);
                     }
                     setState({
@@ -331,8 +334,17 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
                     requestFingerprint: requestBody,
                 };
                 // Both receipt and immutable canonical input are durable before dispatch starts.
-                saveSubmission(activeKey, job);
-                setActiveJob(job);
+                const current = loadSubmission(activeKey);
+                if (current && current.userId === user.id && current.expiresAt > Date.now()) {
+                    if (current.requestFingerprint === job.requestFingerprint) {
+                        setActiveJob(current);
+                    } else {
+                        setState({status: 'error', code: 'other-submission'});
+                    }
+                } else {
+                    saveSubmission(activeKey, job);
+                    setActiveJob(job);
+                }
             } else {
                 if (response.status === 401 || result.code === 'session-expired') {
                     setUser(null);
@@ -350,12 +362,12 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
     }, [activeJob, fieldErrors, requestBody, user, activeKey, draft.name]);
 
     const reset = React.useCallback(() => {
-        if (activeKey) {
-            clearSubmission(activeKey);
+        if (activeKey && activeJob) {
+            clearSubmission(activeKey, activeJob.receipt);
         }
         setActiveJob(null);
         setState({status: 'idle'});
-    }, [activeKey]);
+    }, [activeKey, activeJob]);
 
     const isJobEdited = Boolean(
         state.status === 'error' && activeJob && activeJob.requestFingerprint !== requestBody,
@@ -367,7 +379,7 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
                 state.status === 'error' &&
                     activeJob &&
                     activeKey &&
-                    loadSubmission(activeKey)?.dispatchAttempted,
+                    loadSubmission(activeKey, activeJob.receipt)?.dispatchAttempted,
             ),
         [state, activeJob, activeKey],
     );
