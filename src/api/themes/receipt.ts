@@ -52,6 +52,19 @@ export function pullRequestProof(job: ThemeJob, target: string, head: string, sh
         .digest('hex');
 }
 
+// A partial finalize can leave only the fork ref. Bind its entire tree and upstream parent.
+export function submissionTreeProof(
+    job: ThemeJob,
+    target: string,
+    head: string,
+    parent: string,
+    tree: string,
+) {
+    return createHmac('sha256', signingKey('submission-commit-tree-v1'))
+        .update(JSON.stringify([job.userId, job.themeHash, target, head, parent, tree]))
+        .digest('hex');
+}
+
 export async function signReceipt(job: ThemeJob & {previousPr: number}) {
     return new SignJWT({...job, version: 2})
         .setProtectedHeader({alg: 'HS256', typ: 'JWT'})

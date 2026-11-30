@@ -8,7 +8,7 @@ import {GALLERY_DIR, PREVIEWS_DIR, UPSTREAM_BRANCH, UPSTREAM_OWNER, UPSTREAM_REP
 import type {GalleryFile} from './gallery-files';
 import type {GithubProfile} from './oauth';
 import {getErrorStatus} from './oauth';
-import {pullRequestProof, submissionBranchKey} from './receipt';
+import {pullRequestProof, submissionBranchKey, submissionTreeProof} from './receipt';
 import type {ThemeJob, UpstreamState} from './receipt';
 
 const upstream = {owner: UPSTREAM_OWNER, repo: UPSTREAM_REPO};
@@ -146,19 +146,31 @@ function getPullRequestTitle(metadata: ThemeMetadata) {
 export async function commitGalleryFiles({
     octokit,
     fork,
-    state,
+    job,
     metadata,
     files,
     branch,
 }: {
     octokit: Octokit;
     fork: ForkRef;
-    state: UpstreamState;
+    job: ThemeJob;
     metadata: ThemeMetadata;
     files: GalleryFile[];
     branch: string;
 }) {
     const repo = {owner: fork.owner, repo: fork.repo};
+    const state = job.upstream;
+    const message = getCommitMessage(metadata);
+    const signedMessage = (parent: string, tree: string) => {
+        const proof = submissionTreeProof(
+            job,
+            upstreamTarget(),
+            `${fork.owner}/${fork.repo}:${branch}`,
+            parent,
+            tree,
+        );
+        return `${message}\n\nThemer-Tree: ${proof}`;
+    };
     const tree = await Promise.all(
         files.map(async (file) => {
             if (typeof file.content === 'string') {
@@ -186,7 +198,7 @@ export async function commitGalleryFiles({
     const {data: newTree} = await createTree(state.treeSha);
     const {data: commit} = await octokit.git.createCommit({
         ...repo,
-        message: getCommitMessage(metadata),
+        message: job.version === 2 ? signedMessage(state.commitSha, newTree.sha) : message,
         tree: newTree.sha,
         parents: [state.commitSha],
     });
@@ -212,10 +224,7 @@ export async function commitGalleryFiles({
             ...repo,
             commit_sha: existing.object.sha,
         });
-        if (
-            existingCommit.message !== getCommitMessage(metadata) ||
-            existingCommit.parents.length !== 1
-        ) {
+        if (existingCommit.parents.length !== 1) {
             throw new Error('Submission branch has external changes; refusing to overwrite');
         }
         let expectedTree = newTree.sha;
@@ -237,7 +246,9 @@ export async function commitGalleryFiles({
             }
             expectedTree = (await createTree(parentTree)).data.sha;
         }
-        if (existingCommit.tree.sha !== expectedTree) {
+        const sameFiles = existingCommit.tree.sha === expectedTree;
+        const attested = existingCommit.message === signedMessage(parent, existingCommit.tree.sha);
+        if (!attested && !(sameFiles && existingCommit.message === message)) {
             throw new Error('Submission branch has external changes; refusing to overwrite');
         }
         return existing.object.sha;
@@ -310,10 +321,13 @@ async function findPullRequest(octokit: Octokit, profile: GithubProfile, branch:
 
 type SubmissionPr = NonNullable<Awaited<ReturnType<typeof findPullRequest>>>;
 
+function upstreamTarget() {
+    return `${upstream.owner}/${upstream.repo}:${UPSTREAM_BRANCH}`.toLowerCase();
+}
+
 function proofMarker(job: ThemeJob, headRepository: string, branch: string, sha: string) {
-    const target = `${upstream.owner}/${upstream.repo}:${UPSTREAM_BRANCH}`.toLowerCase();
     const head = `${headRepository.toLowerCase()}:${branch}`;
-    return `<!-- themer-pr-v1:${pullRequestProof(job, target, head, sha)} -->`;
+    return `<!-- themer-pr-v1:${pullRequestProof(job, upstreamTarget(), head, sha)} -->`;
 }
 
 export class ExistingSubmissionConflict extends Error {

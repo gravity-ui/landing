@@ -175,7 +175,7 @@ export async function finalizeThemeJob(
     const commitSha = await commitGalleryFiles({
         octokit,
         fork,
-        state: job.upstream,
+        job,
         metadata,
         files,
         branch,
