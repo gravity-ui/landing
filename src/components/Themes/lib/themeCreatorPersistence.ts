@@ -1,3 +1,5 @@
+import {SIGN_IN_FAILED_PARAM, SUBMIT_RETURN_PARAM} from '../../../api/themes/types';
+
 import type {ThemeCreatorState} from './types';
 
 // Survives the GitHub sign-in round trip of the submit dialog: the Themer
@@ -14,7 +16,17 @@ const PULL_REQUEST_KEY = 'gravity-landing:theme-submit:pull-request';
 const REOPEN_KEY = 'gravity-landing:theme-submit:reopen';
 const SIGN_IN_FAILED_KEY = 'gravity-landing:theme-submit:sign-in-failed';
 
-export {SUBMIT_RETURN_PARAM, SIGN_IN_FAILED_PARAM} from '../../../api/themes/types';
+export {SUBMIT_RETURN_PARAM, SIGN_IN_FAILED_PARAM};
+
+export function submitReturnCleanupPath(path: string) {
+    const url = new URL(path, window.location.origin);
+    if (url.searchParams.get(SUBMIT_RETURN_PARAM) !== '1') {
+        return null;
+    }
+    url.searchParams.delete(SUBMIT_RETURN_PARAM);
+    url.searchParams.delete(SIGN_IN_FAILED_PARAM);
+    return url.pathname + url.search + url.hash;
+}
 
 function storage() {
     try {

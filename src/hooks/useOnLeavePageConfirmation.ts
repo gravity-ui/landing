@@ -12,7 +12,10 @@ export const allowNextPageUnload = () => {
     nextUnloadAllowed = true;
 };
 
-export const useOnLeavePageConfirmation = (unsavedChanges: boolean) => {
+export const useOnLeavePageConfirmation = (
+    unsavedChanges: boolean,
+    allowShallowRoute?: (url: string) => boolean,
+) => {
     useBrowserLayoutEffect(() => {
         window.onbeforeunload = () => {
             if (nextUnloadAllowed) {
@@ -25,8 +28,8 @@ export const useOnLeavePageConfirmation = (unsavedChanges: boolean) => {
             return undefined;
         };
 
-        const routeChangeStart = () => {
-            if (unsavedChanges) {
+        const routeChangeStart = (url: string, {shallow}: {shallow: boolean}) => {
+            if (unsavedChanges && !(shallow && allowShallowRoute?.(url))) {
                 const ok = confirm('You have unsaved changes. Do you really want to leave?');
                 if (!ok) {
                     Router.events.emit('routeChangeError');
@@ -40,5 +43,5 @@ export const useOnLeavePageConfirmation = (unsavedChanges: boolean) => {
             Router.events.off('routeChangeStart', routeChangeStart);
             window.onbeforeunload = null;
         };
-    }, [unsavedChanges]);
+    }, [unsavedChanges, allowShallowRoute]);
 };

@@ -48,6 +48,7 @@ import {
     loadSubmittedPullRequest,
     restoreSubmitReturn,
     saveSubmittedPullRequest,
+    submitReturnCleanupPath,
     takeSubmitReopen,
 } from './lib/themeCreatorPersistence';
 import {BorderRadiusTab} from './ui/BorderRadiusTab/BorderRadiusTab';
@@ -417,10 +418,10 @@ const ThemesContent = () => {
         if (!restoreComplete || router.query[SUBMIT_RETURN_PARAM] !== '1') {
             return;
         }
-        const query = {...router.query};
-        delete query[SUBMIT_RETURN_PARAM];
-        delete query[SIGN_IN_FAILED_PARAM];
-        router.replace({pathname: router.pathname, query}, undefined, {shallow: true});
+        const path = submitReturnCleanupPath(router.asPath);
+        if (path) {
+            router.replace(path, undefined, {shallow: true});
+        }
     }, [router, restoreComplete]);
 
     // PreviewTab's UI samples are not SSR-safe (see the import comment), so the
