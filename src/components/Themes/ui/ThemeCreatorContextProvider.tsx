@@ -6,7 +6,7 @@ import {useOnLeavePageConfirmation} from '../../../hooks/useOnLeavePageConfirmat
 import {BrandPreset} from '../lib/constants';
 import {ThemeCreatorContext, ThemeCreatorMethodsContext} from '../lib/themeCreatorContext';
 import type {ThemeCreatorMethodsContextType} from '../lib/themeCreatorContext';
-import {clearSubmitReturn} from '../lib/themeCreatorPersistence';
+import {clearSubmitReturn, submitReturnCleanupPath} from '../lib/themeCreatorPersistence';
 import type {
     AddColorToThemeParams,
     AddFontFamilyTypeParams,
@@ -39,6 +39,9 @@ import {
     updateFontFamilyTypeTitleInTheme,
 } from '../lib/themeCreatorUtils';
 import type {AdvancedColorType, ColorsSettingsType, ThemeCreatorState} from '../lib/types';
+
+const isSubmitReturnCleanup = (url: string) =>
+    url === submitReturnCleanupPath(window.location.href);
 
 type ThemeCreatorAction =
     | {
@@ -453,7 +456,7 @@ export const ThemeCreatorContextProvider: React.FC<ThemeCreatorProps> = ({
         ],
     );
 
-    useOnLeavePageConfirmation(themeCreator.changesExist);
+    useOnLeavePageConfirmation(themeCreator.changesExist, isSubmitReturnCleanup);
 
     return (
         <ThemeCreatorContext.Provider value={themeCreator}>
