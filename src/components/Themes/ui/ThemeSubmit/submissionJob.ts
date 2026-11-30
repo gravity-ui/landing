@@ -245,7 +245,7 @@ async function requestJob(path: string, body: unknown, signal: AbortSignal) {
 // Web Storage has no cross-tab compare-and-set. Serialize receipt selection and dispatch claims.
 export async function withSubmissionLock(key: string, select: () => void | Promise<void>) {
     if (!navigator.locks) throw new SubmissionStorageError();
-    await navigator.locks.request(key, select);
+    await navigator.locks.request(key, async () => select());
 }
 
 async function dispatchJob(job: StoredSubmission, key: string, signal: AbortSignal) {
