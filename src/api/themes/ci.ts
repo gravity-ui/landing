@@ -78,13 +78,34 @@ const RUN_SEARCH_PAGE_SIZE = 100;
 // Unrelated runs dispatched in the same window push the job's run onto later pages.
 const RUN_SEARCH_MAX_PAGES = 10;
 
-export async function findRun(octokit: Octokit, job: ThemeJob) {
+type WorkflowRun = Awaited<ReturnType<Octokit['actions']['getWorkflowRun']>>['data'];
+
+function isJobRun(run: WorkflowRun, job: ThemeJob) {
+    return (
+        run.display_title === `theme-job:${job.id}` &&
+        run.head_sha === job.revision &&
+        run.path === '.github/workflows/render-submission.yml' &&
+        run.event === 'workflow_dispatch'
+    );
+}
+
+function isSuccessfulRun(run: WorkflowRun) {
+    return run.status === 'completed' && run.conclusion === 'success';
+}
+
+export async function findRun(octokit: Octokit, job: ThemeJob, knownRunId?: number) {
     const config = ciConfig();
     assertJobConfiguration(job);
     const created = `${new Date(job.createdAt - 60000).toISOString()}..${new Date(
         job.dispatchBefore + 60000,
     ).toISOString()}`;
-    const matches = [];
+    let best: WorkflowRun | undefined;
+    if (knownRunId !== undefined) {
+        best = await getJobRun(octokit, {...job, runId: knownRunId});
+        if (isSuccessfulRun(best)) {
+            return best;
+        }
+    }
     for (let page = 1; page <= RUN_SEARCH_MAX_PAGES; page++) {
         const {data} = await octokit.actions.listWorkflowRuns({
             owner: config.owner,
@@ -95,29 +116,30 @@ export async function findRun(octokit: Octokit, job: ThemeJob) {
             per_page: RUN_SEARCH_PAGE_SIZE,
             page,
         });
-        matches.push(
-            ...data.workflow_runs.filter(
-                (run) =>
-                    run.display_title === `theme-job:${job.id}` &&
-                    run.head_sha === job.revision &&
-                    run.path === '.github/workflows/render-submission.yml' &&
-                    run.event === 'workflow_dispatch',
-            ),
-        );
+        for (const run of data.workflow_runs) {
+            if (!isJobRun(run, job)) {
+                continue;
+            }
+            if (isSuccessfulRun(run)) {
+                return run;
+            }
+            if (!best || run.status !== 'completed') {
+                best = run;
+            }
+        }
         if (page * RUN_SEARCH_PAGE_SIZE >= data.total_count) {
             break;
         }
-        if (page === RUN_SEARCH_MAX_PAGES && !matches.length) {
-            // A truncated search is not proof that the run does not exist: never report it missing.
+        if (page === RUN_SEARCH_MAX_PAGES && (!best || best.status === 'completed')) {
+            // An unseen sibling may still be active or successful.
             throw new Error(
-                `Workflow run of ${job.id} not found in the first ${
+                `Workflow search for ${job.id} incomplete in the first ${
                     RUN_SEARCH_MAX_PAGES * RUN_SEARCH_PAGE_SIZE
                 } of ${data.total_count} runs`,
             );
         }
     }
-    // Concurrent dispatches can race: deterministically reconcile the oldest run.
-    return matches.sort((a, b) => a.id - b.id)[0];
+    return best;
 }
 
 export function assertJobConfiguration(job: ThemeJob) {
@@ -207,6 +229,9 @@ async function getJobRun(octokit: Octokit, job: ThemeJob & {runId: number}) {
     const {owner, repo} = ciConfig();
     try {
         const {data} = await octokit.actions.getWorkflowRun({owner, repo, run_id: job.runId});
+        if (!isJobRun(data, job)) {
+            throw new InvalidRunIdError('run-invalid');
+        }
         return data;
     } catch (error) {
         if (getErrorStatus(error) === 404) {
@@ -216,18 +241,8 @@ async function getJobRun(octokit: Octokit, job: ThemeJob & {runId: number}) {
     }
 }
 
-export async function collectResult(octokit: Octokit, job: ThemeJob & {runId: number}) {
-    assertJobConfiguration(job);
+export async function collectResult(octokit: Octokit, job: ThemeJob, run: WorkflowRun) {
     const {owner, repo} = ciConfig();
-    const run = await getJobRun(octokit, job);
-    if (
-        run.head_sha !== job.revision ||
-        run.display_title !== `theme-job:${job.id}` ||
-        run.event !== 'workflow_dispatch' ||
-        run.path !== '.github/workflows/render-submission.yml'
-    ) {
-        throw new InvalidRunIdError('run-invalid');
-    }
     if (run.status !== 'completed') {
         return null;
     }
@@ -237,7 +252,7 @@ export async function collectResult(octokit: Octokit, job: ThemeJob & {runId: nu
     const artifacts = await octokit.paginate(octokit.actions.listWorkflowRunArtifacts, {
         owner,
         repo,
-        run_id: job.runId,
+        run_id: run.id,
         per_page: 100,
     });
     const matches = artifacts.filter(
@@ -256,5 +271,5 @@ export async function collectResult(octokit: Octokit, job: ThemeJob & {runId: nu
     if (archive.length > MAX_ARTIFACT_BYTES) {
         throw new Error('Artifact download too large');
     }
-    return parseThemeArtifact(archive, job);
+    return parseThemeArtifact(archive, {...job, runId: run.id});
 }

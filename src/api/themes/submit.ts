@@ -84,32 +84,28 @@ export async function dispatchThemeJob(token: string, receipt: unknown, input: T
 }
 
 // No dispatch, quota reservation, fork or PR mutation in status requests.
-// A known run id skips the run search: one App request per poll instead of two.
+// A successful run id can be reused directly across status and finalize calls.
 export async function readThemeJob(
     token: string,
     receipt: unknown,
     knownRunId: unknown,
 ): Promise<SubmissionEvent> {
     const {job} = await authenticate(token, receipt);
-    let runId = parseRunId(knownRunId);
     const ci = createCiOctokit();
-    if (runId === undefined) {
-        const run = await findRun(ci, job);
-        if (!run) {
-            if (Date.now() > job.dispatchBefore + DISPATCH_RECONCILIATION_MS) {
-                return {type: 'error', code: 'dispatch-unconfirmed', terminal: true};
-            }
-            return {type: 'step', index: SUBMISSION_STEP.waiting, count: SUBMISSION_STEP_COUNT};
+    const run = await findRun(ci, job, parseRunId(knownRunId));
+    if (!run) {
+        if (Date.now() > job.dispatchBefore + DISPATCH_RECONCILIATION_MS) {
+            return {type: 'error', code: 'dispatch-unconfirmed', terminal: true};
         }
-        runId = run.id;
+        return {type: 'step', index: SUBMISSION_STEP.waiting, count: SUBMISSION_STEP_COUNT};
     }
     try {
-        const result = await collectResult(ci, {...job, runId});
+        const result = await collectResult(ci, job, run);
         return {
             type: 'step',
             index: result ? SUBMISSION_STEP.pullRequest : SUBMISSION_STEP.rendering,
             count: SUBMISSION_STEP_COUNT,
-            runId,
+            runId: run.id,
         };
     } catch (error) {
         if (error instanceof RendererWorkflowFailedError) {
@@ -125,22 +121,18 @@ export async function finalizeThemeJob(
     knownRunId: unknown,
 ): Promise<SubmissionEvent> {
     const {octokit, profile, job} = await authenticate(token, receipt);
-    let runId = parseRunId(knownRunId);
     const ci = createCiOctokit();
-    if (runId === undefined) {
-        const run = await findRun(ci, job);
-        if (!run) {
-            throw new Error('Workflow not found');
-        }
-        runId = run.id;
+    const run = await findRun(ci, job, parseRunId(knownRunId));
+    if (!run) {
+        throw new Error('Workflow not found');
     }
-    const result = await collectResult(ci, {...job, runId});
+    const result = await collectResult(ci, job, run);
     if (!result) {
         return {
             type: 'step',
             index: SUBMISSION_STEP.rendering,
             count: SUBMISSION_STEP_COUNT,
-            runId,
+            runId: run.id,
         };
     }
     const {metadata, payload} = result.input;
