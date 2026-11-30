@@ -1,9 +1,11 @@
-import {ArrowUpFromSquare} from '@gravity-ui/icons';
+import {ArrowUpFromSquare, LogoGithub} from '@gravity-ui/icons';
+import {BREAKPOINTS} from '@gravity-ui/page-constructor';
 import {Button, Flex, Icon} from '@gravity-ui/uikit';
 import {useTranslation} from 'next-i18next';
 import React from 'react';
 
 import githubIcon from '../../../../assets/icons/github.svg';
+import {useWindowBreakpoint} from '../../../../hooks/useWindowBreakpoint';
 import {block} from '../../../../utils';
 import {ThemeExport} from '../ThemeExport/ThemeExport';
 import {ThemeSection} from '../ThemeSection';
@@ -16,6 +18,7 @@ const b = block('export-theme-section');
 export const ExportThemeSection = () => {
     const {t} = useTranslation('themes');
     const [isDialogVisible, toggleDialog] = React.useReducer((isOpen) => !isOpen, false);
+    const isTouch = useWindowBreakpoint() < BREAKPOINTS.sm;
     const actions = React.useContext(ThemeSubmitContext);
     const pullRequestUrl = actions?.pullRequestUrl;
 
@@ -39,7 +42,7 @@ export const ExportThemeSection = () => {
                     target={pullRequestUrl ? '_blank' : undefined}
                     onClick={pullRequestUrl ? undefined : actions?.openSubmit}
                 >
-                    <Icon data={githubIcon} size={20} />
+                    <Icon data={isTouch ? LogoGithub : githubIcon} size={20} />
                     {t(pullRequestUrl ? 'btn_view_theme_pr' : 'btn_submit_theme')}
                 </Button>
                 {pullRequestUrl && (
