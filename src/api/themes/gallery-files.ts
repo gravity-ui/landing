@@ -20,6 +20,15 @@ export const sha256 = (value: string | Buffer) =>
     createHash('sha256')
         .update(typeof value === 'string' ? value : new Uint8Array(value))
         .digest('hex');
+export function galleryPaths(id: string) {
+    return [
+        `${GALLERY_DIR}/${id}.meta.json`,
+        `${GALLERY_DIR}/${id}.theme.json`,
+        `${PREVIEWS_DIR}/${id}-light.png`,
+        `${PREVIEWS_DIR}/${id}-dark.png`,
+    ] as const;
+}
+
 export function buildGalleryFiles({
     metadata,
     payload,
@@ -29,16 +38,11 @@ export function buildGalleryFiles({
     payload: ThemePayload;
     previews: {light: Buffer; dark: Buffer};
 }) {
+    const [meta, theme, light, dark] = galleryPaths(metadata.id);
     return [
-        {
-            path: `${GALLERY_DIR}/${metadata.id}.meta.json`,
-            content: formatThemeMetadataFile(metadata),
-        },
-        {
-            path: `${GALLERY_DIR}/${metadata.id}.theme.json`,
-            content: formatThemePayloadFile(payload),
-        },
-        {path: `${PREVIEWS_DIR}/${metadata.id}-light.png`, content: previews.light},
-        {path: `${PREVIEWS_DIR}/${metadata.id}-dark.png`, content: previews.dark},
+        {path: meta, content: formatThemeMetadataFile(metadata)},
+        {path: theme, content: formatThemePayloadFile(payload)},
+        {path: light, content: previews.light},
+        {path: dark, content: previews.dark},
     ];
 }
