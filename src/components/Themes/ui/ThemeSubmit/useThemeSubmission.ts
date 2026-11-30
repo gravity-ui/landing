@@ -8,6 +8,7 @@ import {
 import type {SubmissionErrorCode as ServerSubmissionErrorCode} from '../../../../api/themes/types';
 import {allowNextPageUnload} from '../../../../hooks/useOnLeavePageConfirmation';
 import {useThemeNames} from '../../gallery';
+import {toThemeId} from '../../gallery/schema';
 import {useThemeCreator, useThemePaletteColor} from '../../hooks';
 import {
     type SubmissionDraft,
@@ -61,6 +62,7 @@ type SubmissionState =
     | {
           status: 'error';
           code: SubmissionErrorCode;
+          rejectedName?: string;
           forkUrl?: string;
           fields?: SubmissionFieldErrors;
       };
@@ -235,6 +237,8 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
                     setState({
                         status: 'error',
                         code: event.code,
+                        rejectedName:
+                            event.code === 'name-taken' ? activeJob.input.metadata.name : undefined,
                         fields: event.fields,
                         forkUrl: event.forkUrl,
                     });
@@ -324,13 +328,14 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
                 setState({
                     status: 'error',
                     code: response.status === 401 ? 'session-expired' : result.code || 'github',
+                    rejectedName: result.code === 'name-taken' ? draft.name : undefined,
                     fields: result.fields,
                 });
             }
         } catch {
             setState({status: 'error', code: 'github'});
         }
-    }, [activeJob, fieldErrors, requestBody, user, activeKey]);
+    }, [activeJob, fieldErrors, requestBody, user, activeKey, draft.name]);
 
     const reset = React.useCallback(() => {
         if (activeKey) {
@@ -379,7 +384,12 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
     return {
         user,
         isUserLoading,
-        state,
+        state:
+            state.status === 'error' &&
+            state.rejectedName !== undefined &&
+            toThemeId(state.rejectedName) !== toThemeId(draft.name)
+                ? ({status: 'idle'} as const)
+                : state,
         fieldErrors,
         isJobDispatched,
         isRenderedVersionStale,
