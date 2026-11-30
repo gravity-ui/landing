@@ -316,6 +316,7 @@
   "submit_theme_sign_in_title": "Поделитесь темой с сообществом",
   "submit_theme_sign_in_body": "Войдите через GitHub, чтобы отправить тему на проверку. После слияния пул-реквеста тема появится в галерее.",
   "submit_theme_sign_in_btn": "Войти через GitHub",
+  "submit_theme_logout_error": "Не удалось подтвердить выход. Попробуйте выйти ещё раз.",
   "submit_theme_sign_out_btn": "Выйти",
   "submit_theme_name_label": "Название темы",
   "submit_theme_name_placeholder": "Моя тема",

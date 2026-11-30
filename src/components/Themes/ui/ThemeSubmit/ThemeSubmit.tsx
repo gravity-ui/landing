@@ -1,6 +1,7 @@
 import {Moon, Sun, Xmark} from '@gravity-ui/icons';
 import {BREAKPOINTS} from '@gravity-ui/page-constructor';
 import {
+    Alert,
     Button,
     Flex,
     Icon,
@@ -70,6 +71,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         matchesSubmittedTheme,
         signIn,
         signOut,
+        logoutStatus,
         submit,
         reset,
     } = useThemeSubmission(isOpen, draft);
@@ -208,7 +210,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                 view="action"
                 size="xl"
                 // Retry of a dispatched job only resumes the rendered version, whatever the draft is now.
-                disabled={!isJobDispatched && !canSubmit}
+                disabled={logoutStatus === 'pending' || (!isJobDispatched && !canSubmit)}
                 onClick={submit}
             >
                 {buttonLabel}
@@ -327,7 +329,12 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                             </div>
                         </div>
                     </div>
-                    <div className={b('main')}>{main}</div>
+                    <div className={b('main')}>
+                        {logoutStatus === 'error' && user && (
+                            <Alert theme="danger" title={t('submit_theme_logout_error')} />
+                        )}
+                        {main}
+                    </div>
                 </div>
                 {(showAccount || buttons) && (
                     <footer className={b('footer', {account: Boolean(showAccount)})}>
@@ -335,7 +342,13 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                             <div className={b('account')}>
                                 <Icon data={githubIcon} size={16} />
                                 <Text>{author}</Text>
-                                <Button view="flat-secondary" size={controlSize} onClick={signOut}>
+                                <Button
+                                    view="flat-secondary"
+                                    size={controlSize}
+                                    loading={logoutStatus === 'pending'}
+                                    disabled={logoutStatus === 'pending'}
+                                    onClick={signOut}
+                                >
                                     {t('submit_theme_sign_out_btn')}
                                 </Button>
                             </div>

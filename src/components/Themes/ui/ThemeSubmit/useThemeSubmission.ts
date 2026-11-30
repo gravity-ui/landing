@@ -131,13 +131,25 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
         window.location.assign(`${API_BASE}/auth/login?returnTo=${encodeURIComponent(returnTo)}`);
     }, [themeState]);
 
-    const signOut = React.useCallback(() => {
-        fetch(`${API_BASE}/auth/logout`, {method: 'POST', credentials: 'same-origin'}).catch(
-            () => undefined,
-        );
-        setUser(null);
-        setActiveJob(null);
-        setState({status: 'idle'});
+    const [logoutStatus, setLogoutStatus] = React.useState<'idle' | 'pending' | 'error'>('idle');
+    const signOut = React.useCallback(async () => {
+        setLogoutStatus('pending');
+        try {
+            const response = await fetch(`${API_BASE}/auth/logout`, {
+                method: 'POST',
+                credentials: 'same-origin',
+            });
+            if (response.ok) {
+                setUser(null);
+                setActiveJob(null);
+                setState({status: 'idle'});
+                setLogoutStatus('idle');
+                return;
+            }
+        } catch {
+            // The session may still be active after a lost response.
+        }
+        setLogoutStatus('error');
     }, []);
 
     const [pollAttempt, retryPolling] = React.useReducer((value: number) => value + 1, 0);
@@ -397,6 +409,7 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
         matchesSubmittedTheme,
         signIn,
         signOut,
+        logoutStatus,
         submit,
         reset,
     };
