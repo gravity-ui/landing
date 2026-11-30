@@ -187,6 +187,7 @@ export async function finalizeThemeJob(
         profile,
         branch,
         commitSha,
+        job,
     });
     return {type: 'done', pullRequestUrl: pr.url, pullRequestNumber: pr.number};
 }

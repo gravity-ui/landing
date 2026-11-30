@@ -1,4 +1,4 @@
-import {hkdfSync} from 'crypto';
+import {createHmac, hkdfSync} from 'crypto';
 
 import {SignJWT, jwtVerify} from 'jose';
 import type {JWTPayload} from 'jose';
@@ -29,12 +29,19 @@ export interface ThemeJob {
 }
 export class ReceiptError extends Error {}
 
-function receiptKey() {
+function signingKey(purpose = 'submission-receipt-v1') {
     const secret = process.env.THEMES_SESSION_SECRET;
     if (!secret || secret.length < 32) {
         throw new Error('Invalid THEMES_SESSION_SECRET');
     }
-    return new Uint8Array(hkdfSync('sha256', secret, 'gravity-landing-themes', 'submission-receipt-v1', 32));
+    return new Uint8Array(hkdfSync('sha256', secret, 'gravity-landing-themes', purpose, 32));
+}
+
+// The immutable head binds both PNGs. A later renderer may produce different bytes.
+export function pullRequestProof(job: ThemeJob, target: string, head: string, sha: string) {
+    return createHmac('sha256', signingKey('submission-pr-head-v1'))
+        .update(JSON.stringify([job.userId, job.themeHash, target, head, sha]))
+        .digest('hex');
 }
 
 export async function signReceipt(job: ThemeJob & {previousPr: number}) {
@@ -45,7 +52,7 @@ export async function signReceipt(job: ThemeJob & {previousPr: number}) {
         .setSubject(String(job.userId))
         .setIssuedAt(Math.floor(job.createdAt / 1000))
         .setExpirationTime(Math.floor(job.createdAt / 1000) + RECEIPT_TTL_SECONDS)
-        .sign(receiptKey());
+        .sign(signingKey());
 }
 
 async function readReceiptPayload(receipt: unknown) {
@@ -53,7 +60,7 @@ async function readReceiptPayload(receipt: unknown) {
         throw new ReceiptError('receipt-invalid');
     }
     try {
-        const {payload} = await jwtVerify(receipt, receiptKey(), {
+        const {payload} = await jwtVerify(receipt, signingKey(), {
             algorithms: ['HS256'],
             issuer: ISSUER,
             audience: AUDIENCE,
