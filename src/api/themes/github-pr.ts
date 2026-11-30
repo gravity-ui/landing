@@ -8,7 +8,7 @@ import {GALLERY_DIR, PREVIEWS_DIR, UPSTREAM_BRANCH, UPSTREAM_OWNER, UPSTREAM_REP
 import type {GalleryFile} from './gallery-files';
 import type {GithubProfile} from './oauth';
 import {getErrorStatus} from './oauth';
-import type {ThemeJob} from './receipt';
+import type {ThemeJob, UpstreamState} from './receipt';
 
 const upstream = {owner: UPSTREAM_OWNER, repo: UPSTREAM_REPO};
 
@@ -20,10 +20,6 @@ const EMPTY_TREE_SHA = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export interface UpstreamState {
-    commitSha: string;
-    treeSha: string;
-}
 export async function readUpstreamState(octokit: Octokit): Promise<UpstreamState> {
     if (!upstream.owner || !upstream.repo) {
         throw new Error('Missing configuration: THEMES_REPOSITORY');
