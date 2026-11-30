@@ -92,15 +92,26 @@ const PROGRESS_TITLE_KEYS: Record<number, string> = {
 
 export const ProgressWait: React.FC<{step: number; value: number}> = ({step, value}) => {
     const {t} = useTranslation('themes');
+    const title = t(PROGRESS_TITLE_KEYS[step] ?? 'submit_theme_progress_pull_request');
     const rendering = step === SUBMISSION_STEP.waiting || step === SUBMISSION_STEP.rendering;
 
     return (
         <React.Fragment>
-            <Heading
-                title={t(PROGRESS_TITLE_KEYS[step] ?? 'submit_theme_progress_pull_request')}
-                description={rendering ? t('submit_theme_progress_previews_hint') : undefined}
-            />
-            <Progress value={value} size="s" className={b('progress')} />
+            <div role="status">
+                <Heading
+                    title={title}
+                    description={rendering ? t('submit_theme_progress_previews_hint') : undefined}
+                />
+            </div>
+            <div
+                role="progressbar"
+                aria-label={title}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={value}
+            >
+                <Progress value={value} size="s" className={b('progress')} />
+            </div>
         </React.Fragment>
     );
 };
