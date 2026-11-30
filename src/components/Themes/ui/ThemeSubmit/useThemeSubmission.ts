@@ -17,6 +17,7 @@ import {
 } from '../../lib/submissionValidation';
 import {exportTheme} from '../../lib/themeCreatorExport';
 import {
+    loadSharedReceiptResult,
     loadSubmissionResult,
     saveSubmitReturn,
     sharedThemeResultKey,
@@ -34,6 +35,7 @@ import {
     loadSubmission,
     saveSubmission,
     submissionKey,
+    submissionResultBinding,
     withSubmissionLock,
 } from './submissionJob';
 import type {StoredSubmission} from './submissionJob';
@@ -283,22 +285,48 @@ export function useThemeSubmission(
         if (!activeJob || !user || activeJob.userId !== user.id || !activeKey || !resultKey) {
             return undefined;
         }
+        const current = editor.current;
+        const binding = submissionResultBinding(
+            activeKey,
+            activeJob,
+            current.matchesDraft(activeJob) ? current.requestBody : null,
+        );
         try {
             window.sessionStorage.setItem(activeKey, activeJob.receipt);
-            const current = editor.current;
-            if (current.theme && current.requestBody && current.matchesDraft(activeJob)) {
-                const scope = sharedThemeResultKey(resultKey, current.theme);
-                window.sessionStorage.setItem(
-                    resultKey,
-                    sharedThemeResultKey(scope, current.requestBody),
-                );
-            }
+            if (current.matchesDraft(activeJob))
+                window.sessionStorage.setItem(resultKey, binding.draftKey);
         } catch {
             // Shared receipt discovery still works if the tab cannot remember its selection.
         }
         const controller = new AbortController();
         polling.current = controller;
         let timer: ReturnType<typeof setTimeout>;
+        const finish = (url: string, number: number) => {
+            if (editor.current.matchesDraft(activeJob)) publish({url, theme: binding.theme});
+            setActiveJob(null);
+            setState({
+                status: 'success',
+                pullRequestUrl: url,
+                pullRequestNumber: number,
+                job: activeJob,
+            });
+        };
+        const restoreCompletion = () => {
+            const url = loadSharedReceiptResult(binding.draftKey, binding.jobId);
+            if (!url || controller.signal.aborted) return false;
+            controller.abort();
+            clearTimeout(timer);
+            try {
+                clearSubmission(activeKey, activeJob.receipt);
+            } catch {
+                // Both the receipt and its completed result remain recoverable.
+            }
+            finish(url, Number(url.slice(url.lastIndexOf('/') + 1)));
+            return true;
+        };
+        const onStorage = (event: StorageEvent) => {
+            if (event.key === binding.draftKey) restoreCompletion();
+        };
         let pollInterval = DISPATCH_POLL_INTERVAL_MS;
         let transportFailures = 0;
         // Every open tab would spend the shared GitHub App rate limit: only the visible one polls.
@@ -310,7 +338,8 @@ export function useThemeSubmission(
                 return;
             }
             try {
-                if (activeJob.userId !== user.id || !loadSubmission(activeKey, activeJob.receipt)) {
+                if (controller.signal.aborted || restoreCompletion()) return;
+                if (!loadSubmission(activeKey, activeJob.receipt)) {
                     setActiveJob(null);
                     setState({status: 'idle'});
                     return;
@@ -336,21 +365,8 @@ export function useThemeSubmission(
                     changeUser(null);
                 }
                 if (event.type === 'done') {
-                    const matches = editor.current.matchesDraft(activeJob);
-                    const result = completeSubmission(
-                        activeKey,
-                        activeJob,
-                        event.pullRequestUrl,
-                        matches ? editor.current.requestBody : null,
-                    );
-                    if (matches) publish(result);
-                    setActiveJob(null);
-                    setState({
-                        status: 'success',
-                        pullRequestUrl: event.pullRequestUrl,
-                        pullRequestNumber: event.pullRequestNumber,
-                        job: activeJob,
-                    });
+                    completeSubmission(activeKey, activeJob, event.pullRequestUrl, binding);
+                    finish(event.pullRequestUrl, event.pullRequestNumber);
                     return;
                 }
                 if (event.type === 'step') {
@@ -408,6 +424,7 @@ export function useThemeSubmission(
                 poll();
             }
         };
+        window.addEventListener('storage', onStorage);
         document.addEventListener('visibilitychange', resumeWhenVisible);
         setState({
             status: 'submitting',
@@ -418,6 +435,7 @@ export function useThemeSubmission(
         return () => {
             controller.abort();
             clearTimeout(timer);
+            window.removeEventListener('storage', onStorage);
             document.removeEventListener('visibilitychange', resumeWhenVisible);
         };
     }, [activeJob, user, activeKey, resultKey, pollAttempt, publish, changeUser]);

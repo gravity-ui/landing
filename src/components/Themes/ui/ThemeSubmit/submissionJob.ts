@@ -117,10 +117,9 @@ export function clearSubmission(key: string, receipt: string) {
     }
 }
 
-export function completeSubmission(
+export function submissionResultBinding(
     key: string,
     job: StoredSubmission,
-    url: string,
     matchedFingerprint?: string | null,
 ) {
     // The canonical payload also identifies jobs prepared before fingerprints were stored.
@@ -137,6 +136,16 @@ export function completeSubmission(
     const themeKey = sharedThemeResultKey(`${key}:result`, theme);
     const jobId = uuidv5(job.receipt, uuidv5.URL);
     const draftKey = sharedThemeResultKey(themeKey, fingerprint || job.receipt);
+    return {theme, draftKey, jobId};
+}
+
+export function completeSubmission(
+    key: string,
+    job: StoredSubmission,
+    url: string,
+    binding: ReturnType<typeof submissionResultBinding>,
+) {
+    const {theme, draftKey, jobId} = binding;
     const record = {url, jobId};
     const sessionSaved = saveSubmittedPullRequest(draftKey, record);
     const sharedSaved = saveSharedSubmissionResult(draftKey, record);
