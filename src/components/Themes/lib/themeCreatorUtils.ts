@@ -27,6 +27,7 @@ import lowerCase from 'lodash/lowerCase';
 
 import {
     BrandPreset,
+    DEFAULT_BRAND_COLORS,
     DEFAULT_NEW_COLOR_TITLE,
     DEFAULT_PALETTE_TOKENS,
     RADIUS_PRESETS,
@@ -378,6 +379,11 @@ export function getThemePalette(theme: ThemeCreatorState): Palette {
 
 export function initThemeCreator(inputTheme: GravityTheme): ThemeCreatorState {
     const gravityTheme = cloneDeep(inputTheme);
+    const base = gravityTheme.baseColors.brand;
+    gravityTheme.baseColors.brand = {
+        light: base?.light.value ? base.light : {value: DEFAULT_BRAND_COLORS[0]},
+        dark: base?.dark.value ? base.dark : {value: DEFAULT_BRAND_COLORS[0]},
+    };
     const {brand} = generatePrivateColorsForBaseColors(
         {brand: gravityTheme.baseColors.brand},
         gravityTheme.utilityColors['base-background'].light.value,
