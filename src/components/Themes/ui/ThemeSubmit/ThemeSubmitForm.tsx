@@ -129,7 +129,6 @@ export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
                     onBlur={() => touch('name')}
                     errorMessage={nameError}
                     value={draft.name}
-                    placeholder={t('submit_theme_name_placeholder')}
                     onUpdate={(name) => onChange({name})}
                     validationState={nameError ? 'invalid' : undefined}
                 />
@@ -147,7 +146,6 @@ export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
                     validationState={fieldError('descriptionEn') ? 'invalid' : undefined}
                     errorMessage={fieldError('descriptionEn')}
                     value={draft.descriptionEn}
-                    placeholder={t('submit_theme_description_placeholder')}
                     onUpdate={(descriptionEn) => onChange({descriptionEn})}
                     controlProps={{
                         className: b('textarea-control'),
@@ -168,7 +166,6 @@ export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
                     validationState={fieldError('descriptionRu') ? 'invalid' : undefined}
                     errorMessage={fieldError('descriptionRu')}
                     value={draft.descriptionRu}
-                    placeholder={t('submit_theme_description_ru_placeholder')}
                     onUpdate={(descriptionRu) => onChange({descriptionRu})}
                     controlProps={{
                         className: b('textarea-control'),
