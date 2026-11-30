@@ -69,6 +69,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         signIn,
         signOut,
         logoutStatus,
+        retrySave,
         submit,
         reset,
     } = useThemeSubmission(isOpen, draft, onSubmitted, Boolean(savedDraft));
@@ -95,7 +96,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         if (state.status !== 'success') {
             return;
         }
-        onDiscardDraft();
+        if (!state.unsavedBinding) onDiscardDraft();
         reset();
         onClose();
     };
@@ -136,22 +137,25 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                 name={state.job.input.metadata.name}
                 pullRequestUrl={state.pullRequestUrl}
                 pullRequestNumber={state.pullRequestNumber}
+                onRetrySave={state.unsavedBinding ? retrySave : undefined}
             />
         );
         buttons = (
             <React.Fragment>
-                <Button
-                    size="xl"
-                    onClick={() => {
-                        onDiscardDraft();
-                        reset();
-                        onCreateTheme();
-                    }}
-                >
-                    {t('submit_theme_create_new_btn')}
-                </Button>
+                {!state.unsavedBinding && (
+                    <Button
+                        size="xl"
+                        onClick={() => {
+                            onDiscardDraft();
+                            reset();
+                            onCreateTheme();
+                        }}
+                    >
+                        {t('submit_theme_create_new_btn')}
+                    </Button>
+                )}
                 <Button view="action" size="xl" onClick={handleDone}>
-                    {t('submit_theme_done_btn')}
+                    {t(state.unsavedBinding ? 'submit_theme_close' : 'submit_theme_done_btn')}
                 </Button>
             </React.Fragment>
         );

@@ -64,6 +64,7 @@ type SubmissionState =
           pullRequestUrl: string;
           pullRequestNumber: number;
           job: StoredSubmission;
+          unsavedBinding?: ReturnType<typeof submissionResultBinding>;
       }
     | {
           status: 'error';
@@ -301,7 +302,7 @@ export function useThemeSubmission(
         const controller = new AbortController();
         polling.current = controller;
         let timer: ReturnType<typeof setTimeout>;
-        const finish = (url: string, number: number) => {
+        const finish = (url: string, number: number, saved = true) => {
             if (editor.current.matchesDraft(activeJob)) publish({url, theme: binding.theme});
             setActiveJob(null);
             setState({
@@ -309,6 +310,7 @@ export function useThemeSubmission(
                 pullRequestUrl: url,
                 pullRequestNumber: number,
                 job: activeJob,
+                unsavedBinding: saved ? undefined : binding,
             });
         };
         const restoreCompletion = () => {
@@ -365,8 +367,13 @@ export function useThemeSubmission(
                     changeUser(null);
                 }
                 if (event.type === 'done') {
-                    completeSubmission(activeKey, activeJob, event.pullRequestUrl, binding);
-                    finish(event.pullRequestUrl, event.pullRequestNumber);
+                    const saved = completeSubmission(
+                        activeKey,
+                        activeJob,
+                        event.pullRequestUrl,
+                        binding,
+                    );
+                    finish(event.pullRequestUrl, event.pullRequestNumber, saved);
                     return;
                 }
                 if (event.type === 'step') {
@@ -625,12 +632,24 @@ export function useThemeSubmission(
     }, [isJobEdited, isJobDispatched, readDispatchFlag]);
     const isRenderedVersionStale = isJobEdited && isJobDispatched;
 
+    const retrySave = () => {
+        if (
+            state.status !== 'success' ||
+            !state.unsavedBinding ||
+            !activeKey ||
+            state.job.userId !== accountId.current
+        )
+            return;
+        if (completeSubmission(activeKey, state.job, state.pullRequestUrl, state.unsavedBinding)) {
+            setState({...state, unsavedBinding: undefined});
+        }
+    };
     const matchesSubmittedDraft = state.status === 'success' && matchesDraft(state.job);
     return {
         user,
         isUserLoading,
         state:
-            (state.status === 'success' && !matchesSubmittedDraft) ||
+            (state.status === 'success' && !state.unsavedBinding && !matchesSubmittedDraft) ||
             (state.status === 'error' &&
                 state.rejectedName !== undefined &&
                 toThemeId(state.rejectedName) !== toThemeId(draft.name))
@@ -642,6 +661,7 @@ export function useThemeSubmission(
         signIn,
         signOut,
         logoutStatus,
+        retrySave,
         submit,
         reset,
     };
