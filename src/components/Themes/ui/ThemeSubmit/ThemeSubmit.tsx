@@ -71,7 +71,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         logoutStatus,
         submit,
         reset,
-    } = useThemeSubmission(isOpen, draft, onSubmitted);
+    } = useThemeSubmission(isOpen, draft, onSubmitted, Boolean(savedDraft));
     const {gravityTheme} = useThemeCreator();
 
     const updateDraft = (patch: Partial<SubmissionDraft>) => onUpdateDraft({...draft, ...patch});

@@ -47,7 +47,6 @@ import {
     SIGN_IN_FAILED_PARAM,
     SUBMIT_RETURN_PARAM,
     clearSubmitDraft,
-    loadSubmittedPullRequest,
     restoreSubmitReturn,
     saveSubmitDraft,
     submitReturnCleanupPath,
@@ -425,11 +424,6 @@ const ThemesContent = () => {
             setActiveThemeId(null);
             setActivePresetIndex(null);
             setForcedPreviewMode(null);
-        }
-        const theme = exportTheme({themeState: parkedState ?? themeCreator, format: 'json'});
-        const url = loadSubmittedPullRequest(theme);
-        if (url) {
-            setSubmittedTheme({url, theme});
         }
         if (isOAuthReturn) {
             setActiveTab(ThemeTab.Colors);
