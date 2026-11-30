@@ -54,8 +54,9 @@ export function clearSubmitReturn() {
     }
 }
 
-export const isPullRequestUrl = (url: string) =>
-    /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/[1-9]\d*$/.test(url);
+export const isPullRequestUrl = (url: unknown): url is string =>
+    typeof url === 'string' &&
+    /^https:\/\/github\.com\/[\w-]+\/(?!\.{1,2}\/)[\w.-]+\/pull\/[1-9]\d*$/.test(url);
 
 interface StoredResult {
     url: string;

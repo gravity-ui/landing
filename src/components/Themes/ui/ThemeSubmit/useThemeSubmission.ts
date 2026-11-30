@@ -17,6 +17,7 @@ import {
 } from '../../lib/submissionValidation';
 import {exportTheme} from '../../lib/themeCreatorExport';
 import {
+    isPullRequestUrl,
     loadSharedReceiptResult,
     loadSubmissionResult,
     saveSubmitReturn,
@@ -73,6 +74,7 @@ type SubmissionState =
           rejectedName?: string;
           resumeReceipt?: string;
           forkUrl?: string;
+          existingPullRequestUrl?: string;
           fields?: SubmissionFieldErrors;
       };
 
@@ -432,6 +434,11 @@ export function useThemeSubmission(
                             event.code === 'name-taken' ? activeJob.input.metadata.name : undefined,
                         fields: event.fields,
                         forkUrl: event.forkUrl,
+                        existingPullRequestUrl:
+                            event.code === 'name-taken' &&
+                            isPullRequestUrl(event.existingPullRequestUrl)
+                                ? event.existingPullRequestUrl
+                                : undefined,
                     });
                     return;
                 }
@@ -573,6 +580,11 @@ export function useThemeSubmission(
                                 ? renewal?.input.metadata.name ?? draft.name
                                 : undefined,
                         fields: result.fields,
+                        existingPullRequestUrl:
+                            result.code === 'name-taken' &&
+                            isPullRequestUrl(result.existingPullRequestUrl)
+                                ? result.existingPullRequestUrl
+                                : undefined,
                     });
                     return;
                 }

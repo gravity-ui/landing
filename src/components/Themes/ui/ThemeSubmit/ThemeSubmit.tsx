@@ -173,6 +173,9 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                 draft={draft}
                 errorCode={errorCode}
                 forkUrl={state.status === 'error' ? state.forkUrl : undefined}
+                existingPullRequestUrl={
+                    state.status === 'error' ? state.existingPullRequestUrl : undefined
+                }
                 hasCustomFont={hasCustomFont}
                 fieldErrors={{
                     ...fieldErrors,

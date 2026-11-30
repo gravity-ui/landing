@@ -334,6 +334,8 @@
   "submit_theme_link_unsaved_message": "Скопируйте ссылку перед закрытием или освободите место в хранилище браузера и повторите сохранение.",
   "submit_theme_retry_save": "Сохранить ссылку ещё раз",
   "submit_theme_success_body": "Следите за проверкой и отвечайте на комментарии на GitHub.",
+  "submit_theme_conflict_title": "Для этой темы уже открыт pull request",
+  "submit_theme_conflict_message": "Файлы в вашем pull request отличаются от этой заявки. Откройте его, чтобы посмотреть изменения.",
   "submit_theme_open_pr_btn": "Открыть pull request",
   "submit_theme_done_btn": "Готово",
   "submit_theme_error_rate_limit_title": "Слишком много заявок",
