@@ -16,6 +16,7 @@ export interface ThemeJob {
     createdAt: number;
     dispatchBefore: number;
     themeHash: string;
+    previousPr?: number;
     revision: string;
     repository: string;
     rendererTag: string;
@@ -71,6 +72,8 @@ function isReceiptJobValid(job: ThemeJob, payload: JWTPayload) {
     return (
         /^[a-f0-9-]{36}$/.test(job.id) &&
         /^[a-f0-9]{64}$/.test(job.themeHash) &&
+        (job.previousPr === undefined ||
+            (Number.isSafeInteger(job.previousPr) && job.previousPr >= 0)) &&
         /^[a-f0-9]{40}$/.test(job.revision) &&
         Number.isSafeInteger(job.createdAt) &&
         Number.isSafeInteger(job.dispatchBefore) &&
