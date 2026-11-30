@@ -17,8 +17,10 @@ import {
 import {exportTheme} from '../../lib/themeCreatorExport';
 import {
     loadSharedSubmissionResult,
+    saveSharedSubmissionResult,
     saveSubmitReturn,
     saveSubmittedPullRequest,
+    sharedThemeResultKey,
     takeSignInFailed,
 } from '../../lib/themeCreatorPersistence';
 
@@ -56,8 +58,8 @@ type SubmissionState =
           status: 'success';
           pullRequestUrl: string;
           pullRequestNumber: number;
-          requestFingerprint: string;
-          name: string;
+          job: StoredSubmission;
+          theme: string;
       }
     | {
           status: 'error';
@@ -114,16 +116,26 @@ export function useThemeSubmission(
         return () => controller.abort();
     }, []);
 
-    const requestBody = React.useMemo(() => {
+    const theme = React.useMemo(() => {
         try {
-            return JSON.stringify({
-                meta: {...draft, brandColor: brandColor.value},
-                theme: JSON.parse(exportTheme({themeState, format: 'json'})),
-            });
+            return exportTheme({themeState, format: 'json'});
         } catch {
             return null;
         }
-    }, [draft, brandColor.value, themeState]);
+    }, [themeState]);
+    const editorTheme = React.useRef(theme);
+    React.useEffect(() => {
+        editorTheme.current = theme;
+    }, [theme]);
+    const requestBody = React.useMemo(
+        () =>
+            theme &&
+            JSON.stringify({
+                meta: {...draft, brandColor: brandColor.value},
+                theme: JSON.parse(theme),
+            }),
+        [draft, brandColor.value, theme],
+    );
     // GitHub sign-in leaves the page: the unsaved editor state is kept for the
     // way back, where the Themer restores it and reopens this dialog.
     const signIn = React.useCallback(() => {
@@ -163,21 +175,22 @@ export function useThemeSubmission(
     const activeKey = user ? `${ACTIVE_JOB_KEY}:${user.id}` : null;
     const resultKey = activeKey ? `${activeKey}:result` : null;
     React.useEffect(() => {
-        if (!resultKey || !requestBody) return undefined;
+        if (!resultKey || !theme) return undefined;
+        const themeKey = sharedThemeResultKey(resultKey, theme);
         const restoreResult = () => {
-            const result = loadSharedSubmissionResult(resultKey, requestBody);
+            const result = loadSharedSubmissionResult(resultKey, themeKey, theme);
             if (result) {
                 saveSubmittedPullRequest(result.url, result.theme);
                 onSubmitted(result);
             }
         };
-        const onStorage = (event: StorageEvent) => {
-            if (event.key === resultKey) restoreResult();
-        };
         restoreResult();
+        const onStorage = (event: StorageEvent) => {
+            if (event.key === themeKey || event.key === resultKey) restoreResult();
+        };
         window.addEventListener('storage', onStorage);
         return () => window.removeEventListener('storage', onStorage);
-    }, [resultKey, requestBody, onSubmitted]);
+    }, [resultKey, theme, onSubmitted]);
 
     React.useEffect(() => {
         try {
@@ -252,22 +265,29 @@ export function useThemeSubmission(
                         null,
                         2,
                     );
-                    const shared = loadSubmission(activeKey, activeJob.receipt)
-                        ? {key: resultKey, fingerprint: activeJob.requestFingerprint}
-                        : undefined;
-                    if (!saveSubmittedPullRequest(event.pullRequestUrl, theme, shared)) {
-                        setState({status: 'error', code: 'storage'});
-                        return;
+                    const themeKey = sharedThemeResultKey(resultKey, theme);
+                    const sessionSaved = saveSubmittedPullRequest(event.pullRequestUrl, theme);
+                    const sharedSaved = saveSharedSubmissionResult(themeKey, event.pullRequestUrl);
+                    if (theme === editorTheme.current) {
+                        onSubmitted({url: event.pullRequestUrl, theme});
                     }
-                    onSubmitted({url: event.pullRequestUrl, theme});
-                    clearSubmission(activeKey, activeJob.receipt);
+                    if (sessionSaved || sharedSaved) {
+                        try {
+                            clearSubmission(activeKey, activeJob.receipt);
+                            // Removing the receipt can free the space needed by the shared URL.
+                            if (!sharedSaved)
+                                saveSharedSubmissionResult(themeKey, event.pullRequestUrl);
+                        } catch {
+                            // A remaining receipt reconciles the same PR after reload.
+                        }
+                    }
                     setActiveJob(null);
                     setState({
                         status: 'success',
                         pullRequestUrl: event.pullRequestUrl,
                         pullRequestNumber: event.pullRequestNumber,
-                        requestFingerprint: activeJob.requestFingerprint,
-                        name: activeJob.input.metadata.name,
+                        job: activeJob,
+                        theme,
                     });
                     return;
                 }
@@ -473,21 +493,28 @@ export function useThemeSubmission(
     const isRenderedVersionStale = isJobEdited && isJobDispatched;
 
     const matchesSubmittedDraft =
-        state.status === 'success' && state.requestFingerprint === requestBody;
-
+        state.status === 'success' &&
+        (state.job.requestFingerprint
+            ? state.job.requestFingerprint === requestBody
+            : state.theme === theme &&
+              state.job.input.metadata.name === draft.name.trim() &&
+              state.job.input.metadata.description?.en === draft.descriptionEn.trim() &&
+              state.job.input.metadata.description?.ru ===
+                  (draft.descriptionRu.trim() || draft.descriptionEn.trim()) &&
+              JSON.stringify(state.job.input.metadata.tags) === JSON.stringify(draft.tags));
     return {
         user,
         isUserLoading,
         state:
-            state.status === 'error' &&
-            state.rejectedName !== undefined &&
-            toThemeId(state.rejectedName) !== toThemeId(draft.name)
+            (state.status === 'success' && !matchesSubmittedDraft) ||
+            (state.status === 'error' &&
+                state.rejectedName !== undefined &&
+                toThemeId(state.rejectedName) !== toThemeId(draft.name))
                 ? ({status: 'idle'} as const)
                 : state,
         fieldErrors,
         isJobDispatched,
         isRenderedVersionStale,
-        matchesSubmittedDraft,
         signIn,
         signOut,
         logoutStatus,

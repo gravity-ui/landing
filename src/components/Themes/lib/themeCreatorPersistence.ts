@@ -1,3 +1,5 @@
+import {v5 as uuidv5} from 'uuid';
+
 import {SIGN_IN_FAILED_PARAM, SUBMIT_RETURN_PARAM} from '../../../api/themes/types';
 
 import type {ThemeCreatorState} from './types';
@@ -52,48 +54,52 @@ export function clearSubmitReturn() {
     }
 }
 
-const isPullRequestUrl = (url: string) =>
+export const isPullRequestUrl = (url: string) =>
     /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/[1-9]\d*$/.test(url);
 
-export function saveSubmittedPullRequest(
-    url: string,
-    theme: string,
-    shared?: {key: string; fingerprint: string},
-): boolean {
+export function saveSubmittedPullRequest(url: string, theme: string) {
     try {
         const store = storage();
-        if (!store || !isPullRequestUrl(url)) {
-            return false;
-        }
+        if (!store || !isPullRequestUrl(url)) return false;
         store.setItem(PULL_REQUEST_KEY, JSON.stringify({url, theme}));
-        if (shared) {
-            window.localStorage.setItem(
-                shared.key,
-                JSON.stringify({url, fingerprint: shared.fingerprint}),
-            );
-        }
         return true;
     } catch {
         return false;
     }
 }
 
-// A visible tab may finish polling a job started elsewhere. Keep its result with the
-// same account and request so the originating tab can recover it after a reload.
-export function loadSharedSubmissionResult(key: string, fingerprint: string) {
+// One small URL per account and theme. Metadata edits do not change the submitted theme.
+export function sharedThemeResultKey(key: string, theme: string) {
+    return `${key}:${uuidv5(theme, uuidv5.URL)}`;
+}
+
+export function saveSharedSubmissionResult(key: string, url: string) {
     try {
+        window.localStorage.setItem(key, url);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+export function loadSharedSubmissionResult(key: string, themeKey: string, theme: string) {
+    try {
+        const url = window.localStorage.getItem(themeKey);
+        if (url && isPullRequestUrl(url)) return {url, theme};
+        // Earlier versions kept the full submission fingerprint in one account slot.
         const raw = window.localStorage.getItem(key);
-        const result: unknown = raw ? JSON.parse(raw) : null;
+        const result = raw ? JSON.parse(raw) : null;
         if (
-            isRecord(result) &&
-            result.fingerprint === fingerprint &&
+            result &&
             typeof result.url === 'string' &&
-            isPullRequestUrl(result.url)
+            isPullRequestUrl(result.url) &&
+            typeof result.fingerprint === 'string' &&
+            JSON.stringify(JSON.parse(result.fingerprint).theme, null, 2) === theme
         ) {
-            return {url: result.url, theme: JSON.stringify(JSON.parse(fingerprint).theme, null, 2)};
+            return {url: result.url, theme};
         }
     } catch {
-        // A tab can still use its own saved result when shared storage is unavailable.
+        // The tab copy remains available if the shared store cannot be read.
     }
     return null;
 }

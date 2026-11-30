@@ -66,7 +66,6 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         fieldErrors,
         isJobDispatched,
         isRenderedVersionStale,
-        matchesSubmittedDraft,
         signIn,
         signOut,
         logoutStatus,
@@ -96,9 +95,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         if (state.status !== 'success') {
             return;
         }
-        if (matchesSubmittedDraft) {
-            onDiscardDraft();
-        }
+        onDiscardDraft();
         reset();
         onClose();
     };
@@ -136,7 +133,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
     } else if (state.status === 'success') {
         main = (
             <SuccessContent
-                name={state.name}
+                name={state.job.input.metadata.name}
                 pullRequestUrl={state.pullRequestUrl}
                 pullRequestNumber={state.pullRequestNumber}
             />
