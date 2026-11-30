@@ -603,7 +603,11 @@ const ThemesContent = () => {
                 onClose={closeSubmitDialog}
                 draft={draft}
                 needsThemeConfirmation={needsThemeConfirmation}
-                onConfirmTheme={() => setNeedsThemeConfirmation(false)}
+                onConfirmTheme={() => {
+                    // Confirm the visible editor, including when a gallery selection is still loading.
+                    applyGenerationRef.current += 1;
+                    setNeedsThemeConfirmation(false);
+                }}
                 onUpdateDraft={setDraft}
                 onDiscardDraft={discardDraft}
                 onSubmitted={setSubmittedTheme}
