@@ -58,6 +58,9 @@ export const isPullRequestUrl = (url: unknown): url is string =>
     typeof url === 'string' &&
     /^https:\/\/github\.com\/[\w-]+\/(?!\.{1,2}\/)[\w.-]+\/pull\/[1-9]\d*$/.test(url);
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+    Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+
 interface StoredResult {
     url: string;
     jobId?: string;
@@ -114,7 +117,7 @@ export function loadSubmissionResult(
     try {
         // After Done clears the form, only this tab's selection may identify its draft.
         selected ??= storage()?.getItem(accountResultKey) ?? null;
-        const raw = storage()?.getItem(PULL_REQUEST_KEY);
+        const raw = storage()?.getItem(PULL_REQUEST_KEY) ?? null;
         const tabKey = raw && JSON.parse(raw)?.key;
         if (
             typeof tabKey === 'string' &&
@@ -145,9 +148,6 @@ export function loadSubmissionResult(
     }
     return null;
 }
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 
 // Checks the parts of a parked state the Themer reads without guards. Every
 // font of the theme must have its settings, or the font picker breaks.
