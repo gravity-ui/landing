@@ -1,5 +1,5 @@
 import {ArrowUpRightFromSquare, CircleCheck, CodePullRequest} from '@gravity-ui/icons';
-import {Alert, Flex, Icon, Link, Progress, Text} from '@gravity-ui/uikit';
+import {Alert, Button, Flex, Icon, Link, Progress, Text} from '@gravity-ui/uikit';
 import {useTranslation} from 'next-i18next';
 import React from 'react';
 
@@ -43,12 +43,14 @@ interface SuccessContentProps {
     name: string;
     pullRequestUrl: string;
     pullRequestNumber: number;
+    onRetrySave?: () => void;
 }
 
 export const SuccessContent: React.FC<SuccessContentProps> = ({
     name,
     pullRequestUrl,
     pullRequestNumber,
+    onRetrySave,
 }) => {
     const {t} = useTranslation('themes');
     const repository = pullRequestUrl.match(/github\.com\/([^/]+\/[^/]+)\/pull\//)?.[1];
@@ -77,6 +79,14 @@ export const SuccessContent: React.FC<SuccessContentProps> = ({
                 </Flex>
                 <Icon data={ArrowUpRightFromSquare} size={16} />
             </Link>
+            {onRetrySave && (
+                <Alert
+                    theme="warning"
+                    title={t('submit_theme_link_unsaved_title')}
+                    message={t('submit_theme_link_unsaved_message')}
+                    actions={<Button onClick={onRetrySave}>{t('submit_theme_retry_save')}</Button>}
+                />
+            )}
             <Text color="secondary">{t('submit_theme_success_body')}</Text>
         </React.Fragment>
     );

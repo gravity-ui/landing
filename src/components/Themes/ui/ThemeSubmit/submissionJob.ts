@@ -145,20 +145,18 @@ export function completeSubmission(
     url: string,
     binding: ReturnType<typeof submissionResultBinding>,
 ) {
-    const {theme, draftKey, jobId} = binding;
+    const {draftKey, jobId} = binding;
     const record = {url, jobId};
     const sessionSaved = saveSubmittedPullRequest(draftKey, record);
     const sharedSaved = saveSharedSubmissionResult(draftKey, record);
-    if (sessionSaved || sharedSaved) {
+    if (sharedSaved) {
         try {
             clearSubmission(key, job.receipt);
-            // Removing the receipt can free the space needed by the shared URL.
-            if (!sharedSaved) saveSharedSubmissionResult(draftKey, record);
         } catch {
             // A remaining receipt reconciles the same PR after reload.
         }
     }
-    return {url, theme};
+    return sessionSaved || sharedSaved;
 }
 
 const isFiniteNumber = (value: unknown): value is number =>
