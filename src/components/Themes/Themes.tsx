@@ -36,7 +36,7 @@ import './Themes.scss';
 // arriving at /themes from another page left the UI samples (AsideHeader in
 // particular) completely unstyled until a hard reload.
 import type {ThemePreviewMode} from './gallery';
-import {THEME_TAGS, loadThemePayload, type ThemeTag} from './gallery';
+import {THEME_TAGS, type ThemeTag, loadThemePayload} from './gallery';
 import {useThemeCreator, useThemeCreatorMethods} from './hooks';
 import {DEFAULT_THEME} from './lib/constants';
 import type {BrandPreset} from './lib/constants';
@@ -50,7 +50,6 @@ import {
     loadSubmittedPullRequest,
     restoreSubmitReturn,
     saveSubmitDraft,
-    saveSubmittedPullRequest,
     submitReturnCleanupPath,
     takeSubmitReopen,
 } from './lib/themeCreatorPersistence';
@@ -67,6 +66,7 @@ import {ThemeGalleryDrawer} from './ui/ThemeGalleryDrawer';
 import {ThemeImport} from './ui/ThemeImport/ThemeImport';
 import {ThemePlaygroundBar} from './ui/ThemePlaygroundBar/ThemePlaygroundBar';
 import {ThemeSubmit} from './ui/ThemeSubmit';
+import type {SubmittedTheme} from './ui/ThemeSubmit/types';
 import {ThemeSubmitContext} from './ui/ThemeSubmit/ThemeSubmitContext';
 import {TypographyTab} from './ui/TypographyTab/TypographyTab';
 
@@ -117,10 +117,7 @@ const ThemesContent = () => {
     const [isExportDialogVisible, setIsExportDialogVisible] = useState(false);
     const [isImportDialogVisible, setIsImportDialogVisible] = useState(false);
     const [isSubmitDialogVisible, setIsSubmitDialogVisible] = useState(false);
-    const [submittedTheme, setSubmittedTheme] = useState<{
-        url: string;
-        theme: string;
-    } | null>(null);
+    const [submittedTheme, setSubmittedTheme] = useState<SubmittedTheme | null>(null);
     const pullRequestUrl =
         submittedTheme &&
         submittedTheme.theme === exportTheme({themeState: themeCreator, format: 'json'})
@@ -154,11 +151,6 @@ const ThemesContent = () => {
     const closeImportDialog = useCallback(() => setIsImportDialogVisible(false), []);
     const openSubmitDialog = useCallback(() => setIsSubmitDialogVisible(true), []);
     const closeSubmitDialog = useCallback(() => setIsSubmitDialogVisible(false), []);
-    const handleSubmitDone = (url: string) => {
-        const theme = exportTheme({themeState: themeCreator, format: 'json'});
-        saveSubmittedPullRequest(themeCreator, url, theme);
-        setSubmittedTheme({url, theme});
-    };
     // A hand-pasted theme replaces whatever the gallery/playground had applied,
     // so drop their selection — otherwise the previously applied card keeps its
     // orange frame and the UI misreports the current theme. Bumping the
@@ -420,21 +412,21 @@ const ThemesContent = () => {
         const parkedState = snapshot?.state;
         if (parkedState) {
             restoreState(parkedState);
-            const theme = exportTheme({themeState: parkedState, format: 'json'});
-            const url = loadSubmittedPullRequest(theme);
-            if (url) {
-                setSubmittedTheme({url, theme});
-            }
             applyGenerationRef.current += 1;
             setActiveThemeId(null);
             setActivePresetIndex(null);
             setForcedPreviewMode(null);
         }
+        const theme = exportTheme({themeState: parkedState ?? themeCreator, format: 'json'});
+        const url = loadSubmittedPullRequest(theme);
+        if (url) {
+            setSubmittedTheme({url, theme});
+        }
         if (isOAuthReturn) {
             setActiveTab(ThemeTab.Colors);
         }
         setRestoreComplete(true);
-    }, [router, restoreState]);
+    }, [router, restoreState, themeCreator]);
 
     useEffect(() => {
         if (restoreComplete && draft) saveSubmitDraft(draft, themeCreator, needsThemeConfirmation);
@@ -614,7 +606,7 @@ const ThemesContent = () => {
                 onConfirmTheme={() => setNeedsThemeConfirmation(false)}
                 onUpdateDraft={setDraft}
                 onDiscardDraft={discardDraft}
-                onDone={handleSubmitDone}
+                onSubmitted={setSubmittedTheme}
                 onCreateTheme={handleStartFromScratch}
             />
             <ThemeExport isOpen={isExportDialogVisible} onClose={closeExportDialog} />

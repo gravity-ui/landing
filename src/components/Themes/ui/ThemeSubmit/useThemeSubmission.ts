@@ -16,7 +16,11 @@ import {
     validateSubmissionDraft,
 } from '../../lib/submissionValidation';
 import {exportTheme} from '../../lib/themeCreatorExport';
-import {saveSubmitReturn, takeSignInFailed} from '../../lib/themeCreatorPersistence';
+import {
+    saveSubmitReturn,
+    saveSubmittedPullRequest,
+    takeSignInFailed,
+} from '../../lib/themeCreatorPersistence';
 
 import {
     ACTIVE_JOB_KEY,
@@ -28,6 +32,7 @@ import {
     saveSubmission,
 } from './submissionJob';
 import type {StoredSubmission} from './submissionJob';
+import type {SubmittedTheme} from './types';
 
 // Fast polling only while the dispatched run is not found yet.
 const DISPATCH_POLL_INTERVAL_MS = 2000;
@@ -69,7 +74,11 @@ type SubmissionState =
           fields?: SubmissionFieldErrors;
       };
 
-export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
+export function useThemeSubmission(
+    isOpen: boolean,
+    draft: SubmissionDraft,
+    onSubmitted: (result: SubmittedTheme) => void,
+) {
     const takenNames = useThemeNames(isOpen);
     const fieldErrors = React.useMemo(
         () => validateSubmissionDraft(draft, takenNames),
@@ -224,6 +233,19 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
                     setUser(null);
                 }
                 if (event.type === 'done') {
+                    // Old receipts can lack a request fingerprint; the canonical payload is still theirs.
+                    const theme = JSON.stringify(
+                        activeJob.requestFingerprint
+                            ? JSON.parse(activeJob.requestFingerprint).theme
+                            : activeJob.input.payload,
+                        null,
+                        2,
+                    );
+                    if (!saveSubmittedPullRequest(event.pullRequestUrl, theme)) {
+                        setState({status: 'error', code: 'storage'});
+                        return;
+                    }
+                    onSubmitted({url: event.pullRequestUrl, theme});
                     clearSubmission(activeKey, activeJob.receipt);
                     setActiveJob(null);
                     setState({
@@ -302,7 +324,7 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
             clearTimeout(timer);
             document.removeEventListener('visibilitychange', resumeWhenVisible);
         };
-    }, [activeJob, user, activeKey, pollAttempt]);
+    }, [activeJob, user, activeKey, pollAttempt, onSubmitted]);
 
     const submit = React.useCallback(async () => {
         if (!user || !activeKey) {
@@ -423,16 +445,6 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
 
     const matchesSubmittedDraft =
         state.status === 'success' && state.requestFingerprint === requestBody;
-    let matchesSubmittedTheme = matchesSubmittedDraft;
-    if (!matchesSubmittedTheme && state.status === 'success' && requestBody !== null) {
-        try {
-            matchesSubmittedTheme =
-                JSON.stringify(JSON.parse(state.requestFingerprint).theme) ===
-                JSON.stringify(JSON.parse(requestBody).theme);
-        } catch {
-            // A malformed persisted job cannot identify the edited theme.
-        }
-    }
 
     return {
         user,
@@ -447,7 +459,6 @@ export function useThemeSubmission(isOpen: boolean, draft: SubmissionDraft) {
         isJobDispatched,
         isRenderedVersionStale,
         matchesSubmittedDraft,
-        matchesSubmittedTheme,
         signIn,
         signOut,
         logoutStatus,

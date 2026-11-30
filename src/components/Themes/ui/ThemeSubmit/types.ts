@@ -1,5 +1,10 @@
 import type {SubmissionDraft} from '../../lib/submissionValidation';
 
+export interface SubmittedTheme {
+    url: string;
+    theme: string;
+}
+
 export interface ThemeSubmitProps {
     draft: SubmissionDraft | null;
     needsThemeConfirmation: boolean;
@@ -8,6 +13,6 @@ export interface ThemeSubmitProps {
     onDiscardDraft: () => void;
     isOpen: boolean;
     onClose: () => void;
-    onDone: (pullRequestUrl: string) => void;
+    onSubmitted: (result: SubmittedTheme) => void;
     onCreateTheme: () => void;
 }
