@@ -6,7 +6,9 @@ import type {JWTPayload} from 'jose';
 import {DISPATCH_WINDOW_MS} from './config';
 
 const ISSUER = 'gravity-landing/themes';
-const AUDIENCE = 'theme-submission';
+const LEGACY_AUDIENCE = 'theme-submission';
+// Older finalizers always write to job.id and cannot honor the signed branch generation.
+const BRANCH_AUDIENCE = 'theme-submission-branch-v2';
 export const RECEIPT_TTL_SECONDS = 24 * 60 * 60;
 
 export interface UpstreamState {
@@ -54,7 +56,7 @@ export async function signReceipt(job: ThemeJob & {previousPr: number}) {
     return new SignJWT({...job, version: 2})
         .setProtectedHeader({alg: 'HS256', typ: 'JWT'})
         .setIssuer(ISSUER)
-        .setAudience(AUDIENCE)
+        .setAudience(BRANCH_AUDIENCE)
         .setSubject(String(job.userId))
         .setIssuedAt(Math.floor(job.createdAt / 1000))
         .setExpirationTime(Math.floor(job.createdAt / 1000) + RECEIPT_TTL_SECONDS)
@@ -69,7 +71,7 @@ async function readReceiptPayload(receipt: unknown) {
         const {payload} = await jwtVerify(receipt, signingKey(), {
             algorithms: ['HS256'],
             issuer: ISSUER,
-            audience: AUDIENCE,
+            audience: [LEGACY_AUDIENCE, BRANCH_AUDIENCE],
             typ: 'JWT',
             requiredClaims: ['sub', 'iat', 'exp'],
             maxTokenAge: RECEIPT_TTL_SECONDS,
