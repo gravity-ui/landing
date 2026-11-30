@@ -16,6 +16,7 @@ import {
 } from '../../lib/submissionValidation';
 import {exportTheme} from '../../lib/themeCreatorExport';
 import {
+    loadSharedSubmissionResult,
     saveSubmitReturn,
     saveSubmittedPullRequest,
     takeSignInFailed,
@@ -160,6 +161,24 @@ export function useThemeSubmission(
 
     const [pollAttempt, retryPolling] = React.useReducer((value: number) => value + 1, 0);
     const activeKey = user ? `${ACTIVE_JOB_KEY}:${user.id}` : null;
+    const resultKey = activeKey ? `${activeKey}:result` : null;
+    React.useEffect(() => {
+        if (!resultKey || !requestBody) return undefined;
+        const restoreResult = () => {
+            const result = loadSharedSubmissionResult(resultKey, requestBody);
+            if (result) {
+                saveSubmittedPullRequest(result.url, result.theme);
+                onSubmitted(result);
+            }
+        };
+        const onStorage = (event: StorageEvent) => {
+            if (event.key === resultKey) restoreResult();
+        };
+        restoreResult();
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+    }, [resultKey, requestBody, onSubmitted]);
+
     React.useEffect(() => {
         try {
             const job = activeKey ? loadSubmission(activeKey) : null;
@@ -184,7 +203,7 @@ export function useThemeSubmission(
         }
     }, [activeKey, user?.id]);
     React.useEffect(() => {
-        if (!activeJob || !user || !activeKey) {
+        if (!activeJob || !user || !activeKey || !resultKey) {
             return undefined;
         }
         const controller = new AbortController();
@@ -233,7 +252,10 @@ export function useThemeSubmission(
                         null,
                         2,
                     );
-                    if (!saveSubmittedPullRequest(event.pullRequestUrl, theme)) {
+                    const shared = loadSubmission(activeKey, activeJob.receipt)
+                        ? {key: resultKey, fingerprint: activeJob.requestFingerprint}
+                        : undefined;
+                    if (!saveSubmittedPullRequest(event.pullRequestUrl, theme, shared)) {
                         setState({status: 'error', code: 'storage'});
                         return;
                     }
@@ -316,7 +338,7 @@ export function useThemeSubmission(
             clearTimeout(timer);
             document.removeEventListener('visibilitychange', resumeWhenVisible);
         };
-    }, [activeJob, user, activeKey, pollAttempt, onSubmitted]);
+    }, [activeJob, user, activeKey, resultKey, pollAttempt, onSubmitted]);
 
     const submit = React.useCallback(async () => {
         if (!user || !activeKey) {
