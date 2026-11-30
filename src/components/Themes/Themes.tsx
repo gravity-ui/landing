@@ -66,8 +66,8 @@ import {ThemeGalleryDrawer} from './ui/ThemeGalleryDrawer';
 import {ThemeImport} from './ui/ThemeImport/ThemeImport';
 import {ThemePlaygroundBar} from './ui/ThemePlaygroundBar/ThemePlaygroundBar';
 import {ThemeSubmit} from './ui/ThemeSubmit';
-import type {SubmittedTheme} from './ui/ThemeSubmit/types';
 import {ThemeSubmitContext} from './ui/ThemeSubmit/ThemeSubmitContext';
+import type {SubmittedTheme} from './ui/ThemeSubmit/types';
 import {TypographyTab} from './ui/TypographyTab/TypographyTab';
 
 const b = block('themes');
