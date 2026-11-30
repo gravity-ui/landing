@@ -16,9 +16,11 @@ import {DISPATCH_RECONCILIATION_MS, DISPATCH_WINDOW_MS} from './config';
 import {buildGalleryFiles} from './gallery-files';
 import {
     commitGalleryFiles,
+    hasSubmissionProof,
     openPullRequest,
     prepareFork,
     prepareSubmissionBranch,
+    readExistingSubmission,
     resolveSubmission,
 } from './github-pr';
 import {hashJobInput, validatedJobPayload} from './job-input';
@@ -43,7 +45,7 @@ export async function submitTheme(token: string, body: unknown) {
         assertJobRepository(priorJob, config);
     }
     const themeHash = hashJobInput(metadata, payload);
-    const branch = await prepareSubmissionBranch(
+    const {pr, ...branch} = await prepareSubmissionBranch(
         octokit,
         profile,
         metadata.id,
@@ -65,8 +67,12 @@ export async function submitTheme(token: string, body: unknown) {
     };
     const input = {metadata, payload};
     workflowDispatchBody(job, input);
+    const existingPr =
+        pr?.state === 'open' && hasSubmissionProof(job, pr)
+            ? {number: pr.number, themeId: metadata.id}
+            : undefined;
     return {
-        receipt: await signReceipt(job),
+        receipt: await signReceipt({...job, existingPr}),
         input,
         expiresAt: createdAt + RECEIPT_TTL_SECONDS * 1000,
     };
@@ -90,6 +96,10 @@ export async function dispatchThemeJob(token: string, receipt: unknown, input: T
     if (!validatedJobPayload(input, job.themeHash)) {
         throw new ReceiptError('receipt-input');
     }
+    if (job.existingPr) {
+        // This receipt only reads the PR. Status checks its live head and returns the result.
+        return {accepted: true};
+    }
     const ci = createCiOctokit();
     if (await findRun(ci, job)) {
         return {accepted: true};
@@ -110,7 +120,10 @@ export async function readThemeJob(
     receipt: unknown,
     knownRunId: unknown,
 ): Promise<SubmissionEvent> {
-    const {job} = await authenticate(token, receipt);
+    const {octokit, job} = await authenticate(token, receipt);
+    if (job.existingPr) {
+        return readExistingSubmission(octokit, job, job.existingPr);
+    }
     const ci = createCiOctokit();
     const run = await findRun(ci, job, parseRunId(knownRunId));
     if (!run) {
@@ -141,6 +154,9 @@ export async function finalizeThemeJob(
     knownRunId: unknown,
 ): Promise<SubmissionEvent> {
     const {octokit, profile, job} = await authenticate(token, receipt);
+    if (job.existingPr) {
+        return readExistingSubmission(octokit, job, job.existingPr);
+    }
     const ci = createCiOctokit();
     const run = await findRun(ci, job, parseRunId(knownRunId));
     if (!run) {

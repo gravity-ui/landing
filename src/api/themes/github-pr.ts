@@ -5,6 +5,7 @@ import type {Octokit} from '@octokit/rest';
 import type {ThemeMetadata} from '../../components/Themes/gallery/schema';
 
 import {GALLERY_DIR, PREVIEWS_DIR, UPSTREAM_BRANCH, UPSTREAM_OWNER, UPSTREAM_REPO} from './config';
+import {galleryPaths} from './gallery-files';
 import type {GalleryFile} from './gallery-files';
 import type {GithubProfile} from './oauth';
 import {getErrorStatus} from './oauth';
@@ -330,6 +331,16 @@ function proofMarker(job: ThemeJob, headRepository: string, branch: string, sha:
     return `<!-- themer-pr-v1:${pullRequestProof(job, upstreamTarget(), head, sha)} -->`;
 }
 
+export function hasSubmissionProof(
+    job: ThemeJob,
+    pr: {body?: string | null; head: {repo: {full_name: string} | null; ref: string; sha: string}},
+) {
+    const repo = pr.head.repo?.full_name;
+    return Boolean(
+        repo && pr.body?.split('\n').includes(proofMarker(job, repo, pr.head.ref, pr.head.sha)),
+    );
+}
+
 export class ExistingSubmissionConflict extends Error {
     readonly pullRequestUrl: string;
 
@@ -418,9 +429,7 @@ async function matchesGalleryFiles(
         }
     }
     if (changedPreview) {
-        const headRepository = pr.head.repo?.full_name;
-        const marker = headRepository && proofMarker(job, headRepository, pr.head.ref, pr.head.sha);
-        if (!marker || !pr.body?.split('\n').includes(marker)) {
+        if (!hasSubmissionProof(job, pr)) {
             throw new ExistingSubmissionConflict(pr.html_url);
         }
         // listFiles reads the live PR; only reuse the head the server originally attested.
@@ -454,7 +463,7 @@ export async function prepareSubmissionBranch(
             contentBranch(themeId, branchKey, previousPr),
         );
         if (!prior || prior.state === 'open' || prior.merged_at) {
-            return {branchKey, previousPr};
+            return {branchKey, previousPr, pr: prior};
         }
     }
     let previous = 0;
@@ -465,10 +474,56 @@ export async function prepareSubmissionBranch(
             contentBranch(themeId, themeHash, previous),
         );
         if (!pr || pr.state === 'open' || pr.merged_at) {
-            return {previousPr: previous};
+            return {previousPr: previous, pr};
         }
         previous = pr.number;
     }
+}
+
+// The signed PR head binds the validated input and both renderer PNGs. Also check the
+// current PR diff: the base or the author's branch could have changed since preparation.
+export async function readExistingSubmission(
+    octokit: Octokit,
+    job: ThemeJob,
+    existing: NonNullable<ThemeJob['existingPr']>,
+) {
+    const params = {...upstream, pull_number: existing.number};
+    const {data: pr} = await octokit.pulls.get(params);
+    const branch = contentBranch(existing.themeId, submissionBranchKey(job), job.previousPr ?? 0);
+    if (
+        pr.user?.id !== job.userId ||
+        pr.head.repo?.owner.id !== job.userId ||
+        pr.head.ref !== branch ||
+        pr.base.ref !== UPSTREAM_BRANCH
+    ) {
+        throw new Error('Submission pull request changed externally');
+    }
+    if (pr.state !== 'open' || !hasSubmissionProof(job, pr)) {
+        throw new ExistingSubmissionConflict(pr.html_url);
+    }
+    const paths = galleryPaths(existing.themeId);
+    const {data: files} = await octokit.pulls.listFiles({...params, per_page: paths.length + 1});
+    if (
+        files.length !== paths.length ||
+        !paths.every((path) =>
+            files.some((file) => file.filename === path && file.status === 'added'),
+        )
+    ) {
+        throw new ExistingSubmissionConflict(pr.html_url);
+    }
+    const {data: latest} = await octokit.pulls.get(params);
+    if (
+        latest.state !== 'open' ||
+        latest.head.ref !== pr.head.ref ||
+        latest.base.ref !== pr.base.ref ||
+        latest.head.repo?.owner.id !== job.userId ||
+        !hasSubmissionProof(job, latest) ||
+        latest.head.sha !== pr.head.sha ||
+        latest.base.sha !== pr.base.sha
+    ) {
+        throw new ExistingSubmissionConflict(pr.html_url);
+    }
+    return {type: 'done' as const, pullRequestUrl: pr.html_url, pullRequestNumber: pr.number};
 }
 
 export async function resolveSubmission(

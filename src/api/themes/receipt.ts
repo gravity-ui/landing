@@ -24,6 +24,7 @@ export interface ThemeJob {
     dispatchBefore: number;
     themeHash: string;
     previousPr?: number;
+    existingPr?: {number: number; themeId: string};
     // A renewed receipt keeps the original branch even when color normalization changes its hash.
     branchKey?: string;
     revision: string;
@@ -102,6 +103,12 @@ async function readReceiptPayload(receipt: unknown) {
 function hasValidBranchClaims(job: ThemeJob) {
     return (
         (job.version === undefined || (job.version === 2 && job.previousPr !== undefined)) &&
+        (job.existingPr === undefined ||
+            (job.version === 2 &&
+                Number.isSafeInteger(job.existingPr?.number) &&
+                job.existingPr.number > 0 &&
+                typeof job.existingPr.themeId === 'string' &&
+                /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(job.existingPr.themeId))) &&
         (job.branchKey === undefined ||
             (job.version === 2 &&
                 typeof job.branchKey === 'string' &&
