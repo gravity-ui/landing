@@ -1,3 +1,4 @@
+import {normalizeThemePayload} from '@gravity-ui/themes/validation';
 import {v5 as uuidv5} from 'uuid';
 
 import {SIGN_IN_FAILED_PARAM, SUBMIT_RETURN_PARAM} from '../../../api/themes/types';
@@ -106,6 +107,17 @@ function parseResult(raw: string | null): StoredResult | null {
         : null;
 }
 
+function loadLegacyTabResult(accountResultKey: string, value: unknown, fingerprint: string) {
+    if (!isRecord(value) || !isPullRequestUrl(value.url) || typeof value.theme !== 'string')
+        return null;
+    const shared = window.localStorage.getItem(sharedThemeResultKey(accountResultKey, value.theme));
+    if (shared !== value.url) return null;
+    // Previous exports could contain stale literals alongside their color references.
+    const previous = normalizeThemePayload(JSON.parse(value.theme));
+    const current = normalizeThemePayload(JSON.parse(fingerprint).theme);
+    return JSON.stringify(previous) === JSON.stringify(current) ? {url: value.url} : null;
+}
+
 function loadUniqueThemeResult(themeKey: string): StoredResult | null {
     const shared = window.localStorage;
     const url = shared.getItem(themeKey);
@@ -133,7 +145,12 @@ export function loadSubmissionResult(
         // Prefer this tab's selection when several drafts used the same theme.
         selected ??= storage()?.getItem(accountResultKey) ?? null;
         const raw = storage()?.getItem(PULL_REQUEST_KEY) ?? null;
-        const tabKey = raw && JSON.parse(raw)?.key;
+        const tabRecord = raw && JSON.parse(raw);
+        const tabKey = tabRecord?.key;
+        if (!selected && !tabKey && fingerprint) {
+            const result = loadLegacyTabResult(accountResultKey, tabRecord, fingerprint);
+            if (result) return result;
+        }
         if (
             typeof tabKey === 'string' &&
             tabKey.startsWith(themeKey + ':') &&
