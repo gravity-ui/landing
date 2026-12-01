@@ -1,10 +1,6 @@
+import {generateCSS} from '@gravity-ui/themes/css';
 import {SubmissionValidationError, normalizeThemePayload} from '@gravity-ui/themes/validation';
-import {
-    DEFAULT_THEME,
-    generateCSS,
-    generateJSON,
-    isThemizedValueWithReference,
-} from '@gravity-ui/uikit-themer';
+import {DEFAULT_THEME, generateJSON, isThemizedValueWithReference} from '@gravity-ui/uikit-themer';
 import type {JsonTheme} from '@gravity-ui/uikit-themer';
 import chroma from 'chroma-js';
 import {compressToEncodedURIComponent} from 'lz-string';
