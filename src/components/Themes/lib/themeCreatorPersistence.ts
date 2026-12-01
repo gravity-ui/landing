@@ -106,15 +106,31 @@ function parseResult(raw: string | null): StoredResult | null {
         : null;
 }
 
+function loadUniqueThemeResult(themeKey: string): StoredResult | null {
+    const shared = window.localStorage;
+    const url = shared.getItem(themeKey);
+    let unique: StoredResult | null = isPullRequestUrl(url) ? {url} : null;
+    for (let i = 0; i < shared.length; i++) {
+        const key = shared.key(i);
+        if (!key?.startsWith(themeKey + ':')) continue;
+        const result = loadSharedResult(key);
+        if (!result) continue;
+        if (unique && result.url !== unique.url) return null;
+        unique = result;
+    }
+    return unique;
+}
+
 export function loadSubmissionResult(
     accountResultKey: string,
     themeKey: string,
     draftKey: string | null,
     fingerprint: string | null,
+    allowUnselected = true,
 ) {
     let selected = draftKey;
     try {
-        // After Done clears the form, only this tab's selection may identify its draft.
+        // Prefer this tab's selection when several drafts used the same theme.
         selected ??= storage()?.getItem(accountResultKey) ?? null;
         const raw = storage()?.getItem(PULL_REQUEST_KEY) ?? null;
         const tabKey = raw && JSON.parse(raw)?.key;
@@ -148,9 +164,8 @@ export function loadSubmissionResult(
         const raw = window.localStorage.getItem(accountResultKey);
         if (raw && fingerprint && JSON.parse(raw)?.fingerprint === fingerprint)
             return parseResult(raw);
-        if (!draftKey) {
-            const url = window.localStorage.getItem(themeKey);
-            if (url && isPullRequestUrl(url)) return {url};
+        if (!draftKey && allowUnselected && !selected?.startsWith(themeKey + ':')) {
+            return loadUniqueThemeResult(themeKey);
         }
     } catch {
         // An unreadable or ambiguous legacy result cannot identify this submission.
@@ -165,7 +180,7 @@ export function selectCompletedSubmission(
     record: StoredResult,
 ) {
     const canRestore = () => {
-        const selected = loadSubmissionResult(accountResultKey, themeKey, null, null);
+        const selected = loadSubmissionResult(accountResultKey, themeKey, null, null, false);
         return selected?.url === record.url && selected.jobId === record.jobId;
     };
     if (canRestore()) return true;
