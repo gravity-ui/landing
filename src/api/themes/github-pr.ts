@@ -346,7 +346,9 @@ export async function commitGalleryFiles({
                 if (existingCommit.message === historicalProof) return existing.sha;
                 if (existingCommit.message === message) {
                     const entries = tree.map((entry) =>
-                        entry.path === themePath ? {...entry, content: original} : entry,
+                        entry.path === themePath && typeof entry.content === 'string'
+                            ? {...entry, content: original}
+                            : entry,
                     );
                     if (
                         (await createTree(baseTree, entries)).data.sha === existingCommit.tree.sha
