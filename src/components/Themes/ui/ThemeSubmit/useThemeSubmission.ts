@@ -642,7 +642,7 @@ export function useThemeSubmission(
                 if (!sameOwner) {
                     changeUser(null);
                     setUserLoading(true);
-                    void refreshProfile();
+                    refreshProfile();
                     return;
                 }
                 if (legacy) {
