@@ -136,7 +136,7 @@ const ThemesContent = () => {
     const [draft, setDraft] = useState<SubmissionDraft | null>(null);
     const [needsThemeConfirmation, setNeedsThemeConfirmation] = useState(false);
     const discardDraft = () => {
-        clearSubmitDraft();
+        clearSubmitDraft({state: themeCreator, draft, needsThemeConfirmation});
         setDraft(null);
         setNeedsThemeConfirmation(false);
     };

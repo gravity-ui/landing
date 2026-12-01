@@ -267,7 +267,18 @@ export function saveSubmitDraft(
     let tabAlreadySaved = false;
     let tabWriteFailed = false;
     try {
-        tabAlreadySaved = store?.getItem(STATE_KEY) === raw;
+        const parkedRaw = store?.getItem(STATE_KEY) ?? null;
+        if (needsThemeConfirmation) {
+            const parked = parseSnapshot(parkedRaw);
+            // Restoring text without its original theme is not an edit to the shared draft.
+            if (
+                parked?.sharedSnapshotHash &&
+                JSON.stringify(parked.draft) === JSON.stringify(draft)
+            ) {
+                return;
+            }
+        }
+        tabAlreadySaved = parkedRaw === raw;
         if (!tabAlreadySaved) store?.setItem(STATE_KEY, raw);
     } catch {
         tabWriteFailed = true;
@@ -303,25 +314,39 @@ export function saveSubmitDraft(
     }
 }
 
-export function clearSubmitDraft() {
+export function clearSubmitDraft(current?: SubmitSnapshot) {
+    const store = storage();
+    let raw: string | null = null;
     try {
-        const store = storage();
-        const raw = store?.getItem(STATE_KEY);
-        store?.removeItem(PENDING_DRAFT_KEY);
-        if (!raw) return;
-        const snapshot = parseSnapshot(raw);
+        raw = store?.getItem(STATE_KEY) ?? null;
+    } catch {
+        // The form still owns the snapshot it displayed.
+    }
+    const parked = parseSnapshot(raw);
+    try {
         const sharedRaw = window.localStorage.getItem(DRAFT_KEY);
         if (
-            sharedRaw === raw ||
-            (snapshot?.sharedSnapshotHash &&
-                sharedRaw &&
-                uuidv5(sharedRaw, uuidv5.URL) === snapshot.sharedSnapshotHash)
+            sharedRaw &&
+            (sharedRaw === raw ||
+                (!raw && current && sharedRaw === JSON.stringify(current)) ||
+                (parked?.sharedSnapshotHash &&
+                    uuidv5(sharedRaw, uuidv5.URL) === parked.sharedSnapshotHash))
         ) {
             window.localStorage.removeItem(DRAFT_KEY);
         }
-        store?.setItem(STATE_KEY, JSON.stringify({state: snapshot?.state, draft: null}));
     } catch {
-        // Storage may be disabled.
+        // A disabled shared store must not prevent clearing the tab's own draft.
+    }
+    try {
+        store?.removeItem(PENDING_DRAFT_KEY);
+        if (raw || current) {
+            store?.setItem(
+                STATE_KEY,
+                JSON.stringify({state: current?.state ?? parked?.state, draft: null}),
+            );
+        }
+    } catch {
+        // The shared copy was handled independently.
     }
 }
 
