@@ -1,12 +1,14 @@
 import {createHash} from 'crypto';
 
+import {formatThemePayloadFile} from '@gravity-ui/themes/files';
 import type {Octokit} from '@octokit/rest';
 
 import type {ThemeMetadata} from '../../components/Themes/gallery/schema';
 
 import {GALLERY_DIR, PREVIEWS_DIR, UPSTREAM_BRANCH, UPSTREAM_OWNER, UPSTREAM_REPO} from './config';
-import {galleryPaths, sha256} from './gallery-files';
+import {galleryPaths, sha256, validateThemePayload} from './gallery-files';
 import type {GalleryFile} from './gallery-files';
+import {hashJobInput} from './job-input';
 import type {GithubProfile} from './oauth';
 import {getErrorStatus} from './oauth';
 import {
@@ -198,15 +200,17 @@ export async function commitGalleryFiles({
     const repo = {owner: fork.owner, repo: fork.repo};
     const state = job.upstream;
     const message = getCommitMessage(metadata);
-    // A formatter update can change the JSON bytes for the same signed input.
-    const sources = sha256(
-        JSON.stringify(
-            files.map(({path, content}) => [path, typeof content === 'string' ? content : null]),
-        ),
-    );
-    const signedMessage = (parent: string, tree: string) => {
+    const signedMessage = (parent: string, tree: string, sourceFiles = files, signedJob = job) => {
+        const sources = sha256(
+            JSON.stringify(
+                sourceFiles.map(({path, content}) => [
+                    path,
+                    typeof content === 'string' ? content : null,
+                ]),
+            ),
+        );
         const proof = submissionTreeProof(
-            job,
+            signedJob,
             upstreamTarget(),
             `${fork.owner}/${fork.repo}:${branch}`,
             parent,
@@ -233,11 +237,11 @@ export async function commitGalleryFiles({
             return {path: file.path, mode: '100644' as const, type: 'blob' as const, sha: blob.sha};
         }),
     );
-    const createTree = (baseTree: string) =>
+    const createTree = (baseTree: string, entries = tree) =>
         octokit.git.createTree({
             ...repo,
             ...(baseTree === EMPTY_TREE_SHA ? {} : {base_tree: baseTree}),
-            tree,
+            tree: entries,
         });
     const {data: newTree} = await createTree(state.treeSha);
     const assertLegacyCommit = (
@@ -292,6 +296,7 @@ export async function commitGalleryFiles({
         if (existingCommit.parents.length !== 1) {
             throw new Error('Submission branch has external changes; refusing to overwrite');
         }
+        let baseTree = state.treeSha;
         let expectedTree = newTree.sha;
         const parent = existingCommit.parents[0].sha;
         if (parent !== state.commitSha) {
@@ -303,20 +308,55 @@ export async function commitGalleryFiles({
             if (comparison.merge_base_commit.sha !== parent) {
                 throw new Error('Submission branch has a non-upstream parent');
             }
-            const parentTree = comparison.merge_base_commit.commit.tree.sha;
-            if (
-                await isThemeNameTaken(octokit, {commitSha: parent, treeSha: parentTree}, metadata)
-            ) {
+            baseTree = comparison.merge_base_commit.commit.tree.sha;
+            if (await isThemeNameTaken(octokit, {commitSha: parent, treeSha: baseTree}, metadata)) {
                 throw new Error('Submission branch replaces an existing theme');
             }
-            expectedTree = (await createTree(parentTree)).data.sha;
+            expectedTree = (await createTree(baseTree)).data.sha;
         }
         const sameFiles = existingCommit.tree.sha === expectedTree;
         const attested = existingCommit.message === signedMessage(parent, existingCommit.tree.sha);
-        if (!attested && !(sameFiles && existingCommit.message === message)) {
-            throw new Error('Submission branch has external changes; refusing to overwrite');
+        if (attested || (sameFiles && existingCommit.message === message)) return existing.sha;
+
+        // A renewed receipt can name a ref created with the previous catalog's JSON.
+        const oldHash = submissionBranchKey(job);
+        const themePath = galleryPaths(metadata.id)[1];
+        const expected = files.find((file) => file.path === themePath)?.content;
+        if (oldHash !== job.themeHash && typeof expected === 'string') {
+            const original = await readEquivalentTheme(
+                octokit,
+                repo,
+                existing.sha,
+                themePath,
+                expected,
+            );
+            if (original && hashJobInput(metadata, JSON.parse(original)) === oldHash) {
+                const historicalFiles = files.map((file) =>
+                    file.path === themePath ? {...file, content: original} : file,
+                );
+                const historicalProof = signedMessage(
+                    parent,
+                    existingCommit.tree.sha,
+                    historicalFiles,
+                    {
+                        ...job,
+                        themeHash: oldHash,
+                    },
+                );
+                if (existingCommit.message === historicalProof) return existing.sha;
+                if (existingCommit.message === message) {
+                    const entries = tree.map((entry) =>
+                        entry.path === themePath ? {...entry, content: original} : entry,
+                    );
+                    if (
+                        (await createTree(baseTree, entries)).data.sha === existingCommit.tree.sha
+                    ) {
+                        return existing.sha;
+                    }
+                }
+            }
         }
-        return existing.sha;
+        throw new Error('Submission branch has external changes; refusing to overwrite');
     }
 }
 
@@ -400,11 +440,14 @@ function sameSubmissionHead(pr: PrSnapshot, latest: PrSnapshot, ownerId: number)
 }
 
 // The files endpoint follows the live base. Read it again if main advanced mid-request.
-async function readSubmissionDiff(
+type PrFiles = Awaited<ReturnType<Octokit['pulls']['listFiles']>>['data'];
+
+async function readSubmissionDiff<T>(
     octokit: Octokit,
     pr: PrSnapshot,
     ownerId: number,
     expectedCount: number,
+    inspect: (files: PrFiles) => T | Promise<T>,
 ) {
     const params = {...upstream, pull_number: pr.number};
     let snapshot = pr;
@@ -413,6 +456,7 @@ async function readSubmissionDiff(
             ...params,
             per_page: expectedCount + 1,
         });
+        const result = await inspect(files);
         const {data: latest} = await octokit.pulls.get(params);
         if (
             !sameSubmissionHead(pr, latest, ownerId) ||
@@ -420,7 +464,7 @@ async function readSubmissionDiff(
         ) {
             throw new ExistingSubmissionConflict(pr.html_url);
         }
-        if (latest.base.sha === snapshot.base.sha) return {files, latest};
+        if (latest.base.sha === snapshot.base.sha) return {result, latest};
         snapshot = latest;
     }
     throw new Error('Upstream changed while reading submission files');
@@ -445,63 +489,51 @@ export function hasSubmissionProof(
     );
 }
 
-// Compare against the validated, formatted payload. Older catalogs wrote some hex colors
-// without the leading '#'. Every other byte, including references and mode keys, must agree.
-async function matchesLegacyColors(
+// Compare historical source by the same normalization that prepared the current submission.
+async function readEquivalentTheme(
     octokit: Octokit,
-    pr: SubmissionPr,
+    repo: Pick<ForkRef, 'owner' | 'repo'>,
+    ref: string,
     path: string,
-    sha: string,
     expected: string,
+    blobSha?: string,
 ) {
-    const repo = pr.head.repo;
-    if (!repo) return false;
-    const {data} = await octokit.repos.getContent({
-        owner: repo.owner.login,
-        repo: repo.name,
-        ref: pr.head.sha,
-        path,
-    });
+    const {data} = await octokit.repos.getContent({...repo, ref, path});
     if (
         Array.isArray(data) ||
         data.type !== 'file' ||
-        data.sha !== sha ||
-        data.encoding !== 'base64' ||
-        data.size > Buffer.byteLength(expected)
+        (blobSha !== undefined && data.sha !== blobSha) ||
+        data.encoding !== 'base64'
     ) {
-        return false;
+        return null;
     }
-    const original = Buffer.from(data.content, 'base64').toString('utf8').split('\n');
-    const lines = expected.split('\n');
-    return (
-        original.length === lines.length &&
-        lines.every(
-            (line, index) =>
-                original[index] === line ||
-                (/^\s*"value": "#(?:[a-f\d]{3,4}|[a-f\d]{6}|[a-f\d]{8})",?$/i.test(line) &&
-                    original[index] === line.replace('#', '')),
-        )
-    );
+    const original = Buffer.from(data.content, 'base64').toString('utf8');
+    try {
+        const payload = JSON.parse(original);
+        if (
+            formatThemePayloadFile(payload) === original &&
+            formatThemePayloadFile(validateThemePayload(payload)) === expected
+        ) {
+            return original;
+        }
+    } catch {
+        // Invalid source cannot identify this submission.
+    }
+    return null;
 }
 
-async function matchesGalleryFiles(
+async function compareGalleryFiles(
     octokit: Octokit,
     pr: SubmissionPr,
     files: GalleryFile[],
-    job: ThemeJob,
-    historicalHash?: string,
+    data: PrFiles,
 ) {
-    const {files: data, latest} = await readSubmissionDiff(octokit, pr, job.userId, files.length);
-    const incompleteDiff = () => {
-        if (historicalHash) throw new ExistingSubmissionConflict(pr.html_url);
-        return false;
-    };
-    if (data.length !== files.length) return incompleteDiff();
+    if (data.length !== files.length) return 'incomplete';
     let changedPreview = false;
-    let matchedLegacyColors = false;
+    let matchedHistoricalSource = false;
     for (const {path, content} of files) {
         const entry = data.find((file) => file.filename === path && file.status === 'added');
-        if (!entry) return incompleteDiff();
+        if (!entry) return 'incomplete';
         const bytes = typeof content === 'string' ? Buffer.from(content) : content;
         const blob = createHash('sha1')
             .update(`blob ${bytes.length}\0`)
@@ -511,21 +543,50 @@ async function matchesGalleryFiles(
             if (typeof content === 'string') {
                 if (
                     !path.endsWith('.theme.json') ||
-                    !(await matchesLegacyColors(octokit, pr, path, entry.sha, content))
+                    !pr.head.repo ||
+                    !(await readEquivalentTheme(
+                        octokit,
+                        {owner: pr.head.repo.owner.login, repo: pr.head.repo.name},
+                        pr.head.sha,
+                        path,
+                        content,
+                        entry.sha,
+                    ))
                 ) {
                     return false;
                 }
-                matchedLegacyColors = true;
+                matchedHistoricalSource = true;
             } else {
                 changedPreview = true;
             }
         }
     }
+    return {changedPreview, matchedHistoricalSource};
+}
+
+async function matchesGalleryFiles(
+    octokit: Octokit,
+    pr: SubmissionPr,
+    files: GalleryFile[],
+    job: ThemeJob,
+    historicalHash?: string,
+) {
+    const {result, latest} = await readSubmissionDiff(
+        octokit,
+        pr,
+        job.userId,
+        files.length,
+        (entries) => compareGalleryFiles(octokit, pr, files, entries),
+    );
+    if (result === 'incomplete' && historicalHash)
+        throw new ExistingSubmissionConflict(pr.html_url);
+    if (!result || result === 'incomplete') return false;
+    const {changedPreview, matchedHistoricalSource} = result;
     if (changedPreview && !hasSubmissionProof(job, latest)) {
         // Only the two verified source files establish equivalence across color formats.
         // The historical proof still has to attest this exact fork, branch and head.
         if (
-            !matchedLegacyColors ||
+            !matchedHistoricalSource ||
             !historicalHash ||
             !hasSubmissionProof({...job, themeHash: historicalHash}, latest)
         ) {
@@ -600,16 +661,22 @@ export async function readExistingSubmission(
         throw new ExistingSubmissionConflict(pr.html_url);
     }
     const paths = galleryPaths(existing.themeId);
-    const {files, latest} = await readSubmissionDiff(octokit, pr, job.userId, paths.length);
+    const {result, latest} = await readSubmissionDiff(
+        octokit,
+        pr,
+        job.userId,
+        paths.length,
+        (files) =>
+            files.length === paths.length &&
+            paths.every((path) =>
+                files.some((file) => file.filename === path && file.status === 'added'),
+            ),
+    );
     if (
-        files.length !== paths.length ||
-        !paths.every((path) =>
-            files.some((file) => file.filename === path && file.status === 'added'),
-        )
+        !result ||
+        (latest.state !== 'open' && !latest.merged_at) ||
+        !hasSubmissionProof(job, latest)
     ) {
-        throw new ExistingSubmissionConflict(pr.html_url);
-    }
-    if ((latest.state !== 'open' && !latest.merged_at) || !hasSubmissionProof(job, latest)) {
         throw new ExistingSubmissionConflict(pr.html_url);
     }
     return {type: 'done' as const, pullRequestUrl: pr.html_url, pullRequestNumber: pr.number};
