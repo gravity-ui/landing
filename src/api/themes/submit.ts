@@ -72,6 +72,7 @@ export async function submitTheme(token: string, body: unknown) {
             ? {number: pr.number, themeId: metadata.id}
             : undefined;
     return {
+        userId: profile.id,
         receipt: await signReceipt({...job, existingPr}),
         input,
         expiresAt: createdAt + RECEIPT_TTL_SECONDS * 1000,
