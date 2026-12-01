@@ -139,7 +139,7 @@ export function loadSubmissionResult(
     draftKey: string | null,
     fingerprint: string | null,
     allowUnselected = true,
-) {
+): StoredResult | null {
     let selected = draftKey;
     try {
         // Prefer this tab's selection when several drafts used the same theme.
