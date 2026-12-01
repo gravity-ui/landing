@@ -505,7 +505,7 @@ export async function readExistingSubmission(
     ) {
         throw new Error('Submission pull request changed externally');
     }
-    if (pr.state !== 'open' || !hasSubmissionProof(job, pr)) {
+    if ((pr.state !== 'open' && !pr.merged_at) || !hasSubmissionProof(job, pr)) {
         throw new ExistingSubmissionConflict(pr.html_url);
     }
     const paths = galleryPaths(existing.themeId);
@@ -520,7 +520,8 @@ export async function readExistingSubmission(
     }
     const {data: latest} = await octokit.pulls.get(params);
     if (
-        latest.state !== 'open' ||
+        (latest.state !== 'open' && !latest.merged_at) ||
+        latest.user?.id !== job.userId ||
         latest.head.ref !== pr.head.ref ||
         latest.base.ref !== pr.base.ref ||
         latest.head.repo?.owner.id !== job.userId ||
