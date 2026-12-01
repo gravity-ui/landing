@@ -318,8 +318,12 @@ export function useThemeSubmission(
         );
         try {
             window.sessionStorage.setItem(activeKey, receiptSlot(activeJob));
-            if (current.matchesDraft(activeJob))
+            if (current.matchesDraft(activeJob)) {
+                if (binding.completionKey !== binding.draftKey) {
+                    window.sessionStorage.setItem(binding.draftKey, binding.completionKey);
+                }
                 window.sessionStorage.setItem(resultKey, binding.draftKey);
+            }
         } catch {
             // Shared receipt discovery still works if the tab cannot remember its selection.
         }
@@ -338,21 +342,19 @@ export function useThemeSubmission(
             });
         };
         const restoreCompletion = () => {
-            const result = loadSharedResult(binding.draftKey);
+            const result =
+                loadSharedResult(binding.completionKey) ?? loadSharedResult(binding.draftKey);
             if (result?.jobId !== binding.jobId || controller.signal.aborted) return false;
             const {url} = result;
             controller.abort();
             clearTimeout(timer);
-            try {
-                clearSubmission(activeKey, receiptSlot(activeJob));
-            } catch {
-                // Both the receipt and its completed result remain recoverable.
-            }
-            finish(url, Number(url.slice(url.lastIndexOf('/') + 1)));
+            const saved = completeSubmission(activeKey, activeJob, url, binding);
+            finish(url, Number(url.slice(url.lastIndexOf('/') + 1)), saved);
             return true;
         };
         const onStorage = (event: StorageEvent) => {
-            if (event.key === binding.draftKey) restoreCompletion();
+            if (event.key === binding.completionKey || event.key === binding.draftKey)
+                restoreCompletion();
         };
         let pollInterval = DISPATCH_POLL_INTERVAL_MS;
         let transportFailures = 0;

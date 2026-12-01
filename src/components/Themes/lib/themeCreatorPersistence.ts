@@ -133,6 +133,16 @@ export function loadSubmissionResult(
         if (selected?.startsWith(themeKey + ':')) {
             const result = loadSharedResult(selected);
             if (result) return result;
+            // A legacy job may complete while its originating tab is closed.
+            const receiptKey = storage()?.getItem(selected);
+            if (receiptKey?.startsWith(accountResultKey + ':receipt:')) {
+                const completed = loadSharedResult(receiptKey);
+                if (
+                    completed?.jobId &&
+                    receiptKey === `${accountResultKey}:receipt:${completed.jobId}`
+                )
+                    return completed;
+            }
         }
         // Old account records with a full fingerprint still identify the exact draft.
         const raw = window.localStorage.getItem(accountResultKey);
