@@ -137,6 +137,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                 name={state.job.input.metadata.name}
                 pullRequestUrl={state.pullRequestUrl}
                 pullRequestNumber={state.pullRequestNumber}
+                savedWithDraft={state.savedWithDraft}
                 onRetrySave={state.unsavedBinding ? retrySave : undefined}
             />
         );
@@ -155,7 +156,11 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                     </Button>
                 )}
                 <Button view="action" size="xl" onClick={handleDone}>
-                    {t(state.unsavedBinding ? 'submit_theme_close' : 'submit_theme_done_btn')}
+                    {t(
+                        state.unsavedBinding && !state.savedWithDraft
+                            ? 'submit_theme_close'
+                            : 'submit_theme_done_btn',
+                    )}
                 </Button>
             </React.Fragment>
         );

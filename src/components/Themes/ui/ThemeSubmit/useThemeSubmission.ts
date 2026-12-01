@@ -22,6 +22,7 @@ import {
     loadSharedResult,
     loadSubmissionResult,
     saveSubmitReturn,
+    selectCompletedSubmission,
     sharedThemeResultKey,
     takeSignInFailed,
 } from '../../lib/themeCreatorPersistence';
@@ -67,6 +68,7 @@ type SubmissionState =
           pullRequestUrl: string;
           pullRequestNumber: number;
           job: StoredSubmission;
+          savedWithDraft: boolean;
           unsavedBinding?: ReturnType<typeof submissionResultBinding>;
       }
     | {
@@ -268,6 +270,36 @@ export function useThemeSubmission(
         },
         [onSubmitted],
     );
+    const finish = React.useCallback(
+        (
+            key: string,
+            job: StoredSubmission,
+            url: string,
+            number: number,
+            binding: ReturnType<typeof submissionResultBinding>,
+        ) => {
+            const saved = completeSubmission(key, job, url, binding);
+            const matches = editor.current.matchesDraft(job);
+            const savedWithDraft =
+                matches &&
+                saved &&
+                !selectCompletedSubmission(key + ':result', binding.themeKey, binding.draftKey, {
+                    url,
+                    jobId: binding.jobId,
+                });
+            if (matches) publish({url, theme: binding.theme});
+            setActiveJob(null);
+            setState({
+                status: 'success',
+                pullRequestUrl: url,
+                pullRequestNumber: number,
+                job,
+                savedWithDraft,
+                unsavedBinding: !saved || savedWithDraft ? binding : undefined,
+            });
+        },
+        [publish],
+    );
     React.useEffect(() => {
         if (!resultKey || !themeKey || !theme) {
             publish(null);
@@ -330,17 +362,6 @@ export function useThemeSubmission(
         const controller = new AbortController();
         polling.current = controller;
         let timer: ReturnType<typeof setTimeout>;
-        const finish = (url: string, number: number, saved = true) => {
-            if (editor.current.matchesDraft(activeJob)) publish({url, theme: binding.theme});
-            setActiveJob(null);
-            setState({
-                status: 'success',
-                pullRequestUrl: url,
-                pullRequestNumber: number,
-                job: activeJob,
-                unsavedBinding: saved ? undefined : binding,
-            });
-        };
         const restoreCompletion = () => {
             const result =
                 loadSharedResult(binding.completionKey) ?? loadSharedResult(binding.draftKey);
@@ -348,8 +369,7 @@ export function useThemeSubmission(
             const {url} = result;
             controller.abort();
             clearTimeout(timer);
-            const saved = completeSubmission(activeKey, activeJob, url, binding);
-            finish(url, Number(url.slice(url.lastIndexOf('/') + 1)), saved);
+            finish(activeKey, activeJob, url, Number(url.slice(url.lastIndexOf('/') + 1)), binding);
             return true;
         };
         const onStorage = (event: StorageEvent) => {
@@ -414,13 +434,13 @@ export function useThemeSubmission(
                     changeUser(null);
                 }
                 if (event.type === 'done') {
-                    const saved = completeSubmission(
+                    finish(
                         activeKey,
                         activeJob,
                         event.pullRequestUrl,
+                        event.pullRequestNumber,
                         binding,
                     );
-                    finish(event.pullRequestUrl, event.pullRequestNumber, saved);
                     return;
                 }
                 if (event.type === 'step') {
@@ -508,7 +528,7 @@ export function useThemeSubmission(
             window.removeEventListener('storage', onStorage);
             document.removeEventListener('visibilitychange', resumeWhenVisible);
         };
-    }, [activeJob, user, activeKey, resultKey, pollAttempt, publish, changeUser]);
+    }, [activeJob, user, activeKey, resultKey, pollAttempt, finish, changeUser]);
 
     const submit = React.useCallback(async () => {
         if (!user || !activeKey) {
@@ -677,16 +697,14 @@ export function useThemeSubmission(
                             completed.jobId !== previousResult?.jobId &&
                             theme
                         ) {
-                            if (editor.current.matchesDraft(job))
-                                publish({url: completed.url, theme});
-                            setState({
-                                status: 'success',
+                            const binding = submissionResultBinding(activeKey, job);
+                            finish(
+                                activeKey,
                                 job,
-                                pullRequestUrl: completed.url,
-                                pullRequestNumber: Number(
-                                    completed.url.slice(completed.url.lastIndexOf('/') + 1),
-                                ),
-                            });
+                                completed.url,
+                                Number(completed.url.slice(completed.url.lastIndexOf('/') + 1)),
+                                {...binding, jobId: completed.jobId},
+                            );
                             return;
                         }
                         saveSubmission(activeKey, job);
@@ -715,7 +733,7 @@ export function useThemeSubmission(
         refreshProfile,
         draftKey,
         theme,
-        publish,
+        finish,
     ]);
 
     const reset = React.useCallback(() => {
@@ -793,9 +811,13 @@ export function useThemeSubmission(
             state.job.userId !== accountId.current
         )
             return;
-        if (completeSubmission(activeKey, state.job, state.pullRequestUrl, state.unsavedBinding)) {
-            setState({...state, unsavedBinding: undefined});
-        }
+        finish(
+            activeKey,
+            state.job,
+            state.pullRequestUrl,
+            state.pullRequestNumber,
+            state.unsavedBinding,
+        );
     };
     const matchesSubmittedDraft = state.status === 'success' && matchesDraft(state.job);
     return {
