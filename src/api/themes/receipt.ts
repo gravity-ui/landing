@@ -16,7 +16,7 @@ export interface UpstreamState {
     treeSha: string;
 }
 
-export interface ThemeJob {
+export interface ThemeJob extends Pick<JWTPayload, 'aud'> {
     version?: 2;
     id: string;
     userId: number;
@@ -34,6 +34,11 @@ export interface ThemeJob {
 }
 export function submissionBranchKey(job: ThemeJob) {
     return job.branchKey ?? (job.previousPr === undefined ? job.id : job.themeHash);
+}
+
+// Only tickets signed for the original audience can reach a UUID-only finalizer.
+export function acceptsUuidFinalizer(job: ThemeJob) {
+    return job.aud === LEGACY_AUDIENCE;
 }
 
 export class ReceiptError extends Error {}

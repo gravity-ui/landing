@@ -9,7 +9,12 @@ import {galleryPaths, sha256} from './gallery-files';
 import type {GalleryFile} from './gallery-files';
 import type {GithubProfile} from './oauth';
 import {getErrorStatus} from './oauth';
-import {pullRequestProof, submissionBranchKey, submissionTreeProof} from './receipt';
+import {
+    acceptsUuidFinalizer,
+    pullRequestProof,
+    submissionBranchKey,
+    submissionTreeProof,
+} from './receipt';
 import type {ThemeJob, UpstreamState} from './receipt';
 
 const upstream = {owner: UPSTREAM_OWNER, repo: UPSTREAM_REPO};
@@ -204,9 +209,43 @@ export async function commitGalleryFiles({
             tree,
         });
     const {data: newTree} = await createTree(state.treeSha);
+    const assertLegacyCommit = (
+        commit: Awaited<ReturnType<Octokit['git']['getCommit']>>['data'],
+    ) => {
+        if (
+            commit.tree.sha !== newTree.sha ||
+            commit.message !== message ||
+            commit.parents.length !== 1 ||
+            commit.parents[0].sha !== state.commitSha
+        ) {
+            throw new ExistingSubmissionConflict();
+        }
+    };
+    const uuidFinalizer = acceptsUuidFinalizer(job);
+    const signedBranch = contentBranch(metadata.id, submissionBranchKey(job), job.previousPr ?? 0);
+    if (uuidFinalizer && signedBranch !== branch) {
+        // A pre-fence worker may have left this original branch mid-finalize. Preserve it,
+        // and only proceed on the UUID branch if the old tree represents this exact job.
+        const original = await octokit.git
+            .getRef({...repo, ref: `heads/${signedBranch}`})
+            .catch((error: unknown) => {
+                if (getErrorStatus(error) === 404) return null;
+                throw error;
+            });
+        if (original) {
+            const {data} = await octokit.git.getCommit({
+                ...repo,
+                commit_sha: original.data.object.sha,
+            });
+            assertLegacyCommit(data);
+        }
+    }
     const {data: commit} = await octokit.git.createCommit({
         ...repo,
-        message: job.version === 2 ? signedMessage(state.commitSha, newTree.sha) : message,
+        message:
+            job.version === 2 && !uuidFinalizer
+                ? signedMessage(state.commitSha, newTree.sha)
+                : message,
         tree: newTree.sha,
         parents: [state.commitSha],
     });
@@ -232,6 +271,10 @@ export async function commitGalleryFiles({
             ...repo,
             commit_sha: existing.object.sha,
         });
+        if (uuidFinalizer) {
+            assertLegacyCommit(existingCommit);
+            return existing.object.sha;
+        }
         if (existingCommit.parents.length !== 1) {
             throw new Error('Submission branch has external changes; refusing to overwrite');
         }
@@ -349,9 +392,9 @@ export function hasSubmissionProof(
 }
 
 export class ExistingSubmissionConflict extends Error {
-    readonly pullRequestUrl: string;
+    readonly pullRequestUrl?: string;
 
-    constructor(pullRequestUrl: string) {
+    constructor(pullRequestUrl?: string) {
         super('Existing submission differs from the rendered files');
         this.pullRequestUrl = pullRequestUrl;
     }
@@ -568,7 +611,13 @@ export async function resolveSubmission(
     // Old instances finalize pre-content receipts on job.id. Renewal also keeps that branch key.
     const key = submissionBranchKey(job);
     const branch = contentBranch(themeId, key, job.previousPr ?? 0);
+    const writeBranch = acceptsUuidFinalizer(job) ? contentBranch(themeId, job.id, 0) : branch;
     let pr = await findPullRequest(octokit, profile, branch);
+    if (writeBranch !== branch) {
+        const uuidPr = await findPullRequest(octokit, profile, writeBranch);
+        if (uuidPr && pr) throw new ExistingSubmissionConflict(pr.html_url);
+        pr ??= uuidPr;
+    }
     if (!pr && key !== job.themeHash) {
         const shared = await findPullRequest(
             octokit,
@@ -594,7 +643,10 @@ export async function resolveSubmission(
         return {branch, pr};
     }
 
-    return {branch, pr: await findLegacySubmission(octokit, profile, prefix, job, files)};
+    return {
+        branch: writeBranch,
+        pr: await findLegacySubmission(octokit, profile, prefix, job, files),
+    };
 }
 
 async function findLegacySubmission(
