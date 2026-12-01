@@ -66,14 +66,14 @@ function refreshReferencedColorLiterals(json: JsonTheme) {
         for (const mode of ['light', 'dark'] as const) {
             const leaf = entry[mode];
             const target = current[mode];
-            // Only refresh a literal for the same reference: validation needs the original conflicts.
+            // Keep conflicting references stored in the value visible to submission validation.
             if (
-                leaf.value !== target.value &&
                 leaf.ref &&
-                leaf.ref === target.ref &&
-                chroma.valid(leaf.value)
+                target.ref &&
+                chroma.valid(leaf.value) &&
+                (leaf.value !== target.value || leaf.ref !== target.ref)
             ) {
-                entry[mode] = {...leaf, value: target.value};
+                entry[mode] = {...leaf, value: target.value, ref: target.ref};
             }
         }
     }
