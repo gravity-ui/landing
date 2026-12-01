@@ -401,6 +401,7 @@ async function matchesGalleryFiles(
     pr: SubmissionPr,
     files: GalleryFile[],
     job: ThemeJob,
+    historicalHash?: string,
 ) {
     // One extra entry also detects a diff larger than this page.
     const {data} = await octokit.pulls.listFiles({
@@ -408,15 +409,19 @@ async function matchesGalleryFiles(
         pull_number: pr.number,
         per_page: files.length + 1,
     });
-    if (data.length !== files.length) {
+    if (
+        data.length !== files.length ||
+        !files.every(({path}) =>
+            data.some((entry) => entry.filename === path && entry.status === 'added'),
+        )
+    ) {
+        if (historicalHash) throw new ExistingSubmissionConflict(pr.html_url);
         return false;
     }
     let changedPreview = false;
+    let matchedLegacyColors = false;
     for (const {path, content} of files) {
-        const entry = data.find((file) => file.filename === path && file.status === 'added');
-        if (!entry) {
-            return false;
-        }
+        const entry = data.find((file) => file.filename === path)!;
         const bytes = typeof content === 'string' ? Buffer.from(content) : content;
         const blob = createHash('sha1')
             .update(`blob ${bytes.length}\0`)
@@ -430,22 +435,40 @@ async function matchesGalleryFiles(
                 ) {
                     return false;
                 }
+                matchedLegacyColors = true;
             } else {
                 changedPreview = true;
             }
         }
     }
-    if (changedPreview) {
-        if (!hasSubmissionProof(job, pr)) {
+    const {data: latest} = await octokit.pulls.get({...upstream, pull_number: pr.number});
+    if (
+        (pr.state === 'open' && latest.state !== 'open' && !latest.merged_at) ||
+        latest.head.sha !== pr.head.sha ||
+        latest.head.ref !== pr.head.ref ||
+        latest.head.repo?.owner.id !== job.userId ||
+        latest.user?.id !== job.userId ||
+        latest.base.ref !== UPSTREAM_BRANCH ||
+        latest.base.sha !== pr.base.sha
+    ) {
+        throw new ExistingSubmissionConflict(pr.html_url);
+    }
+    if (changedPreview && !hasSubmissionProof(job, latest)) {
+        // Only the two verified source files establish equivalence across color formats.
+        // The historical proof still has to attest this exact fork, branch and head.
+        if (
+            !matchedLegacyColors ||
+            !historicalHash ||
+            !hasSubmissionProof({...job, themeHash: historicalHash}, latest)
+        ) {
             throw new ExistingSubmissionConflict(pr.html_url);
-        }
-        // listFiles reads the live PR; only reuse the head the server originally attested.
-        const {data: latest} = await octokit.pulls.get({...upstream, pull_number: pr.number});
-        if (latest.head.sha !== pr.head.sha) {
-            throw new Error('Submission pull request changed externally');
         }
     }
     return true;
+}
+
+function historicalContentHash(suffix: string) {
+    return /^([a-f0-9]{64})(?:-after-[1-9]\d*)?$/.exec(suffix)?.[1];
 }
 
 function contentBranch(themeId: string, branchKey: string, previousPr: number) {
@@ -557,7 +580,15 @@ export async function resolveSubmission(
         }
     }
     if (pr) {
-        if (!(await matchesGalleryFiles(octokit, pr, files, job))) {
+        if (
+            !(await matchesGalleryFiles(
+                octokit,
+                pr,
+                files,
+                job,
+                historicalContentHash(pr.head.ref.slice(prefix.length)),
+            ))
+        ) {
             throw new ExistingSubmissionConflict(pr.html_url);
         }
         return {branch, pr};
@@ -590,15 +621,26 @@ async function findLegacySubmission(
                     return null;
                 }
                 if (
-                    (candidate.state === 'open' ||
-                        (candidate.merged_at && Date.parse(candidate.merged_at) >= since)) &&
-                    candidate.user?.id === profile.id &&
-                    candidate.head.repo?.owner.id === profile.id &&
-                    candidate.head.ref.startsWith(prefix) &&
-                    /^[a-f0-9-]{36}$/.test(candidate.head.ref.slice(prefix.length)) &&
-                    (await matchesGalleryFiles(octokit, candidate, files, job))
+                    (candidate.state !== 'open' &&
+                        !(candidate.merged_at && Date.parse(candidate.merged_at) >= since)) ||
+                    candidate.user?.id !== profile.id ||
+                    candidate.head.repo?.owner.id !== profile.id ||
+                    candidate.base.ref !== UPSTREAM_BRANCH ||
+                    !candidate.head.ref.startsWith(prefix)
                 ) {
+                    continue;
+                }
+                const suffix = candidate.head.ref.slice(prefix.length);
+                const hash = historicalContentHash(suffix);
+                if (hash === job.themeHash || (!hash && !/^[a-f0-9-]{36}$/.test(suffix))) {
+                    continue;
+                }
+                if (await matchesGalleryFiles(octokit, candidate, files, job, hash)) {
                     return candidate;
+                }
+                // An edited historical hash branch no longer proves which submission it contains.
+                if (hash && !hasSubmissionProof({...job, themeHash: hash}, candidate)) {
+                    throw new ExistingSubmissionConflict(candidate.html_url);
                 }
             }
         }
