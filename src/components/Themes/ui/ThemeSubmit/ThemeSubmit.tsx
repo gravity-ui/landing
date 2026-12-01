@@ -64,6 +64,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         isUserLoading,
         state,
         fieldErrors,
+        resumedSubmission,
         isJobDispatched,
         isRenderedVersionStale,
         signIn,
@@ -173,6 +174,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
             <ThemeSubmitForm
                 size={controlSize}
                 draft={draft}
+                resumedSubmission={resumedSubmission}
                 errorCode={errorCode}
                 forkUrl={state.status === 'error' ? state.forkUrl : undefined}
                 existingPullRequestUrl={
