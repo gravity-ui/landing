@@ -137,21 +137,28 @@ export function submissionResultBinding(
     job: StoredSubmission,
     matchedFingerprint?: string | null,
 ) {
-    // The canonical payload also identifies jobs prepared before fingerprints were stored.
+    const jobId = uuidv5(receiptSlot(job), uuidv5.URL);
+    let fingerprint: string | undefined;
     let payload = job.input.payload;
-    const fingerprint = matchedFingerprint || job.requestFingerprint;
-    if (fingerprint) {
+    if (job.requestFingerprint) {
         try {
-            payload = JSON.parse(fingerprint).theme ?? payload;
+            const original = JSON.parse(job.requestFingerprint);
+            if (original?.meta && original?.theme) {
+                fingerprint = job.requestFingerprint;
+                payload = original.theme;
+            }
         } catch {
-            // The server already confirmed the canonical input for this receipt.
+            // Recover an unreadable legacy fingerprint by its receipt.
         }
     }
+    const exactDraft = fingerprint || matchedFingerprint;
+    if (!fingerprint && matchedFingerprint) payload = JSON.parse(matchedFingerprint).theme;
     const theme = JSON.stringify(payload, null, 2);
     const themeKey = sharedThemeResultKey(`${key}:result`, theme);
-    const jobId = uuidv5(receiptSlot(job), uuidv5.URL);
-    const draftKey = sharedThemeResultKey(themeKey, fingerprint || receiptSlot(job));
-    return {theme, draftKey, jobId};
+    const receiptKey = `${key}:result:receipt:${jobId}`;
+    const draftKey = exactDraft ? sharedThemeResultKey(themeKey, exactDraft) : receiptKey;
+    // Tabs with different forms still observe the same legacy receipt's completion.
+    return {theme, draftKey, jobId, completionKey: fingerprint ? draftKey : receiptKey};
 }
 
 export function completeSubmission(
@@ -160,10 +167,12 @@ export function completeSubmission(
     url: string,
     binding: ReturnType<typeof submissionResultBinding>,
 ) {
-    const {draftKey, jobId} = binding;
+    const {draftKey, jobId, completionKey} = binding;
     const record = {url, jobId};
     const sessionSaved = saveSubmittedPullRequest(draftKey, record);
-    const sharedSaved = saveSharedSubmissionResult(draftKey, record);
+    const sharedSaved = saveSharedSubmissionResult(completionKey, record);
+    const draftSaved =
+        draftKey === completionKey ? sharedSaved : saveSharedSubmissionResult(draftKey, record);
     if (sharedSaved || sessionSaved) {
         try {
             const slot = receiptSlot(job);
@@ -171,14 +180,14 @@ export function completeSubmission(
             if (stored?.receipt === job.receipt) {
                 clearSubmission(key, slot);
                 // Removing the large receipt may free enough quota for the shared result.
-                if (!sharedSaved && !saveSharedSubmissionResult(draftKey, record))
+                if (!sharedSaved && !saveSharedSubmissionResult(completionKey, record))
                     saveSubmission(key, stored);
             }
         } catch {
             // At least one durable URL already exists.
         }
     }
-    return sessionSaved || sharedSaved;
+    return sessionSaved || sharedSaved || draftSaved;
 }
 
 const isFiniteNumber = (value: unknown): value is number =>
