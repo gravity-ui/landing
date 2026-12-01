@@ -118,7 +118,9 @@ export function useThemeSubmission(
             setState({status: 'idle'});
         }
         accountId.current = profile?.id ?? null;
-        setUser((previous) => (previous?.id === profile?.id ? previous : profile));
+        setUser((previous) =>
+            previous?.id === profile?.id && previous?.login === profile?.login ? previous : profile,
+        );
     }, []);
 
     // Back from a GitHub sign-in that the server could not finish.
@@ -130,37 +132,37 @@ export function useThemeSubmission(
 
     // The session is checked with the page, not on opening, so the dialog
     // opens straight on the right step.
-    React.useEffect(() => {
-        const refresh = async () => {
-            profileRequest.current?.abort();
-            const controller = new AbortController();
-            profileRequest.current = controller;
-            try {
-                const response = await fetch(`${API_BASE}/auth/me`, {
-                    signal: controller.signal,
-                    credentials: 'same-origin',
-                });
-                const profile = response.ok ? await response.json() : null;
-                if (!controller.signal.aborted && (response.ok || response.status === 401)) {
-                    changeUser(
-                        profile && Number.isSafeInteger(profile.id) && profile.id > 0
-                            ? profile
-                            : null,
-                    );
-                }
-            } catch {
-                // A failed refresh does not establish a different account.
-            } finally {
-                if (!controller.signal.aborted) setUserLoading(false);
+    const refreshProfile = React.useCallback(async () => {
+        profileRequest.current?.abort();
+        const controller = new AbortController();
+        profileRequest.current = controller;
+        try {
+            const response = await fetch(`${API_BASE}/auth/me`, {
+                signal: controller.signal,
+                credentials: 'same-origin',
+            });
+            const profile: GithubUser | null = response.ok ? await response.json() : null;
+            if (!controller.signal.aborted && (response.ok || response.status === 401)) {
+                const authenticated =
+                    profile && Number.isSafeInteger(profile.id) && profile.id > 0 ? profile : null;
+                changeUser(authenticated);
+                return authenticated;
             }
-        };
-        refresh();
-        window.addEventListener('focus', refresh);
+        } catch {
+            // A failed refresh does not establish a different account.
+        } finally {
+            if (!controller.signal.aborted) setUserLoading(false);
+        }
+        return null;
+    }, [changeUser]);
+    React.useEffect(() => {
+        refreshProfile();
+        window.addEventListener('focus', refreshProfile);
         return () => {
             profileRequest.current?.abort();
-            window.removeEventListener('focus', refresh);
+            window.removeEventListener('focus', refreshProfile);
         };
-    }, [changeUser]);
+    }, [refreshProfile]);
 
     const theme = React.useMemo(() => {
         try {
@@ -610,6 +612,25 @@ export function useThemeSubmission(
                     });
                     return;
                 }
+                const legacy = result.userId === undefined;
+                // Older servers return the authenticated author's canonical profile URL in the input.
+                const sameOwner = legacy
+                    ? result.input?.metadata?.author?.url === `https://github.com/${user.login}`
+                    : result.userId === user.id;
+                if (!sameOwner) {
+                    changeUser(null);
+                    setUserLoading(true);
+                    void refreshProfile();
+                    return;
+                }
+                if (legacy) {
+                    const confirmed = await refreshProfile();
+                    if (controller.signal.aborted) return;
+                    if (confirmed?.id !== user.id || confirmed.login !== user.login) {
+                        setState({status: 'error', code: 'session-expired'});
+                        return;
+                    }
+                }
                 const job: StoredSubmission = {
                     ...result,
                     userId: user.id,
@@ -689,6 +710,7 @@ export function useThemeSubmission(
         matchesDraft,
         state,
         changeUser,
+        refreshProfile,
         draftKey,
         theme,
         publish,
