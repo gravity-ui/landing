@@ -395,9 +395,35 @@ function sameSubmissionHead(pr: PrSnapshot, latest: PrSnapshot, ownerId: number)
         latest.head.repo.full_name === pr.head.repo?.full_name &&
         latest.head.ref === pr.head.ref &&
         latest.head.sha === pr.head.sha &&
-        latest.base.ref === UPSTREAM_BRANCH &&
-        latest.base.sha === pr.base.sha
+        latest.base.ref === UPSTREAM_BRANCH
     );
+}
+
+// The files endpoint follows the live base. Read it again if main advanced mid-request.
+async function readSubmissionDiff(
+    octokit: Octokit,
+    pr: PrSnapshot,
+    ownerId: number,
+    expectedCount: number,
+) {
+    const params = {...upstream, pull_number: pr.number};
+    let snapshot = pr;
+    for (let attempt = 0; attempt < 2; attempt++) {
+        const {data: files} = await octokit.pulls.listFiles({
+            ...params,
+            per_page: expectedCount + 1,
+        });
+        const {data: latest} = await octokit.pulls.get(params);
+        if (
+            !sameSubmissionHead(pr, latest, ownerId) ||
+            (pr.state === 'open' && latest.state !== 'open' && !latest.merged_at)
+        ) {
+            throw new ExistingSubmissionConflict(pr.html_url);
+        }
+        if (latest.base.sha === snapshot.base.sha) return {files, latest};
+        snapshot = latest;
+    }
+    throw new Error('Upstream changed while reading submission files');
 }
 
 function upstreamTarget() {
@@ -465,12 +491,7 @@ async function matchesGalleryFiles(
     job: ThemeJob,
     historicalHash?: string,
 ) {
-    // One extra entry also detects a diff larger than this page.
-    const {data} = await octokit.pulls.listFiles({
-        ...upstream,
-        pull_number: pr.number,
-        per_page: files.length + 1,
-    });
+    const {files: data, latest} = await readSubmissionDiff(octokit, pr, job.userId, files.length);
     const incompleteDiff = () => {
         if (historicalHash) throw new ExistingSubmissionConflict(pr.html_url);
         return false;
@@ -499,13 +520,6 @@ async function matchesGalleryFiles(
                 changedPreview = true;
             }
         }
-    }
-    const {data: latest} = await octokit.pulls.get({...upstream, pull_number: pr.number});
-    if (
-        (pr.state === 'open' && latest.state !== 'open' && !latest.merged_at) ||
-        !sameSubmissionHead(pr, latest, job.userId)
-    ) {
-        throw new ExistingSubmissionConflict(pr.html_url);
     }
     if (changedPreview && !hasSubmissionProof(job, latest)) {
         // Only the two verified source files establish equivalence across color formats.
@@ -586,7 +600,7 @@ export async function readExistingSubmission(
         throw new ExistingSubmissionConflict(pr.html_url);
     }
     const paths = galleryPaths(existing.themeId);
-    const {data: files} = await octokit.pulls.listFiles({...params, per_page: paths.length + 1});
+    const {files, latest} = await readSubmissionDiff(octokit, pr, job.userId, paths.length);
     if (
         files.length !== paths.length ||
         !paths.every((path) =>
@@ -595,12 +609,7 @@ export async function readExistingSubmission(
     ) {
         throw new ExistingSubmissionConflict(pr.html_url);
     }
-    const {data: latest} = await octokit.pulls.get(params);
-    if (
-        (latest.state !== 'open' && !latest.merged_at) ||
-        !sameSubmissionHead(pr, latest, job.userId) ||
-        !hasSubmissionProof(job, latest)
-    ) {
+    if ((latest.state !== 'open' && !latest.merged_at) || !hasSubmissionProof(job, latest)) {
         throw new ExistingSubmissionConflict(pr.html_url);
     }
     return {type: 'done' as const, pullRequestUrl: pr.html_url, pullRequestNumber: pr.number};
