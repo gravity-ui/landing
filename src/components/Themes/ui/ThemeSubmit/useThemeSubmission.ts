@@ -108,6 +108,7 @@ export function useThemeSubmission(
         replaces?: string;
     } | null>(null);
 
+    const resumedSlot = React.useRef<string | null>(null);
     const profileRequest = React.useRef<AbortController | null>(null);
     const polling = React.useRef<AbortController | null>(null);
     const accountId = React.useRef<number | null>(null);
@@ -115,6 +116,7 @@ export function useThemeSubmission(
         if (accountId.current !== (profile?.id ?? null)) {
             preparation.current?.abort();
             polling.current?.abort();
+            resumedSlot.current = null;
             preparedJob.current = null;
             setActiveJob(null);
             setState({status: 'idle'});
@@ -543,10 +545,10 @@ export function useThemeSubmission(
         try {
             const pending = !renewal && findSubmission(activeKey, user.id, matchesDraft, true);
             if (pending) {
-                if (
-                    matchesDraft(pending) ||
-                    (state.status === 'error' && state.resumeReceipt === pending.receipt)
-                ) {
+                const resumePrevious =
+                    state.status === 'error' && state.resumeReceipt === pending.receipt;
+                if (matchesDraft(pending) || resumePrevious) {
+                    if (resumePrevious) resumedSlot.current = receiptSlot(pending);
                     setActiveJob(pending);
                 } else {
                     setState({
@@ -830,6 +832,13 @@ export function useThemeSubmission(
                 toThemeId(state.rejectedName) !== toThemeId(draft.name))
                 ? ({status: 'idle'} as const)
                 : state,
+        resumedSubmission:
+            state.status === 'success' &&
+            !matchesSubmittedDraft &&
+            state.job.userId === user?.id &&
+            resumedSlot.current === receiptSlot(state.job)
+                ? {name: state.job.input.metadata.name, url: state.pullRequestUrl}
+                : undefined,
         fieldErrors,
         isJobDispatched,
         isRenderedVersionStale,
