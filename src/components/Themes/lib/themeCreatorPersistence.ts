@@ -366,6 +366,17 @@ export function clearSubmitDraft(current?: SubmitSnapshot) {
         // The form still owns the snapshot it displayed.
     }
     const parked = parseSnapshot(raw);
+    const cleared = JSON.stringify({state: current?.state ?? parked?.state, draft: null});
+    let savedInTab = false;
+    try {
+        if (store && (raw || current)) {
+            store.setItem(STATE_KEY, cleared);
+            savedInTab = true;
+        }
+        store?.removeItem(PENDING_DRAFT_KEY);
+    } catch {
+        // The shared snapshot can keep the editor if the full tab write exceeds its quota.
+    }
     try {
         const sharedRaw = window.localStorage.getItem(DRAFT_KEY);
         if (
@@ -375,21 +386,23 @@ export function clearSubmitDraft(current?: SubmitSnapshot) {
                 (parked?.sharedSnapshotHash &&
                     uuidv5(sharedRaw, uuidv5.URL) === parked.sharedSnapshotHash))
         ) {
-            window.localStorage.removeItem(DRAFT_KEY);
+            if (savedInTab || !current) {
+                window.localStorage.removeItem(DRAFT_KEY);
+            } else {
+                window.localStorage.setItem(DRAFT_KEY, cleared);
+                // The old partial snapshot points at the copy that still contained the draft.
+                try {
+                    store?.setItem(
+                        STATE_KEY,
+                        JSON.stringify({sharedSnapshotHash: uuidv5(cleared, uuidv5.URL)}),
+                    );
+                } catch {
+                    store?.removeItem(STATE_KEY);
+                }
+            }
         }
     } catch {
-        // A disabled shared store must not prevent clearing the tab's own draft.
-    }
-    try {
-        store?.removeItem(PENDING_DRAFT_KEY);
-        if (raw || current) {
-            store?.setItem(
-                STATE_KEY,
-                JSON.stringify({state: current?.state ?? parked?.state, draft: null}),
-            );
-        }
-    } catch {
-        // The shared copy was handled independently.
+        // If shared storage is disabled, any existing tab snapshot remains available.
     }
 }
 
