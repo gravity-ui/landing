@@ -43,6 +43,7 @@ interface SuccessContentProps {
     name: string;
     pullRequestUrl: string;
     pullRequestNumber: number;
+    savedWithDraft: boolean;
     onRetrySave?: () => void;
 }
 
@@ -50,6 +51,7 @@ export const SuccessContent: React.FC<SuccessContentProps> = ({
     name,
     pullRequestUrl,
     pullRequestNumber,
+    savedWithDraft,
     onRetrySave,
 }) => {
     const {t} = useTranslation('themes');
@@ -82,8 +84,16 @@ export const SuccessContent: React.FC<SuccessContentProps> = ({
             {onRetrySave && (
                 <Alert
                     theme="warning"
-                    title={t('submit_theme_link_unsaved_title')}
-                    message={t('submit_theme_link_unsaved_message')}
+                    title={t(
+                        savedWithDraft
+                            ? 'submit_theme_link_draft_title'
+                            : 'submit_theme_link_unsaved_title',
+                    )}
+                    message={t(
+                        savedWithDraft
+                            ? 'submit_theme_link_draft_message'
+                            : 'submit_theme_link_unsaved_message',
+                    )}
                     actions={<Button onClick={onRetrySave}>{t('submit_theme_retry_save')}</Button>}
                 />
             )}

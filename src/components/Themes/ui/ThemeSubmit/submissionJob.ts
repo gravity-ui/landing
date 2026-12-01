@@ -158,7 +158,7 @@ export function submissionResultBinding(
     const receiptKey = `${key}:result:receipt:${jobId}`;
     const draftKey = exactDraft ? sharedThemeResultKey(themeKey, exactDraft) : receiptKey;
     // Tabs with different forms still observe the same legacy receipt's completion.
-    return {theme, draftKey, jobId, completionKey: fingerprint ? draftKey : receiptKey};
+    return {theme, themeKey, draftKey, jobId, completionKey: fingerprint ? draftKey : receiptKey};
 }
 
 export function completeSubmission(

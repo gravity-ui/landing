@@ -330,6 +330,8 @@
   "submit_theme_progress_pull_request": "Creating pull request…",
   "submit_theme_progress_previews_hint": "It usually takes about a minute.",
   "submit_theme_success_title": "Submitted for review",
+  "submit_theme_link_draft_title": "This link is saved with the draft",
+  "submit_theme_link_draft_message": "Done keeps your draft so you can reopen the link. To save the link separately, free up browser storage and try again.",
   "submit_theme_link_unsaved_title": "This browser could not save the pull request link",
   "submit_theme_link_unsaved_message": "Copy the link before closing, or free browser storage and try saving it again.",
   "submit_theme_retry_save": "Save link again",

@@ -158,6 +158,25 @@ export function loadSubmissionResult(
     return null;
 }
 
+export function selectCompletedSubmission(
+    accountResultKey: string,
+    themeKey: string,
+    draftKey: string,
+    record: StoredResult,
+) {
+    const canRestore = () => {
+        const selected = loadSubmissionResult(accountResultKey, themeKey, null, null);
+        return selected?.url === record.url && selected.jobId === record.jobId;
+    };
+    if (canRestore()) return true;
+    try {
+        storage()?.setItem(accountResultKey, draftKey);
+        return canRestore();
+    } catch {
+        return false;
+    }
+}
+
 // Checks the parts of a parked state the Themer reads without guards. Every
 // font of the theme must have its settings, or the font picker breaks.
 function parseParkedState(value: unknown): ThemeCreatorState | null {
