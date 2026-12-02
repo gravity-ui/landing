@@ -96,9 +96,8 @@ function isSuccessfulRun(run: WorkflowRun) {
 export async function findRun(octokit: Octokit, job: ThemeJob, knownRunId?: number) {
     const config = ciConfig();
     assertJobConfiguration(job);
-    const created = `${new Date(job.createdAt - 60000).toISOString()}..${new Date(
-        job.dispatchBefore + 60000,
-    ).toISOString()}`;
+    const minCreated = job.createdAt - 60000;
+    const maxCreated = job.dispatchBefore + 60000;
     let best: WorkflowRun | undefined;
     if (knownRunId !== undefined) {
         best = await getJobRun(octokit, {...job, runId: knownRunId});
@@ -107,16 +106,24 @@ export async function findRun(octokit: Octokit, job: ThemeJob, knownRunId?: numb
         }
     }
     for (let page = 1; page <= RUN_SEARCH_MAX_PAGES; page++) {
+        // Avoid GitHub Actions query filters (event/created): they route to a lagging search index.
         const {data} = await octokit.actions.listWorkflowRuns({
             owner: config.owner,
             repo: config.repo,
             workflow_id: 'render-submission.yml',
-            event: 'workflow_dispatch',
-            created,
             per_page: RUN_SEARCH_PAGE_SIZE,
             page,
         });
+        let reachedBeforeWindow = false;
         for (const run of data.workflow_runs) {
+            const runCreated = Date.parse(run.created_at);
+            if (Number.isFinite(runCreated) && runCreated < minCreated) {
+                reachedBeforeWindow = true;
+                break;
+            }
+            if (Number.isFinite(runCreated) && runCreated > maxCreated) {
+                continue;
+            }
             if (!isJobRun(run, job)) {
                 continue;
             }
@@ -127,7 +134,7 @@ export async function findRun(octokit: Octokit, job: ThemeJob, knownRunId?: numb
                 best = run;
             }
         }
-        if (page * RUN_SEARCH_PAGE_SIZE >= data.total_count) {
+        if (reachedBeforeWindow || page * RUN_SEARCH_PAGE_SIZE >= data.total_count) {
             break;
         }
         if (page === RUN_SEARCH_MAX_PAGES && (!best || best.status === 'completed')) {
