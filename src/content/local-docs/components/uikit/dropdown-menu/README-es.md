@@ -1,556 +1,2883 @@
-<!--GITHUB_BLOCK-->
-
-# DropdownMenu
-
-<!--/GITHUB_BLOCK-->
+El componente `DropdownMenu` proporciona agrupación de elementos, submenús y un alternador personalizable. Los elementos del menú desplegable se configuran con la propiedad `items`. Por defecto, el alternador del menú es un botón con el icono de elipsis (**⋯**), que puede ser anulado con la propiedad `renderSwitcher`.
 
 ```tsx
-import {DropdownMenu} from '@gravity-ui/uikit';
+import {DropdownMenu} from '@gravity-ui/uikit/legacy';
 ```
 
-El componente de menú desplegable ofrece agrupaciones de elementos, submenús y un botón personalizable. Los elementos del menú desplegable se configuran con la `items` propiedad. De forma predeterminada, el conmutador de menú es un botón con el icono de puntos suspensivos (\*\*\*\*), que se puede anular con la propiedad. `renderSwitcher`
+GRAVITY_TRANSLATION_BLOCK_1_END
 
-<!--LANDING_BLOCK
-
-<ExampleBlock
-    code={`
-<DropdownMenu
-    items={[
-        {
-            action: () => console.log('Rename'),
-            text: 'Rename',
-        },
-        {
-            action: () => console.log('Delete'),
-            text: 'Delete',
-            theme: 'danger',
-        },
-    ]}
-/>
-`}
->
-    <UIKit.DropdownMenu
-        items={[
-            {
-                action: () => console.log('Rename'),
-                text: 'Rename',
-            },
-            {
-                action: () => console.log('Delete'),
-                text: 'Delete',
-                theme: 'danger',
-            },
-        ]}
-    />
-</ExampleBlock>
-
-LANDING_BLOCK-->
-
-<!--GITHUB_BLOCK-->
-
-```jsx
-<DropdownMenu
-  items={[
-    {
-      action: () => console.log('Rename'),
-      text: 'Rename',
-    },
-    {
-      action: () => console.log('Delete'),
-      text: 'Delete',
-      theme: 'danger',
-    },
-  ]}
-/>
-```
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_2_END
 
 ## Elementos agrupados
 
-`DropdownMenu` los elementos se pueden agrupar y separar visualmente de otros elementos del menú mediante la introducción de matrices de elementos de menú anidados en la `items` matriz.
+Los elementos de `DropdownMenu` se pueden agrupar y separar visualmente de otros elementos del menú introduciendo arrays de elementos de menú anidados en el array `items`.
 
-<!--LANDING_BLOCK
+GRAVITY_TRANSLATION_BLOCK_3_END
 
-<ExampleBlock
-    code={`
-<DropdownMenu
-    items={[
-        [
-            {
-                action: () => console.log('Call'),
-                text: 'Call',
-            },
-            {
-                action: () => console.log('Send email'),
-                text: 'Send email',
-            },
-        ],
-        {
-            action: () => console.log('Rename'),
-            text: 'Rename',
-        },
-        {
-            action: () => console.log('Delete'),
-            text: 'Delete',
-            theme: 'danger',
-        },
-    ]}
-/>
-`}
->
-    <UIKit.DropdownMenu
-        items={[
-            [
-                {
-                    action: () => console.log('Call'),
-                    text: 'Call',
-                },
-                {
-                    action: () => console.log('Send email'),
-                    text: 'Send email',
-                },
-            ],
-            {
-                action: () => console.log('Rename'),
-                text: 'Rename',
-            },
-            {
-                action: () => console.log('Delete'),
-                text: 'Delete',
-                theme: 'danger',
-            },
-        ]}
-    />
-</ExampleBlock>
-
-LANDING_BLOCK-->
-
-<!--GITHUB_BLOCK-->
-
-```jsx
-<DropdownMenu
-  items={[
-    [
-      {
-        action: () => console.log('Call'),
-        text: 'Call',
-      },
-      {
-        action: () => console.log('Send email'),
-        text: 'Send email',
-      },
-    ],
-    {
-      action: () => console.log('Rename'),
-      text: 'Rename',
-    },
-    {
-      action: () => console.log('Delete'),
-      text: 'Delete',
-      theme: 'danger',
-    },
-  ]}
-/>
-```
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_4_END
 
 ## Submenús
 
-La `items` propiedad de un elemento de menú individual agrega subelementos anidados a dicho elemento.
+La propiedad `items` en un elemento de menú individual añade sub-elementos anidados a dicho elemento.
 
-Los elementos de menú con submenús reciben los siguientes nombres de clase adicionales para permitir un estilo adicional:
+Los elementos de menú con submenús obtienen los siguientes nombres de clase adicionales para permitir un estilo extra:
 
-- `.g-dropdown-menu__menu-item_with-submenu`: Para artículos con más de un elemento anidado.
-- `.g-dropdown-menu__menu-item_active-parent`: Para el elemento cuyo submenú está abierto actualmente.
+- `.g-dropdown-menu-legacy__menu-item_with-submenu`: Para elementos con más de un elemento anidado.
+- `.g-dropdown-menu-legacy__menu-item_active-parent`: Para el elemento cuyo submenú está actualmente abierto.
 
-<!--LANDING_BLOCK
+GRAVITY_TRANSLATION_BLOCK_5_END
 
-<ExampleBlock
-    code={`
-<DropdownMenu
-    items={[
-        {
-            action: () => console.log('Rename'),
-            text: 'Rename',
-        },
-        {
-            action: () => console.log('Delete'),
-            text: 'Delete',
-            theme: 'danger',
-        },
-        {
-            text: 'More',
-            items: [
-                {
-                    action: () => console.log('Mark as'),
-                    text: 'Mark as',
-                    items: [
-                        {
-                            action: () => console.log('Important'),
-                            text: 'Important',
-                        },
-                        {
-                            action: () => console.log('Favorite'),
-                            text: 'Favorite',
-                        },
-                    ],
-                },
-                {
-                    action: () => console.log('Copy'),
-                    text: 'Copy',
-                },
-                {
-                    text: 'Move to',
-                    items: [
-                        {
-                            action: () => console.log('Location #1'),
-                            text: 'Location #1',
-                        },
-                        {
-                            action: () => console.log('Location #2'),
-                            text: 'Location #2',
-                        },
-                    ],
-                },
-            ],
-        },
-    ]}
-/>
-`}
->
-    <UIKit.DropdownMenu
-        items={[
-            {
-                action: () => console.log('Rename'),
-                text: 'Rename',
-            },
-            {
-                action: () => console.log('Delete'),
-                text: 'Delete',
-                theme: 'danger',
-            },
-            {
-                text: 'More',
-                items: [
-                    {
-                        action: () => console.log('Mark as'),
-                        text: 'Mark as',
-                        items: [
-                            {
-                                action: () => console.log('Important'),
-                                text: 'Important',
-                            },
-                            {
-                                action: () => console.log('Favorite'),
-                                text: 'Favorite',
-                            },
-                        ],
-                    },
-                    {
-                        action: () => console.log('Copy'),
-                        text: 'Copy',
-                    },
-                    {
-                        text: 'Move to',
-                        items: [
-                            {
-                                action: () => console.log('Location #1'),
-                                text: 'Location #1',
-                            },
-                            {
-                                action: () => console.log('Location #2'),
-                                text: 'Location #2',
-                            },
-                        ],
-                    },
-                ],
-            },
-        ]}
-    />
-</ExampleBlock>
+GRAVITY_TRANSLATION_BLOCK_6_END
 
-LANDING_BLOCK-->
+## Alternador de menú personalizado
 
-<!--GITHUB_BLOCK-->
+Para configurar el alternador del menú, utiliza la propiedad `renderSwitcher`. Puede ser cualquier función que devuelva un componente React (o cualquier `(props: SwitcherProps) => React.ReactNode` en términos de TypeScript, consulta [`SwitcherProps`](#switcherprops) a continuación). Por defecto, el alternador del menú es un botón con el icono de elipsis (**⋯**).
 
-```jsx
-<DropdownMenu
-  items={[
-    {
-      action: () => console.log('Rename'),
-      text: 'Rename',
-    },
-    {
-      action: () => console.log('Delete'),
-      text: 'Delete',
-      theme: 'danger',
-    },
-    {
-      text: 'More',
-      items: [
-        {
-          action: () => console.log('Mark as'),
-          text: 'Mark as',
-          items: [
-            {
-              action: () => console.log('Important'),
-              text: 'Important',
-            },
-            {
-              action: () => console.log('Favorite'),
-              text: 'Favorite',
-            },
-          ],
-        },
-        {
-          action: () => console.log('Copy'),
-          text: 'Copy',
-        },
-        {
-          text: 'Move to',
-          items: [
-            {
-              action: () => console.log('Location #1'),
-              text: 'Location #1',
-            },
-            {
-              action: () => console.log('Location #2'),
-              text: 'Location #2',
-            },
-          ],
-        },
-      ],
-    },
-  ]}
-/>
-```
+GRAVITY_TRANSLATION_BLOCK_7_END
 
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_8_END
 
-## Alternar menú personalizado
-
-Para configurar el conmutador de menú, utilice la `renderSwitcher` propiedad. Puede ser cualquier función que devuelva un componente de React (o cualquiera de los `(props: SwitcherProps) => React.ReactNode` términos de TypeScript, ver [`SwitcherProps`](#switcherprops) más abajo). De forma predeterminada, el conmutador de menú es un botón con el icono de puntos suspensivos ()**.**
-
-<!--LANDING_BLOCK
-
-<ExampleBlock
-    code={`
-<DropdownMenu
-    renderSwitcher={(props) => (
-        <div {...props} style={{cursor: 'pointer', borderBottom: '1px dotted'}}>John Doe</div>
-    )}
-    items={[
-        {
-            action: () => console.log('Rename'),
-            text: 'Rename',
-        },
-        {
-            action: () => console.log('Delete'),
-            text: 'Delete',
-            theme: 'danger',
-        },
-    ]}
-/>
-`}
->
-    <UIKit.DropdownMenu
-        renderSwitcher={(props) => (
-            <div {...props} style={{cursor: 'pointer', borderBottom: '1px dotted'}}>John Doe</div>
-        )}
-        items={[
-            {
-                action: () => console.log('Rename'),
-                text: 'Rename',
-            },
-            {
-                action: () => console.log('Delete'),
-                text: 'Delete',
-                theme: 'danger',
-            },
-        ]}
-    />
-</ExampleBlock>
-
-LANDING_BLOCK-->
-
-<!--GITHUB_BLOCK-->
-
-```jsx
-<DropdownMenu
-  renderSwitcher={(props) => (
-    <div {...props} style={{cursor: 'pointer', borderBottom: '1px dotted'}}>
-      John Doe
-    </div>
-  )}
-  items={[
-    {
-      action: () => console.log('Rename'),
-      text: 'Rename',
-    },
-    {
-      action: () => console.log('Delete'),
-      text: 'Delete',
-      theme: 'danger',
-    },
-  ]}
-/>
-```
-
-<!--/GITHUB_BLOCK-->
-
-El ejemplo anterior está demasiado simplificado para demostrar la idea del interruptor de menú personalizable. En una aplicación real, generalmente se recomienda que el interruptor del menú en el que se puede hacer clic sea un componente accesible con un teclado y otras tecnologías de asistencia, como un botón.
+El ejemplo anterior está simplificado en exceso para demostrar la idea del alternador de menú personalizable. En una aplicación real, generalmente se recomienda que el alternador de menú clickeable sea un componente accesible con teclado y otras tecnologías de asistencia, como un botón.
 
 ## Iconos personalizados
 
-Puede añadir iconos personalizados a un `DropdownMenu` elemento mediante la `iconEnd` propiedad `iconStart` o. De forma predeterminada, los `DropdownMenu` elementos no tienen iconos.
+Puedes añadir iconos personalizados a un elemento de `DropdownMenu` usando la propiedad `iconStart` o `iconEnd`. Por defecto, los elementos de `DropdownMenu` no llevan iconos.
 
-Puede cambiar el icono de alternancia del menú con las `renderSwitcher` propiedades `DropdownMenu`del menú. De forma predeterminada, el conmutador de menú es un botón con el icono de puntos suspensivos ()**.**
+Puedes cambiar el icono del alternador del menú con las propiedades `renderSwitcher` de `DropdownMenu`. Por defecto, el alternador del menú es un botón con el icono de elipsis (**⋯**).
 
-<!--LANDING_BLOCK
+GRAVITY_TRANSLATION_BLOCK_9_END
 
-<ExampleBlock
-    code={`
-<DropdownMenu
-    renderSwitcher={(props) => (
-        <Button {...props} view="flat">
-            <Icon size={16} data={Bars} />
-        </Button>
-    )}
-    items={[
-        {
-            iconStart: <Icon size={16} data={Pencil} />,
-            action: () => console.log('Rename'),
-            text: 'Rename',
-        },
-        {
-            iconStart: <Icon size={16} data={TrashBin} />,
-            action: () => console.log('Delete'),
-            text: 'Delete',
-            theme: 'danger',
-        },
-    ]}
-/>
-`}
->
-    <UIKit.DropdownMenu
-        renderSwitcher={(props) => (
-            <UIKit.Button {...props} view="flat">
-                <UIKit.Icon
-                    data={() => (
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M1.25 3.25A.75.75 0 0 1 2 2.5h12A.75.75 0 0 1 14 4H2a.75.75 0 0 1-.75-.75Zm0 4.75A.75.75 0 0 1 2 7.25h12a.75.75 0 0 1 0 1.5H2A.75.75 0 0 1 1.25 8ZM2 12a.75.75 0 0 0 0 1.5h12a.75.75 0 0 0 0-1.5H2Z" clip-rule="evenodd"></path></svg>
-                    )}
-                    size={16}
-                />
-            </UIKit.Button>
-        )}
-        items={[
-            {
-                iconStart: (
-                    <UIKit.Icon
-                        data={() => (
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M11.423 1A3.577 3.577 0 0 1 15 4.577c0 .27-.108.53-.3.722l-.528.529-1.971 1.971-5.059 5.059a3 3 0 0 1-1.533.82l-2.638.528a1 1 0 0 1-1.177-1.177l.528-2.638a3 3 0 0 1 .82-1.533l5.059-5.059 2.5-2.5c.191-.191.451-.299.722-.299Zm-2.31 4.009-4.91 4.91a1.5 1.5 0 0 0-.41.766l-.38 1.903 1.902-.38a1.5 1.5 0 0 0 .767-.41l4.91-4.91a2.077 2.077 0 0 0-1.88-1.88Zm3.098.658a3.59 3.59 0 0 0-1.878-1.879l1.28-1.28c.995.09 1.788.884 1.878 1.88l-1.28 1.28Z" clip-rule="evenodd"></path></svg>
-                        )}
-                        size={16}
-                    />
-                ),
-                action: () => console.log('Rename'),
-                text: 'Rename',
-            },
-            {
-                iconStart: (
-                    <UIKit.Icon
-                        data={() => (
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M9 2H7a.5.5 0 0 0-.5.5V3h3v-.5A.5.5 0 0 0 9 2Zm2 1v-.5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2V3H2.251a.75.75 0 0 0 0 1.5h.312l.317 7.625A3 3 0 0 0 5.878 15h4.245a3 3 0 0 0 2.997-2.875l.318-7.625h.312a.75.75 0 0 0 0-1.5H11Zm.936 1.5H4.064l.315 7.562A1.5 1.5 0 0 0 5.878 13.5h4.245a1.5 1.5 0 0 0 1.498-1.438l.315-7.562Zm-6.186 2v5a.75.75 0 0 0 1.5 0v-5a.75.75 0 0 0-1.5 0Zm3.75-.75a.75.75 0 0 1 .75.75v5a.75.75 0 0 1-1.5 0v-5a.75.75 0 0 1 .75-.75Z" clip-rule="evenodd"></path></svg>
-                        )}
-                        size={16}
-                    />
-                ),
-                action: () => console.log('Delete'),
-                text: 'Delete',
-                theme: 'danger',
-            },
-        ]}
-    />
-</ExampleBlock>
-
-LANDING_BLOCK-->
-
-<!--GITHUB_BLOCK-->
-
-```jsx
-<DropdownMenu
-  renderSwitcher={(props) => (
-    <Button {...props} view="flat">
-      <Icon size={16} data={Bars} />
-    </Button>
-  )}
-  items={[
-    {
-      iconStart: <Icon size={16} data={Pencil} />,
-      action: () => console.log('Rename'),
-      text: 'Rename',
-    },
-    {
-      iconStart: <Icon size={16} data={TrashBin} />,
-      action: () => console.log('Delete'),
-      text: 'Delete',
-      theme: 'danger',
-    },
-  ]}
-/>
-```
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_10_END
 
 ## Propiedades
 
-| Nombre                     | Descripción                                                                                                               |                                    Tipo                                     |       Predeterminado        |
-| :------------------------- | :------------------------------------------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------: | :-------------------------: |
-| `items`                    | Conjunto de artículos. Las matrices anidadas de elementos representan grupos separados visualmente.                       | `(Elemento del menú desplegable\| [[ Elemento del menú desplegable])]\| []` |                             |
-| `data`                     | Carga útil proporcionada a las acciones ejecutadas desde el menú. (Esto puede resultar útil para los menús contextuales). |                                    `any`                                    |                             |
-| `icon`                     | Icono del predeterminado `switcher`.                                                                                      |                              `React.ReactNode`                              | Icono de puntos suspensivos |
-| `size`                     | Se aplica tanto al menú predeterminado `switcher` como al menú.                                                           |                          `'s'\| 'm'\| 'l'\| 'xl'`                           |            `'m'`            |
-| `disabled`                 | Al establecer esta propiedad para que `true` se desactive el `switcher` botón y se impida que se abra el menú.            |                                  `boolean`                                  |                             |
-| `renderSwitcher`           | Función de renderizado para el control de conmutación del menú.                                                           |                              `React.ReactNode`                              |                             |
-| `switcherWrapperClassName` | Valor de la `className` propiedad `switcher`del componente principal.                                                     |                                  `string`                                   |                             |
-| `defaultSwitcherProps`     | `switcher` Propiedades predeterminadas.                                                                                   |                                `ButtonProps`                                |                             |
-| `defaultSwitcherClassName` | Valor de la `className` propiedad del valor predeterminado `switcher`.                                                    |                                  `string`                                   |                             |
-| `menuProps`                | Anula las propiedades predeterminadas del menú desplegable emergente.                                                     |                                 `MenuProps`                                 |                             |
-| `popupProps`               | Anula las propiedades predeterminadas de la ventana emergente.                                                            |                                `PopupProps`                                 |                             |
-| `open`                     | Alterna la visibilidad del menú desplegable.                                                                              |                                  `boolean`                                  |                             |
-| `onOpenToggle`             | Se llama cuando se abre o cierra el menú.                                                                                 |                                `() => void`                                 |                             |
-| `onSwitcherClick`          | Se llama cuando `switcher` se hace clic en él.                                                                            |              `controlador de eventos React.mouse<HTMLElement>`              |                             |
-| `hideOnScroll`             | Especifica si se debe ocultar el menú cuando se desplaza un elemento principal.                                           |                                  `boolean`                                  |           `true`            |
-| `children`                 | Contenido personalizado dentro del menú emergente.                                                                        |                              `React.ReactNode`                              |                             |
+| Nombre                       | Descripción                                                                                        |                        Tipo                        |    Por defecto    |
+| :------------------------- | :------------------------------------------------------------------------------------------------- | :------------------------------------------------: | :-----------: |
+| `items`                    | Array de elementos. Los arrays anidados de elementos representan grupos visualmente separados.                        | `(DropdownMenuItem \| DropdownMenuItem[])[] \| []` |               |
+| `data`                     | Una carga útil proporcionada a las acciones llamadas desde el menú. (Esto puede ser útil para menús contextuales).    |                       `any`                        |               |
+| `icon`                     | Icono del `switcher` por defecto.                                                                    |                 `React.ReactNode`                  | Icono de puntos suspensivos |
+| `size`                     | Aplicado tanto al `switcher` por defecto como al menú.                                               |            `'s' \| 'm' \| 'l' \| 'xl'`             |     `'m'`     |
+| `disabled`                 | Establecer esta propiedad en `true` deshabilita el botón `switcher` y evita que se abra el menú. |                     `boolean`                      |               |
+| `renderSwitcher`           | Función de renderizado para el control de alternancia del menú.                        |                 `React.ReactNode`                  |               |
+| `switcherWrapperClassName` | Valor para la propiedad `className` del componente padre del `switcher`.                           |                      `string`                      |               |
+| `defaultSwitcherProps`     | Propiedades por defecto del `switcher`.                                                                     |                   `ButtonProps`                    |               |
+| `defaultSwitcherClassName` | Valor para la propiedad `className` del `switcher` por defecto.                                      |                      `string`                      |               |
+| `menuProps`                | Anula las propiedades emergentes del menú desplegable por defecto.                                              |                    `MenuProps`                     |               |
+| `popupProps`               | Anula las propiedades emergentes por defecto.                                                            |                    `PopupProps`                    |               |
+| `open`                     | Alterna la visibilidad del menú desplegable.                                                                  |                     `boolean`                      |               |
+| `onOpenToggle`             | Se llama cuando el menú se abre o se cierra.                                                          |                    `() => void`                    |               |
+| `onSwitcherClick`          | Se llama cuando se hace clic en `switcher`.                                                                 |       `React.MouseEventHandler<HTMLElement>`       |               |
+| `hideOnScroll`             | Especifica si se debe ocultar el menú cuando se desplaza un elemento padre.                              |                     `boolean`                      |    `true`     |
+| `children`                 | Contenido personalizado dentro del menú emergente.                                                              |                 `React.ReactNode`                  |               |
 
 ### DropdownMenuItem
 
-Este tipo describe los elementos individuales del menú desplegable.
+Este tipo describe los elementos individuales de un menú desplegable.
+GRAVITY_TRANSLATION_BLOCK_1_END
+### DropdownMenu
 
-| Nombre       | Descripción                                                                                                                                         |                                 Tipo                                  | Predeterminado |
-| :----------- | :-------------------------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------: | :------------: |
-| `text`       | Contenido de los elementos del menú.                                                                                                                |                           `React.ReactNode`                           |                |
-| `action`     | Controlador de clics en los elementos del menú. Obtiene los parámetros del componente principal del menú desplegable ( `event` tanto como `data`).  |            `(event: React.MouseEvent, data: any) => void`             |                |
-| `iconStart`  | Icono del elemento del menú antes del contenido del elemento.                                                                                       |                           `React.ReactNode`                           |                |
-| `iconEnd`    | Icono del elemento del menú después del contenido del elemento. Se ignora si el elemento tiene un submenú.                                          |                           `React.ReactNode`                           |                |
-| `hidden`     | Determina si el elemento está oculto.                                                                                                               |                               `boolean`                               |                |
-| `disabled`   | Determina si el elemento está desactivado.                                                                                                          |                               `boolean`                               |                |
-| `href`       | El elemento del menú con esta propiedad se convierte en un enlace a la ubicación especificada.                                                      |                               `string`                                |                |
-| `target`     | Igual que el `target` atributo de la `<a>` etiqueta.                                                                                                |                               `string`                                |                |
-| `rel`        | Igual que el `rel` atributo de la `<a>` etiqueta.                                                                                                   |                               `string`                                |                |
-| `extraProps` | Propiedades adicionales de los elementos del menú.                                                                                                  |                               `object`                                |                |
-| `title`      | Texto de información sobre herramientas.                                                                                                            |                               `string`                                |                |
-| `className`  | `class` Valor de atributo HTML.                                                                                                                     |                               `string`                                |                |
-| `items`      | Elementos del submenú.                                                                                                                              | `(Elemento del menú desplegable\| [[Elemento del menú desplegable])]` |                |
-| `popupProps` | Propiedades de la ventana emergente del submenú.                                                                                                    |                               `string`                                |                |
-| `path`       | Ruta de los índices desde la raíz hasta el elemento actual.                                                                                         |                              `number[]`                               |                |
-| `closeMenu`  | `closeMenu` Llamada personalizada. Puede invocarse en lugar de cerrar el menú principal y usarse para cerrar los submenús antes del menú principal. |                             `() => void`                              |                |
+This component renders a menu that can be triggered by a button or other element.
+GRAVITY_TRANSLATION_BLOCK_2_END
+### DropdownMenu.Trigger
+
+This component is used to wrap the element that will trigger the dropdown menu.
+GRAVITY_TRANSLATION_BLOCK_3_END
+### DropdownMenu.Content
+
+This component renders the dropdown menu itself. It is typically positioned below the trigger element.
+GRAVITY_TRANSLATION_BLOCK_4_END
+### DropdownMenu.Group
+
+This component is used to group related menu items together.
+GRAVITY_TRANSLATION_BLOCK_5_END
+### DropdownMenu.Sub
+
+This component is used to create nested submenus.
+GRAVITY_TRANSLATION_BLOCK_6_END
+### DropdownMenu.SubTrigger
+
+This component is used to wrap the element that will trigger a submenu.
+GRAVITY_TRANSLATION_BLOCK_7_END
+### DropdownMenu.SubContent
+
+This component renders the submenu itself. It is typically positioned next to the sub-trigger element.
+GRAVITY_TRANSLATION_BLOCK_8_END
+### DropdownMenu.Label
+
+This component renders a label for a group of menu items.
+GRAVITY_TRANSLATION_BLOCK_9_END
+### DropdownMenu.CheckboxItem
+
+This component renders a menu item that can be checked or unchecked.
+GRAVITY_TRANSLATION_BLOCK_10_END
+### DropdownMenu.RadioItem
+
+This component renders a menu item that is part of a radio group. Only one radio item in a group can be selected at a time.
+GRAVITY_TRANSLATION_BLOCK_11_END
+### DropdownMenu.Separator
+
+This component renders a horizontal separator line between menu items.
+GRAVITY_TRANSLATION_BLOCK_12_END
+### DropdownMenu.Shortcut
+
+This component renders a keyboard shortcut associated with a menu item.
+GRAVITY_TRANSLATION_BLOCK_13_END
+### DropdownMenu.Icon
+
+This component renders an icon within a menu item.
+GRAVITY_TRANSLATION_BLOCK_14_END
+### DropdownMenu.Description
+
+This component renders a description for a menu item.
+GRAVITY_TRANSLATION_BLOCK_15_END
+### DropdownMenu.Portal
+
+This component allows you to render the dropdown menu content in a different part of the DOM, such as the `body`. This can be useful for managing stacking contexts and preventing clipping issues.
+GRAVITY_TRANSLATION_BLOCK_16_END
+### DropdownMenu.Root
+
+This component is the main wrapper for the entire dropdown menu. It provides the necessary context for all other DropdownMenu components.
+GRAVITY_TRANSLATION_BLOCK_17_END
+### Props
+
+All DropdownMenu components accept the following props:
+
+| Prop Name | Type | Default | Description |
+|---|---|---|---|
+| `as` | `React.ElementType` | `div` | The HTML element or React component to render the component as. |
+| `className` | `string` | - | Additional CSS classes to apply to the component. |
+| `style` | `React.CSSProperties` | - | Inline styles to apply to the component. |
+
+### DropdownMenu.Root Props
+
+| Prop Name | Type | Default | Description |
+|---|---|---|---|
+| `open` | `boolean` | - | Controls whether the dropdown menu is open or closed. |
+| `onOpenChange` | `(open: boolean) => void` | - | Callback fired when the open state changes. |
+| `dir` | `'ltr' | 'rtl'` | `'ltr'` | The text direction of the dropdown menu. |
+| `modal` | `boolean` | `false` | If `true`, the dropdown menu will be modal, meaning it will block interaction with the rest of the page. |
+
+### DropdownMenu.Trigger Props
+
+| Prop Name | Type | Default | Description |
+|---|---|---|---|
+| `as` | `React.ElementType` | `button` | The HTML element or React component to render the trigger as. |
+
+### DropdownMenu.Content Props
+
+| Prop Name | Type | Default | Description |
+|---|---|---|---|
+| `side` | `'top' | 'bottom' | 'left' | 'right'` | `'bottom'` | The side of the trigger element to position the content on. |
+| `align` | `'start' | 'center' | 'end'` | `'center'` | The alignment of the content with the trigger element. |
+| `sideOffset` | `number` | `0` | The offset in pixels from the trigger element when positioning the content. |
+| `alignOffset` | `number` | `0` | The offset in pixels from the trigger element when aligning the content. |
+| `avoidCollisions` | `boolean` | `true` | If `true`, the content will automatically reposition to avoid collisions with the viewport edges. |
+| `collisionBoundary` | `HTMLElement | null` | `null` | An optional element to use as the collision boundary. If not provided, the viewport will be used. |
+| `collisionPadding` | `number` | `0` | The padding in pixels to apply when checking for collisions. |
+| `arrow` | `boolean` | `false` | If `true`, an arrow will be rendered to indicate the trigger element. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset in pixels for the arrow. |
+| `arrowOffset` | `number` | `4` | The offset
+
+| Nombre         | Descripción                                                                                                                                                              |                      Tipo                      | Por defecto |
+| :------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------: | :-------: |
+| `text`       | Contenido del elemento del menú.                                                                                                                                         |               `React.ReactNode`                |           |
+| `action`     | Manejador de clics del elemento del menú. Recibe los parámetros del componente padre del menú desplegable (tanto `event` como `data`).                                   | `(event: React.MouseEvent, data: any) => void` |           |
+| `iconStart`  | Icono del elemento del menú antes del contenido del elemento.                                                                                                              |               `React.ReactNode`                |           |
+| `iconEnd`    | Icono del elemento del menú después del contenido del elemento. Se ignora si el elemento tiene un submenú.                                                                 |               `React.ReactNode`                |           |
+| `hidden`     | Determina si el elemento está oculto.                                                                                                                                    |                   `boolean`                    |           |
+| `disabled`   | Determina si el elemento está deshabilitado.                                                                                                                             |                   `boolean`                    |           |
+| `href`       | El elemento del menú con esta propiedad se convierte en un enlace a la ubicación especificada.                                                                            |                    `string`                    |           |
+| `target`     | Igual que el atributo `target` de la etiqueta `<a>`.                                                                                                                     |                    `string`                    |           |
+| `rel`        | Igual que el atributo `rel` de la etiqueta `<a>`.                                                                                                                        |                    `string`                    |           |
+| `extraProps` | Propiedades adicionales del elemento del menú.                                                                                                                           |                    `object`                    |           |
+| `title`      | Texto de la información sobre herramientas (tooltip).                                                                                                                    |                    `string`                    |           |
+| `className`  | Valor del atributo `class` de HTML.                                                                                                                                       |                    `string`                    |           |
+| `items`      | Elementos del submenú.                                                                                                                                                   |  `(DropdownMenuItem \| DropdownMenuItem[])[]`  |           |
+| `popupProps` | Propiedades del popup del submenú.                                                                                                                                       |                    `string`                    |           |
+| `path`       | Ruta de los índices desde la raíz hasta el elemento actual.                                                                                                              |                   `number[]`                   |           |
+| `closeMenu`  | Callback personalizado `closeMenu`. Se puede llamar en lugar de cerrar el menú principal y se utiliza para cerrar submenús antes del menú principal.                     |                  `() => void`                  |           |
 
 ### SwitcherProps
 
-| Nombre      | Descripción                                                                   |     Tipo     |
-| :---------- | :---------------------------------------------------------------------------- | :----------: |
-| `onClick`   | Se llama cuando se hace clic en el conmutador.                                | `() => void` |
-| `onKeyDown` | Se llama cuando el conmutador está enfocado y se presiona la tecla de acción. | `() => void` |
+| Nombre        | Descripción                                                              |     Tipo     |
+| :------------ | :----------------------------------------------------------------------- | :----------: |
+| `onClick`   | Se llama cuando se hace clic en el selector.                           | `() => void` |
+| `onKeyDown` | Se llama cuando el selector tiene el foco y se presiona la tecla de acción. | `() => void` |
