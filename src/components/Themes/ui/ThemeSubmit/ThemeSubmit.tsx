@@ -105,21 +105,25 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         onClose();
     };
 
-    const [returnProgress, setReturnProgress] = React.useState(55);
+    const [returnProgress, setReturnProgress] = React.useState(48);
     const showReturningModal = isOpen && isOAuthReturn;
 
     React.useEffect(() => {
         if (!showReturningModal) {
             return undefined;
         }
-        setReturnProgress(isUserLoading ? 55 : 100);
+        setReturnProgress(48);
         if (isUserLoading) {
             return undefined;
         }
-        const timer = window.setTimeout(() => {
+        const fillTimer = window.setTimeout(() => setReturnProgress(100), 120);
+        const doneTimer = window.setTimeout(() => {
             onOAuthReturnDone?.();
         }, OAUTH_RETURN_MIN_MS);
-        return () => window.clearTimeout(timer);
+        return () => {
+            window.clearTimeout(fillTimer);
+            window.clearTimeout(doneTimer);
+        };
     }, [showReturningModal, isUserLoading, onOAuthReturnDone]);
 
     const closeDialog = state.status === 'success' ? handleDone : onClose;
@@ -158,7 +162,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                     >
                         <Progress
                             value={returnProgress}
-                            size="s"
+                            size="xs"
                             theme="warning"
                             className={b('returning-progress')}
                         />

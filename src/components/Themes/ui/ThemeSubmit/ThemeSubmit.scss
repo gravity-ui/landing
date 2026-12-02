@@ -14,26 +14,35 @@ $block: '.#{variables.$ns}theme-submit';
     &__modal_returning {
         --g-modal-width: 460px;
         --g-modal-max-width: calc(100vw - 32px);
-        --g-modal-border-radius: 16px;
+        --g-modal-border-radius: 14px;
+        --g-color-base-modal: #0d1117;
     }
 
     &__returning {
         display: flex;
         flex-direction: column;
-        gap: 16px;
-        padding: 24px 28px 28px;
-        border: 1px solid var(--g-color-line-generic);
+        gap: 14px;
+        padding: 22px 26px 26px;
+        border: 1px solid rgb(255 255 255 / 12%);
         border-radius: inherit;
+        background: #0d1117;
     }
 
     &__returning-brand {
         display: flex;
         align-items: center;
         gap: 8px;
+        color: #c9d1d9;
     }
 
     &__returning-title {
-        margin: 0 0 4px;
+        margin: 0 0 6px;
+        color: #f0f6fc;
+    }
+
+    &__returning-progress {
+        --g-color-base-misc-light: rgb(255 255 255 / 14%);
+        --g-color-base-warning-heavy: #ffbe5c;
     }
 
     &__panel {
