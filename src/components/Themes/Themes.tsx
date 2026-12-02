@@ -134,15 +134,13 @@ const ThemesContent = () => {
     const [forcedPreviewMode, setForcedPreviewMode] = useState<ThemePreviewMode | null>(null);
 
     const [draft, setDraft] = useState<SubmissionDraft | null>(null);
-    const [needsThemeConfirmation, setNeedsThemeConfirmation] = useState(false);
     const discardDraft = () => {
-        clearSubmitDraft({state: themeCreator, draft, needsThemeConfirmation});
+        clearSubmitDraft({state: themeCreator, draft});
         setDraft(null);
-        setNeedsThemeConfirmation(false);
     };
     const resetBoundDraft = useCallback(() => {
-        if (!needsThemeConfirmation) setDraft(null);
-    }, [needsThemeConfirmation]);
+        setDraft(null);
+    }, []);
 
     const openExportDialog = useCallback(() => setIsExportDialogVisible(true), []);
     const closeExportDialog = useCallback(() => setIsExportDialogVisible(false), []);
@@ -415,7 +413,6 @@ const ThemesContent = () => {
                     THEME_TAGS.includes(tag as ThemeTag),
                 ),
             });
-            setNeedsThemeConfirmation(snapshot.needsThemeConfirmation);
         }
         const parkedState = snapshot?.state;
         if (parkedState) {
@@ -432,8 +429,8 @@ const ThemesContent = () => {
     }, [router, restoreState, themeCreator]);
 
     useEffect(() => {
-        if (restoreComplete && draft) saveSubmitDraft(draft, themeCreator, needsThemeConfirmation);
-    }, [draft, needsThemeConfirmation, restoreComplete, themeCreator]);
+        if (restoreComplete && draft) saveSubmitDraft(draft, themeCreator);
+    }, [draft, restoreComplete, themeCreator]);
 
     useEffect(() => {
         if (restoreComplete && takeSubmitReopen()) {
@@ -606,12 +603,6 @@ const ThemesContent = () => {
                     isOpen={isSubmitDialogVisible}
                     onClose={closeSubmitDialog}
                     draft={draft}
-                    needsThemeConfirmation={needsThemeConfirmation}
-                    onConfirmTheme={() => {
-                        // Confirm the visible editor, including when a gallery selection is still loading.
-                        applyGenerationRef.current += 1;
-                        setNeedsThemeConfirmation(false);
-                    }}
                     onUpdateDraft={setDraft}
                     onDiscardDraft={discardDraft}
                     onSubmitted={setSubmittedTheme}

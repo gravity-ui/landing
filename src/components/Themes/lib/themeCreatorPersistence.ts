@@ -249,7 +249,6 @@ export interface StoredSubmitDraft {
 interface SubmitSnapshot {
     state: ThemeCreatorState | null;
     draft: StoredSubmitDraft | null;
-    needsThemeConfirmation: boolean;
     sharedSnapshotHash?: string;
 }
 
@@ -272,14 +271,14 @@ function parseSnapshot(raw: string | null): SubmitSnapshot | null {
         if (!isRecord(value)) return null;
         const state = parseParkedState('state' in value ? value.state : value);
         const draft = parseDraft('draft' in value ? value.draft : value);
+        const sharedSnapshotHash =
+            !state && typeof value.sharedSnapshotHash === 'string'
+                ? value.sharedSnapshotHash
+                : undefined;
         return {
             state,
-            draft,
-            needsThemeConfirmation: Boolean(draft && (!state || value.needsThemeConfirmation)),
-            sharedSnapshotHash:
-                !state && typeof value.sharedSnapshotHash === 'string'
-                    ? value.sharedSnapshotHash
-                    : undefined,
+            draft: state || sharedSnapshotHash ? draft : null,
+            sharedSnapshotHash,
         };
     } catch {
         return null;
@@ -307,37 +306,19 @@ export function restoreSubmitReturn({
                 ? saved
                 : parked;
         }
-        // Legacy metadata had no revision. Keep its text, but require an explicit theme choice.
-        if (parked && saved?.draft && !saved.state) {
-            return {...parked, draft: saved.draft, needsThemeConfirmation: true};
-        }
         return parked ?? saved;
     } catch {
         return parked;
     }
 }
 
-export function saveSubmitDraft(
-    draft: StoredSubmitDraft,
-    state: ThemeCreatorState,
-    needsThemeConfirmation: boolean,
-) {
-    const raw = JSON.stringify({state, draft, needsThemeConfirmation});
+export function saveSubmitDraft(draft: StoredSubmitDraft, state: ThemeCreatorState) {
+    const raw = JSON.stringify({state, draft});
     const store = storage();
     let tabAlreadySaved = false;
     let tabWriteFailed = false;
     try {
         const parkedRaw = store?.getItem(STATE_KEY) ?? null;
-        if (needsThemeConfirmation) {
-            const parked = parseSnapshot(parkedRaw);
-            // Restoring text without its original theme is not an edit to the shared draft.
-            if (
-                parked?.sharedSnapshotHash &&
-                JSON.stringify(parked.draft) === JSON.stringify(draft)
-            ) {
-                return;
-            }
-        }
         tabAlreadySaved = parkedRaw === raw;
         if (!tabAlreadySaved) store?.setItem(STATE_KEY, raw);
     } catch {
