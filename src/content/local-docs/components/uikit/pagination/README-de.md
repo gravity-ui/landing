@@ -1,8 +1,4 @@
-<!--GITHUB_BLOCK-->
-
-# Pagination
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_0_END
 
 `Pagination` rendert Navigationssteuerelemente — Seitenzahlen mit Vorwärts-/Rückwärts-Schaltflächen und einem optionalen Seitengrößenwähler — die zum Aufteilen langer Listen oder Tabellen über mehrere Seiten verwendet werden.
 
@@ -27,7 +23,7 @@ const pagination = <Pagination page={1} pageSize={100} total={1000} onUpdate={ha
 
 Sie können das Stammelement von klickbaren Pagination-Elementen (Navigations- und Seitenschaltflächen) mit der `pageComponent`-Prop überschreiben. Übergeben Sie `pageComponent="a"` und geben Sie `href` von `getPageProps` zurück, um normale Links zu verwenden. Für Router-Integrationen übergeben Sie eine Router-fähige Komponente wie `Link` und geben Sie Router-spezifische Props zurück, z. B. `to`.
 
-`getPageProps` wird für jedes klickbare Element (Seitenschaltflächen und Navigationsschaltflächen) aufgerufen. Es wird **nicht** für Ellipsen, die Anzeige "Seite von", das einfache (aktuelle) Seitenelement im mobilen Layout oder deaktivierte Navigationsschaltflächen aufgerufen (diese bleiben immer ein inaktives natives `<button disabled>`, sodass sie nicht aktiviert werden können, auch nicht über die Tastatur). Von Pagination verwaltete Props (`onClick`, `className`, `size`, `view`, `selected`, `disabled`, `qa`, `aria-current`, `extraProps`, `children`) haben Vorrang vor den von `getPageProps` zurückgegebenen Werten.
+`getPageProps` wird für jedes klickbare Element (Seitenschaltflächen und Navigationsschaltflächen) aufgerufen. Es wird **nicht** für Ellipsen, die Anzeige "Seite von", das einfache (aktuelle) Seitenelement im mobilen Layout oder deaktivierte Navigationsschaltflächen aufgerufen (diese bleiben immer ein inaktives natives `<button disabled>`, sodass sie nicht aktiviert werden können, auch nicht über die Tastatur). Von Pagination verwaltete Props (`onClick`, `className`, `size`, `view`, `selected`, `disabled`, `qa`, `aria-current`, `children`) haben Vorrang vor den von `getPageProps` zurückgegebenen Werten.
 
 ### Normale Links (`pageComponent="a"`)
 
