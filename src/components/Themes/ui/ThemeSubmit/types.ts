@@ -18,6 +18,8 @@ export interface ThemeSubmitProps {
     onUpdateDraft: (draft: SubmissionDraft) => void;
     onDiscardDraft: () => void;
     isOpen: boolean;
+    isOAuthReturn?: boolean;
+    onOAuthReturnDone?: () => void;
     onClose: () => void;
     onSubmitted: (result: SubmittedTheme | null) => void;
     onCreateTheme: () => void;

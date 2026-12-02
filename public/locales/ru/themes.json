@@ -376,6 +376,8 @@
   "submit_theme_resume_previous": "Продолжить предыдущую отправку",
   "submit_theme_error_storage_title": "Хранилище браузера недоступно",
   "submit_theme_error_storage_message": "Откройте страницу по HTTPS в актуальном браузере, разрешите хранение данных и проверьте свободное место. Затем повторите попытку в этой вкладке.",
+  "submit_theme_returning_provider": "GitHub",
+  "submit_theme_returning_title": "Возвращаемся в Gravity UI…",
   "submit_theme_error_receipt_title": "Отправка прервалась",
   "submit_theme_error_receipt_message": "Отправьте тему ещё раз.",
   "submit_theme_preview": "Предпросмотр карточки",

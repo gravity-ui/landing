@@ -7,6 +7,7 @@ import {
     Icon,
     Loader,
     Modal,
+    Progress,
     SegmentedRadioGroup,
     Text,
 } from '@gravity-ui/uikit';
@@ -38,8 +39,12 @@ const INITIAL_DRAFT: SubmissionDraft = {
     tags: [],
 };
 
+const OAUTH_RETURN_MIN_MS = 800;
+
 export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
     isOpen,
+    isOAuthReturn = false,
+    onOAuthReturnDone,
     onClose,
     onCreateTheme,
     draft: savedDraft,
@@ -100,7 +105,68 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         onClose();
     };
 
+    const [returnProgress, setReturnProgress] = React.useState(55);
+    const showReturningModal = isOpen && isOAuthReturn;
+
+    React.useEffect(() => {
+        if (!showReturningModal) {
+            return undefined;
+        }
+        setReturnProgress(isUserLoading ? 55 : 100);
+        if (isUserLoading) {
+            return undefined;
+        }
+        const timer = window.setTimeout(() => {
+            onOAuthReturnDone?.();
+        }, OAUTH_RETURN_MIN_MS);
+        return () => window.clearTimeout(timer);
+    }, [showReturningModal, isUserLoading, onOAuthReturnDone]);
+
     const closeDialog = state.status === 'success' ? handleDone : onClose;
+
+    if (showReturningModal) {
+        const returningTitle = t('submit_theme_returning_title');
+        return (
+            <Modal
+                open={isOpen}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        onOAuthReturnDone?.();
+                        onClose();
+                    }
+                }}
+                aria-labelledby={titleId}
+                contentClassName={b('modal', {returning: true})}
+                disableHeightTransition
+            >
+                <div className={b('returning')} role="status">
+                    <div className={b('returning-brand')}>
+                        <Icon data={githubIcon} size={16} />
+                        <Text variant="body-2" color="secondary">
+                            {t('submit_theme_returning_provider')}
+                        </Text>
+                    </div>
+                    <Text as="h2" id={titleId} variant="header-1" className={b('returning-title')}>
+                        {returningTitle}
+                    </Text>
+                    <div
+                        role="progressbar"
+                        aria-label={returningTitle}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={returnProgress}
+                    >
+                        <Progress
+                            value={returnProgress}
+                            size="s"
+                            theme="warning"
+                            className={b('returning-progress')}
+                        />
+                    </div>
+                </div>
+            </Modal>
+        );
+    }
     let main: React.ReactNode;
     let buttons: React.ReactNode;
 

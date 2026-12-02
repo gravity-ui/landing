@@ -396,15 +396,20 @@ const ThemesContent = () => {
     const router = useRouter();
     const parkedStateRestored = useRef(false);
     const [restoreComplete, setRestoreComplete] = useState(false);
+    const [isOAuthReturn, setIsOAuthReturn] = useState(false);
+    const handleOAuthReturnDone = useCallback(() => setIsOAuthReturn(false), []);
     useEffect(() => {
         if (!router.isReady || parkedStateRestored.current) {
             return;
         }
         parkedStateRestored.current = true;
-        const isOAuthReturn = router.query[SUBMIT_RETURN_PARAM] === '1';
+        const returningFromOAuth = router.query[SUBMIT_RETURN_PARAM] === '1';
+        if (returningFromOAuth) {
+            setIsOAuthReturn(true);
+        }
         const snapshot = restoreSubmitReturn({
             signInFailed: router.query[SIGN_IN_FAILED_PARAM] === '1',
-            reopen: isOAuthReturn,
+            reopen: returningFromOAuth,
         });
         if (snapshot?.draft) {
             setDraft({
@@ -422,7 +427,7 @@ const ThemesContent = () => {
             setActivePresetIndex(null);
             setForcedPreviewMode(null);
         }
-        if (isOAuthReturn) {
+        if (returningFromOAuth) {
             setActiveTab(ThemeTab.Colors);
         }
         setRestoreComplete(true);
@@ -601,6 +606,8 @@ const ThemesContent = () => {
             {restoreComplete && (
                 <ThemeSubmit
                     isOpen={isSubmitDialogVisible}
+                    isOAuthReturn={isOAuthReturn}
+                    onOAuthReturnDone={handleOAuthReturnDone}
                     onClose={closeSubmitDialog}
                     draft={draft}
                     onUpdateDraft={setDraft}

@@ -11,6 +11,31 @@ $block: '.#{variables.$ns}theme-submit';
         --g-border-radius-xl: 10px;
     }
 
+    &__modal_returning {
+        --g-modal-width: 460px;
+        --g-modal-max-width: calc(100vw - 32px);
+        --g-modal-border-radius: 16px;
+    }
+
+    &__returning {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 24px 28px 28px;
+        border: 1px solid var(--g-color-line-generic);
+        border-radius: inherit;
+    }
+
+    &__returning-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    &__returning-title {
+        margin: 0 0 4px;
+    }
+
     &__panel {
         display: flex;
         flex-direction: column;
