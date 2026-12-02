@@ -40,7 +40,8 @@ $block: '.#{variables.$ns}theme-submit';
         display: flex;
         flex-direction: column;
         box-sizing: border-box;
-        height: min(601.22px, calc(100dvh - 40px));
+        min-height: min(601.22px, calc(100dvh - 40px));
+        max-height: calc(100dvh - 40px);
         border: 1px solid var(--g-color-line-generic);
         border-radius: inherit;
     }
@@ -61,17 +62,21 @@ $block: '.#{variables.$ns}theme-submit';
     &__body {
         display: grid;
         grid-template-columns: minmax(0, 389fr) minmax(0, 457fr);
+        grid-template-rows: minmax(0, 1fr);
         gap: 32px;
         flex: 1 1 auto;
-        align-content: start;
         min-height: 0;
         padding: 18px 30px 12px;
-        overflow-y: auto;
+        overflow: hidden;
     }
 
     &__preview,
     &__main {
         min-width: 0;
+    }
+
+    &__preview {
+        align-self: start;
     }
 
     &__preview-toolbar,
@@ -225,6 +230,9 @@ $block: '.#{variables.$ns}theme-submit';
 
     &__main {
         gap: 23.37px;
+        min-height: 0;
+        max-height: 100%;
+        overflow-y: auto;
 
         > #{$block}__field:first-child {
             padding-top: 5px;
@@ -344,8 +352,11 @@ $block: '.#{variables.$ns}theme-submit';
 
         #{$block}__body {
             grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: auto;
+            align-content: start;
             gap: 22px;
             padding: 12px 16px 20px;
+            overflow-y: auto;
         }
 
         #{$block}__preview-controls .g-segmented-radio-group__option {
@@ -392,6 +403,8 @@ $block: '.#{variables.$ns}theme-submit';
 
         #{$block}__main {
             gap: 20px;
+            max-height: none;
+            overflow-y: visible;
         }
 
         #{$block}__field,
