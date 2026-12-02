@@ -15,8 +15,6 @@ export interface SubmittedTheme {
 
 export interface ThemeSubmitProps {
     draft: SubmissionDraft | null;
-    needsThemeConfirmation: boolean;
-    onConfirmTheme: () => void;
     onUpdateDraft: (draft: SubmissionDraft) => void;
     onDiscardDraft: () => void;
     isOpen: boolean;

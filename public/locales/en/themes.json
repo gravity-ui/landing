@@ -376,8 +376,6 @@
   "submit_theme_resume_previous": "Resume previous submission",
   "submit_theme_error_storage_title": "Browser storage is unavailable",
   "submit_theme_error_storage_message": "Use an up-to-date browser over HTTPS, allow browser storage and make sure there is free space. Then try again in this tab.",
-  "submit_theme_unbound_title": "Choose the theme for this saved description",
-  "submit_theme_confirm_current": "Use the current theme",
   "submit_theme_error_receipt_title": "Submission was interrupted",
   "submit_theme_error_receipt_message": "Submit the theme again.",
   "submit_theme_preview": "Card preview",

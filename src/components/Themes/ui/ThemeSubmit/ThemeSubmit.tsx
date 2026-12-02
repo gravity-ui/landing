@@ -43,8 +43,6 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
     onClose,
     onCreateTheme,
     draft: savedDraft,
-    needsThemeConfirmation,
-    onConfirmTheme,
     onUpdateDraft,
     onDiscardDraft,
     onSubmitted,
@@ -83,7 +81,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
     const hasCustomFont = Object.entries(gravityTheme.typography.fontFamilies).some(
         ([fontType, options]) => !isBuiltInFontFamily(fontType, options?.mainFont),
     );
-    const canSubmit = !needsThemeConfirmation && !Object.keys(fieldErrors).length && !hasCustomFont;
+    const canSubmit = !Object.keys(fieldErrors).length && !hasCustomFont;
     const controlSize = isDesktop ? 'l' : 'xl';
     const author = user?.login
         ? `@${user.login}`
@@ -314,19 +312,6 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                         </div>
                     </div>
                     <div className={b('main')}>
-                        {needsThemeConfirmation &&
-                            user &&
-                            (state.status === 'idle' || state.status === 'error') && (
-                                <Alert
-                                    theme="warning"
-                                    title={t('submit_theme_unbound_title')}
-                                    actions={
-                                        <Button onClick={onConfirmTheme}>
-                                            {t('submit_theme_confirm_current')}
-                                        </Button>
-                                    }
-                                />
-                            )}
                         {logoutStatus === 'error' && user && (
                             <Alert theme="danger" title={t('submit_theme_logout_error')} />
                         )}
