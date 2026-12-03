@@ -1,8 +1,4 @@
-<!--GITHUB_BLOCK-->
-
-# Drawer
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_0_END
 
 `Drawer` 组件是一个多功能的界面元素，用于 Web 应用程序中，提供一个从屏幕边缘滑出的面板。该面板可以包含导航、工具或其他内容。该组件使用 React 和 CSS 过渡来实现流畅的动画。
 
@@ -23,9 +19,9 @@ const App = () => {
 
   return (
     <div>
-      <button onClick={() => setVisible(true)}>Open Drawer</button>
+      <button onClick={() => setVisible(true)}>打开抽屉</button>
       <Drawer onOpenChange={setVisible} open={isVisible}>
-        <p>Content of the drawer</p>
+        <p>抽屉内容</p>
       </Drawer>
     </div>
   );
@@ -40,16 +36,16 @@ export default App;
 
 ```tsx
 <Drawer onOpenChange={setVisible} open={isVisible} placement="left">
-  <p>Content of the drawer</p>
+  <p>抽屉内容</p>
 </Drawer>
 <Drawer onOpenChange={setVisible} open={isVisible} placement="right">
-  <p>Content of the drawer</p>
+  <p>抽屉内容</p>
 </Drawer>
 <Drawer onOpenChange={setVisible} open={isVisible} placement="top">
-  <p>Content of the drawer</p>
+  <p>抽屉内容</p>
 </Drawer>
 <Drawer onOpenChange={setVisible} open={isVisible} placement="bottom">
-  <p>Content of the drawer</p>
+  <p>抽屉内容</p>
 </Drawer>
 ```
 
@@ -59,7 +55,7 @@ export default App;
 
 ```tsx
 <Drawer onOpenChange={setVisible} open={isVisible} disableTransition>
-  <p>Content of the drawer</p>
+  <p>抽屉内容</p>
 </Drawer>
 ```
 
@@ -69,7 +65,7 @@ export default App;
 
 ```tsx
 <Drawer onOpenChange={setVisible} open={isVisible} resizable>
-  <p>Content of the drawer</p>
+  <p>抽屉内容</p>
 </Drawer>
 ```
 
@@ -79,7 +75,7 @@ export default App;
 const [size, setSize] = useState(500);
 
 <Drawer onOpenChange={setVisible} open={isVisible} resizable size={size} onResize={setSize}>
-  <p>Content of the drawer</p>
+  <p>抽屉内容</p>
 </Drawer>;
 ```
 
@@ -95,7 +91,7 @@ const [size, setSize] = useState(500);
 | aria-describedby        | `Drawer` 元素的 `aria-describedby`                                                                                              |              `string`              |                |
 | aria-details            | 用户 `Drawer` 元素的 `aria-details`                                                                                             |              `string`              |                |
 | returnFocus             | 关闭时要聚焦的元素                                                                                                              | `boolean` `React.Ref<HTMLElement>` |     `true`     |
-| initialFocus            | 初始聚焦的元素。正数是可聚焦元素的索引。                                                                                        | `number` `React.Ref<HTMLElement>`  |                |
+| initialFocus            | 初始聚焦的元素。正数表示可聚焦元素的索引。                                                                                      | `number` `React.Ref<HTMLElement>`  |                |
 | placement               | 指定抽屉应从哪一侧滑入                                                                                                          |              `string`              |     `left`     |
 | contentClassName        | 内容节点的 `class` HTML 属性                                                                                                    |              `string`              |                |
 | children                | 任何 React 内容                                                                                                                 |         `React.ReactNode`          |                |
@@ -105,16 +101,18 @@ const [size, setSize] = useState(500);
 | disableEscapeKeyDown    | 禁用按 `Esc` 键关闭                                                                                                             |             `boolean`              |     `false`    |
 | disableOutsideClick     | 禁用点击外部关闭                                                                                                                |             `boolean`              |     `false`    |
 | disableTransition       | 禁用抽屉的动画                                                                                                                |             `boolean`              |     `false`    |
+| disableModal            | 禁用模态焦点管理                                                                                                                |             `boolean`              |     `false`    |
+| disableLayer            | 禁用在图层管理器中注册 `Drawer`                                                                                                 |             `boolean`              |     `true`     |
 | disablePortal           | 禁用使用 `Portal`                                                                                                               |             `boolean`              |     `false`    |
 | keepMounted             | 隐藏时 `Drawer` 不会从 DOM 中移除                                                                                               |             `boolean`              |     `false`    |
 | resizable               | 通过指针启用抽屉的调整大小                                                                                                      |             `boolean`              |     `false`    |
 | open                    | 管理 `Drawer` 的可见性                                                                                                          |             `boolean`              |     `false`    |
-| hideVeil                | 移除 `Drawer` 的遮罩层                                                                                                          |             `boolean`              |     `false`    |
+| hideVeil                | 移除 `Drawer` 的遮罩层，而不改变外部点击处理                                                                                  |             `boolean`              |     `false`    |
 | onOpenChange            | 在打开状态改变时调用的回调                                                                                                      |             `Function`             |                |
-| onTransitionIn          | 在进入过渡开始时触发的回调                                                                                                      |             `Function`             |                |
-| onTransitionInComplete  | 在进入过渡完成时触发的回调                                                                                                      |             `Function`             |                |
-| onTransitionOut         | 在退出过渡开始时触发的回调                                                                                                      |             `Function`             |                |
-| onTransitionOutComplete | 在退出过渡完成时触发的回调                                                                                                      |             `Function`             |                |
+| onTransitionIn          | 过渡“进入”开始时触发的回调                                                                                                      |             `Function`             |                |
+| onTransitionInComplete  | 过渡“进入”完成时触发的回调                                                                                                      |             `Function`             |                |
+| onTransitionOut         | 过渡“退出”开始时触发的回调                                                                                                      |             `Function`             |                |
+| onTransitionOutComplete | 过渡“退出”完成时触发的回调                                                                                                      |             `Function`             |                |
 | onResizeEnd             | 调整大小结束时调用的回调                                                                                                        |             `Function`             |                |
 | onResize                | 抽屉正在调整大小时调用的回调                                                                                                    |             `Function`             |                |
 | onResizeStart           | 调整大小开始时调用的回调                                                                                                        |             `Function`             |                |
