@@ -261,8 +261,8 @@ export const DEFAULT_ADVANCED_COLORS: AdvanceColors = {
     'brand-summary': {
         'brand-palette': [
             getDefaultAdvancedColorValue('base-background'),
-            getDefaultAdvancedColorValue('text-brand-contrast'),
             getDefaultAdvancedColorValue('base-brand'),
+            getDefaultAdvancedColorValue('text-brand-contrast'),
         ],
         'advanced-brand-palette': [
             getDefaultAdvancedColorValue('base-brand-hover'),
