@@ -200,6 +200,8 @@ const IllustrationVariableDescription = ({name}: {name: UtilityIllustrationColor
 };
 
 const VariableColumn = ({name, extraVariable}: {name: string; extraVariable?: boolean}) => {
+    const {t} = useTranslation('themes');
+
     if (extraVariable) {
         return <ExtraColorName token={name} />;
     }
@@ -212,7 +214,7 @@ const VariableColumn = ({name, extraVariable}: {name: string; extraVariable?: bo
             <Text variant="body-1" color="secondary">
                 {getColorPrefix(name)}
                 <Text variant="body-1" color="primary">
-                    {getColorName(name)}
+                    {name === 'brand' ? t('brand_color') : getColorName(name)}
                 </Text>
             </Text>
             {isUtilityColor && (
