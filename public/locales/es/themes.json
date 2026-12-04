@@ -163,7 +163,7 @@
   "text_utility-color_base-generic-ultralight_description": "Fondo con contraste mínimo. No se recomienda su uso.",
   "text_utility-color_base-simple-hover_description": "Al pasar el ratón sobre objetos transparentes (funciona sobre fondos claros).",
   "text_utility-color_base-simple-hover-solid_description": "Al pasar el ratón sobre objetos transparentes (funciona sobre fondos claros).",
-  "text_utility-color_base-brand_description": "Color principal de marca. Se usa, por ejemplo, como fondo del botón principal. Por defecto usa el tono 550-solid de la paleta de marca. Puedes cambiarlo para este tema sin modificar la paleta.",
+  "text_utility-color_base-brand_description": "Color principal de marca. Se usa, por ejemplo, como fondo del botón principal.",
   "text_utility-color_base-brand-hover_description": "Al pasar el ratón sobre la marca.",
   "text_utility-color_base-selection_description": "Resaltar objetos seleccionados en menús, calendarios, etc.",
   "text_utility-color_base-selection-hover_description": "Al pasar el ratón sobre la selección.",

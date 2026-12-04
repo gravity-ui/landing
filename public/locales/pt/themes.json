@@ -163,7 +163,7 @@
   "text_utility-color_base-generic-ultralight_description": "Fundo com contraste mínimo. Não recomendado usar.",
   "text_utility-color_base-simple-hover_description": "Hover para objetos transparentes (funciona sobre fundos claros).",
   "text_utility-color_base-simple-hover-solid_description": "Hover para objetos transparentes (funciona sobre fundos claros).",
-  "text_utility-color_base-brand_description": "Cor primária da marca, usada, por exemplo, no fundo do botão principal. Por padrão, usa o tom 550-solid da paleta da marca. Você pode alterá-la para este tema sem modificar a paleta.",
+  "text_utility-color_base-brand_description": "Cor primária da marca, usada, por exemplo, no fundo do botão principal.",
   "text_utility-color_base-brand-hover_description": "Hover para Marca.",
   "text_utility-color_base-selection_description": "Destacar objetos selecionados em menus, calendários, etc.",
   "text_utility-color_base-selection-hover_description": "Hover para Seleção.",
