@@ -1,9 +1,3 @@
-<!--GITHUB_BLOCK-->
-
-# PlaceholderContainer
-
-<!--/GITHUB_BLOCK-->
-
 `PlaceholderContainer` は、画像、テキストコンテンツ、アクションコントロールを含むコンテンツを表示するためのコンポーネントです。
 
 ## Direction
@@ -18,149 +12,17 @@
 
 `PlaceholderContainer` は、ボタンコントロールまたはボタンの配列をレンダリングできます。これを表示するには、`actions` プロパティを使用します。
 
-<!--GITHUB_BLOCK-->
-
-```tsx
-<PlaceholderContainer
-  title="Sample with action control"
-  description="Some description for PlaceholderContainer component demo"
-  direction="column"
-  size="s"
-  align="center"
-  image={
-    <svg width="230" height="230" viewBox="0 0 230 230" xmlns="http://www.w3.org/2000/svg">
-      <g>
-        <rect fill="#DDDDDD" height="100%" transform="matrix(1 0 0 1 0 0)" width="100%" />
-        <text
-          fill="#999999"
-          fontFamily="Sans-serif"
-          fontSize="16"
-          strokeWidth="0"
-          textAnchor="middle"
-          transform="matrix(1.88041 0 0 1.88041 -48.1289 -81.7475)"
-          x="86.49"
-          y="114"
-        >
-          1:1
-        </text>
-      </g>
-    </svg>
-  }
-  actions={[
-    {
-      text: 'Main button',
-      view: 'normal',
-      onClick: () => console.log('Click by main button'),
-    },
-  ]}
-/>
-```
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_1_END
 
 カスタムコントロールをレンダリングすることもできます。
 
-<!--GITHUB_BLOCK-->
-
-```tsx
-<PlaceholderContainer
-  title="Sample with custom action"
-  description="Some description for PlaceholderContainer component demo"
-  direction="row"
-  size="s"
-  align="center"
-  image={
-    <svg width="230" height="230" viewBox="0 0 230 230" xmlns="http://www.w3.org/2000/svg">
-      <g>
-        <rect fill="#DDDDDD" height="100%" transform="matrix(1 0 0 1 0 0)" width="100%" />
-        <text
-          fill="#999999"
-          fontFamily="Sans-serif"
-          fontSize="16"
-          strokeWidth="0"
-          textAnchor="middle"
-          transform="matrix(1.88041 0 0 1.88041 -48.1289 -81.7475)"
-          x="86.49"
-          y="114"
-        >
-          1:1
-        </text>
-      </g>
-    </svg>
-  }
-  actions={
-    <DropdownMenu
-      defaultSwitcherProps={{view: 'flat-secondary'}}
-      items={[
-        {text: 'text 1', action: () => console.log()},
-        {text: 'text 2', action: () => console.log()},
-      ]}
-      onSwitcherClick={(e) => console.log(e)}
-      switcher={
-        <Button>
-          Text
-          <Icon data={ChevronDown} size={16} />
-        </Button>
-      }
-    />
-  }
-/>
-```
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_2_END
 
 ## Image and content
 
 `image` プロパティを使用すると、画像の `src` と `alt` 設定、または React ノードを構成できます。
 
-<!--GITHUB_BLOCK-->
-
-```tsx
-<PlaceholderContainer
-  title="Sample with image node"
-  description="Some description for PlaceholderContainer component demo"
-  direction="row"
-  size="s"
-  align="center"
-  image={
-    <svg width="230" height="230" viewBox="0 0 230 230" xmlns="http://www.w3.org/2000/svg">
-      <g>
-        <rect fill="#DDDDDD" height="100%" transform="matrix(1 0 0 1 0 0)" width="100%" />
-        <text
-          fill="#999999"
-          fontFamily="Sans-serif"
-          fontSize="16"
-          strokeWidth="0"
-          textAnchor="middle"
-          transform="matrix(1.88041 0 0 1.88041 -48.1289 -81.7475)"
-          x="86.49"
-          y="114"
-        >
-          1:1
-        </text>
-      </g>
-    </svg>
-  }
-/>
-```
-
-With `src` and `alt` settings:
-
-```tsx
-<PlaceholderContainer
-  title="Sample with image (set by src and alt properties)"
-  description="Some description for PlaceholderContainer component demo"
-  direction="row"
-  size="s"
-  align="center"
-  image={{
-    src: 'https://gravity-ui.com/static/images/design/Resources/img-gravitylib.png',
-    alt: 'logo',
-  }}
-/>
-```
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_3_END
 
 `PlaceholderContainer` のコンテンツは、タイトルと説明セクションで構成されており、適切なプロパティで設定できます。カスタムコンテンツをレンダリングするには、`content` プロパティを使用します。
 
@@ -208,4 +70,15 @@ With `src` and `alt` settings:
 
 ## Properties
 
-| 名前        | 説明
+| 名前        | 説明                                                                                       |                                     型                                      |  デフォルト   |
+| :---------- | :----------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------: | :--------: |
+| className   | `class` HTML 属性 (オプション)                                                             |                                   `string`                                    |            |
+| direction   | コンテンツのレイアウト方向を設定するために使用されます。可能な値は `"row"` と `"column"` です。  |                                   `string`                                    |  `"row"`   |
+| size        | コンポーネントのサイズ。可能な値は `"s"`, `"m"`, `"l"`, `"promo"` です。                |                                   `string`                                    |   `"l"`    |
+| align       | コンテンツの水平方向の配置を設定するために使用されます。可能な値は `"center"` と `"left"` です。 |                                   `string`                                    | `"center"` |
+| title       | コンテンツのタイトルテキスト                                                               |                                   `string`                                    |            |
+| description | コンテンツの説明テキスト                                                                   |                                   `string`                                    |            |
+| image       | `src` で画像を設定するか、React ノードを提供するために使用されます                               | `PlaceholderContainerImageNodeProps`<br/> `\| PlaceholderContainerImageProps` |            |
+| content     | コンテンツ (タイトル、説明、アクション) の代わりにノードをレンダリングするために使用されます         |                               `React.ReactNode`                               |            |
+| actions     | ボタンコントロールの配列またはカスタムノードをレンダリングするために使用されます                     |     `PlaceholderContainerActionProps[]`<br/> `\|        React.ReactNode `     |            |
+| maxWidth    | コンテナのデフォルトの最大幅を上書きするために使用されます                                     |                               `number` `string`                               |            |
