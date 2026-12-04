@@ -1,8 +1,4 @@
-<!--GITHUB_BLOCK-->
-
-# Toaster
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_0_END
 
 这是一个可配置的通知组件，也称为 toasts。
 
@@ -43,7 +39,7 @@ import {toaster} from '@gravity-ui/uikit/toaster-singleton';
 
 ## 使用 `useToaster`
 
-您可以在您的应用组件中使用 `useToaster` hook 来显示 toasts：
+您可以在应用程序组件中使用 `useToaster` hook 来显示 toasts：
 
 ```jsx
 import {useToaster} from '@gravity-ui/uikit';
@@ -62,7 +58,7 @@ export function FoobarComponent() {
 }
 ```
 
-该 hook 返回 `add`、`update`、`remove` 和 `removeAll` 方法（详情请参见下文）。
+该 hook 返回 `add`、`update`、`remove` 和 `removeAll` 方法（有关详细信息，请参阅下文）。
 
 ## 使用 `Toaster` 作为 HOC
 
@@ -106,7 +102,7 @@ const FoobarWithToaster = withToaster()(FoobarComponent);
 | remove(name)             | `string`         | 手动删除现有通知                                                                                                                 |
 | removeAll()              |                  | 删除所有现有通知                                                                                                                 |
 | update(name, overrideOptions) | `string`, `Object` | 更改已渲染的通知内容。在 `overrideOptions` 中，`title`、`type`、`content` 和 `actions` 字段是可选的。 |
-| has(name)                | `string`         | 检查显示通知列表中是否存在具有特定名称的 toast                                                                                     |
+| has(name)                | `string`         | 检查列表中是否存在具有特定名称的 toast                                                                                             |
 
 ## 关于 `add` 的更多信息
 
@@ -126,12 +122,12 @@ const FoobarWithToaster = withToaster()(FoobarComponent);
 
 每个 `action` 是一个具有以下参数的对象：
 
-| 参数           | 类型                                      | 是否必填 | 默认值   | 描述                                                                 |
-| :------------- | :---------------------------------------- | :------- | :------- | :------------------------------------------------------------------- |
-| label          | `string`                                  | 是       |          | 操作描述                                                             |
-| onClick        | `() => void`                              | 是       |          | 操作点击处理函数                                                     |
-| view           | [`ButtonView`](../Button/README.md#props) |          | `outlined` | 操作外观，与 `<Button/>` 的 `view` 相同                               |
-| removeAfterClick | `boolean`                                 |          | `true`   | 点击操作后启用或禁用关闭通知                                         |
+| 参数           | 类型                                           | 是否必填 | 默认值   | 描述                                                               |
+| :------------- | :--------------------------------------------- | :------- | :------- | :----------------------------------------------------------------- |
+| label          | `string`                                       | 是       |          | 操作描述                                                           |
+| onClick        | `() => void`                                   | 是       |          | 操作点击处理程序                                                   |
+| view           | [`ButtonView`](../Button/README.md#properties) |          | `outlined` | 操作外观，与 `<Button/>` 的 `view` 相同 |
+| removeAfterClick | `boolean`                                      |          | `true`   | 点击操作后启用或禁用关闭通知                                       |
 
 ## CSS API
 
