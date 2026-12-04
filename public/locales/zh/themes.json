@@ -163,7 +163,7 @@
   "text_utility-color_base-generic-ultralight_description": "最小对比度的背景。不建议使用。",
   "text_utility-color_base-simple-hover_description": "透明对象悬停（在浅色背景上生效）。",
   "text_utility-color_base-simple-hover-solid_description": "透明对象悬停（在浅色背景上生效）。",
-  "text_utility-color_base-brand_description": "强调对象的背景。",
+  "text_utility-color_base-brand_description": "主要品牌颜色。",
   "text_utility-color_base-brand-hover_description": "品牌悬停。",
   "text_utility-color_base-selection_description": "突出显示菜单、日历等中的选定对象。",
   "text_utility-color_base-selection-hover_description": "选中悬停。",

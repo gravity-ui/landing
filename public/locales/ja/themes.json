@@ -163,7 +163,7 @@
   "text_utility-color_base-generic-ultralight_description": "最小限のコントラストの背景。使用は推奨されません。",
   "text_utility-color_base-simple-hover_description": "透明オブジェクトのホバー（ライト背景上で機能します）。",
   "text_utility-color_base-simple-hover-solid_description": "透明オブジェクトのホバー（ライト背景上で機能します）。",
-  "text_utility-color_base-brand_description": "アクセント付きオブジェクトの背景。",
+  "text_utility-color_base-brand_description": "プライマリブランドカラー。",
   "text_utility-color_base-brand-hover_description": "ブランドのホバー。",
   "text_utility-color_base-selection_description": "メニュー、カレンダーなどで選択されたオブジェクトをハイライトします。",
   "text_utility-color_base-selection-hover_description": "選択のホバー。",
