@@ -163,7 +163,7 @@
   "text_utility-color_base-generic-ultralight_description": "Arrière-plan à contraste minimal. Non recommandé.",
   "text_utility-color_base-simple-hover_description": "Survol des objets transparents (fonctionne sur les fonds clairs).",
   "text_utility-color_base-simple-hover-solid_description": "Survol des objets transparents (fonctionne sur les fonds clairs).",
-  "text_utility-color_base-brand_description": "Couleur principale de la marque.",
+  "text_utility-color_base-brand_description": "Couleur principale de la marque, utilisée notamment pour le fond du bouton principal. Par défaut, elle reprend la teinte 550-solid de la palette de marque. Vous pouvez la modifier pour ce thème sans changer la palette.",
   "text_utility-color_base-brand-hover_description": "Survol de la marque.",
   "text_utility-color_base-selection_description": "Mise en surbrillance des objets sélectionnés dans les menus, calendriers, etc.",
   "text_utility-color_base-selection-hover_description": "Survol de la sélection.",

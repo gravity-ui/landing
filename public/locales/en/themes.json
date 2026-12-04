@@ -166,7 +166,7 @@
   "text_utility-color_base-generic-ultralight_description": "Background with minimal contrast. Not recommended to use.",
   "text_utility-color_base-simple-hover_description": "Hover for transparent objects (works over light backgrounds).",
   "text_utility-color_base-simple-hover-solid_description": "Hover for transparent objects (works over light backgrounds).",
-  "text_utility-color_base-brand_description": "Primary brand color.",
+  "text_utility-color_base-brand_description": "Primary brand color, used for the background of the primary button. Defaults to the 550-solid shade of the brand palette. You can override it for this theme without changing the palette.",
   "text_utility-color_base-brand-hover_description": "Hover for Brand.",
   "text_utility-color_base-selection_description": "Highlight selected objects in menus, calendars, etc.",
   "text_utility-color_base-selection-hover_description": "Hover for Selection.",
