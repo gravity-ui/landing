@@ -2,6 +2,8 @@
 
 ## 설치
 
+Node.js 24+, npm 11.5.1+, React 18 또는 19, UIKit 8, Page Constructor 9, Diplodoc Transform 5가 필요합니다. [마이그레이션 가이드](./MIGRATION.md)를 참조하세요.
+
 ```shell
 npm install @gravity-ui/blog-constructor
 ```
@@ -17,39 +19,45 @@ npm install @gravity-ui/blog-constructor
 blog-constructor는 클라이언트 컴포넌트와 서버 컴포넌트 모두 가져올 수 있습니다. 블로그 페이지는 React 컴포넌트로 가져옵니다. 제대로 작동하려면 `BlogConstructorProvider`로 감싸야 합니다.
 
 ```jsx
+import {Provider} from '@gravity-ui/uikit';
 import {BlogPage, BlogConstructorProvider} from '@gravity-ui/blog-constructor';
 
 // 메인 블로그 페이지
-<BlogConstructorProvider {...providerProps}>
+<Provider>
+  <BlogConstructorProvider {...providerProps}>
     <BlogPage
-        content={content}
-        posts={posts}
-        filters={filters}
-        getPosts={handleGetPosts}
-        settings={settings}
+      content={content}
+      posts={posts}
+      filters={filters}
+      getPosts={handleGetPosts}
+      settings={settings}
     />
-</BlogConstructorProvider>
+  </BlogConstructorProvider>
+</Provider>
 
 ---
 
+import {Provider} from '@gravity-ui/uikit';
 import {BlogPostPage, BlogConstructorProvider} from '@gravity-ui/blog-constructor';
 
 // 게시물 페이지
-<BlogConstructorProvider {...providerProps}>
+<Provider>
+  <BlogConstructorProvider {...providerProps}>
     <BlogPostPage
-        content={content}
-        post={post}
-        suggestedPosts={suggestedPosts}
-        settings={settings}
-        shareOptions={shareOptions}
+      content={content}
+      post={post}
+      suggestedPosts={suggestedPosts}
+      settings={settings}
+      shareOptions={shareOptions}
     />
-</BlogConstructorProvider>
+  </BlogConstructorProvider>
+</Provider>
 
 ```
 
 [providerProps](./src/constructor/README.md)에 대한 문서입니다.
 
-또한 blog-constructor는 필요한 경우 데이터를 변환하는 데 도움이 되는 서버 컴포넌트를 제공합니다.
+또한 blog-constructor는 데이터 변환에 도움이 되는 서버 컴포넌트를 제공합니다.
 
 ```jsx
 import {

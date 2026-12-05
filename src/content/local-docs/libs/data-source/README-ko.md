@@ -1,6 +1,6 @@
 # Data Source &middot; [![npm version](https://img.shields.io/npm/v/@gravity-ui/data-source?logo=npm&label=version)](https://www.npmjs.com/package/@gravity-ui/data-source) [![ci](https://img.shields.io/github/actions/workflow/status/gravity-ui/data-source/ci.yml?branch=main&label=ci&logo=github)](https://github.com/gravity-ui/data-source/actions/workflows/ci.yml?query=branch:main)
 
-**Data Source**는 데이터 페칭을 감싸는 간단한 래퍼입니다. [클린 아키텍처](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)의 일종의 "포트"라고 할 수 있습니다. 사용 사례에 따라 데이터 페칭 주변의 것들에 대한 래퍼를 만들 수 있습니다. **Data Source**는 내부적으로 [react-query](https://tanstack.com/query/latest)를 사용합니다.
+**Data Source**는 데이터 페칭을 위한 간단한 래퍼입니다. [클린 아키텍처](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)의 일종의 "포트"라고 할 수 있습니다. 이를 통해 사용 사례에 따라 데이터 페칭 주변의 래퍼를 만들 수 있습니다. **Data Source**는 내부적으로 [react-query](https://tanstack.com/query/latest)를 사용합니다.
 
 ## 설치
 
@@ -77,8 +77,8 @@ export interface DataLoaderProps
 }
 
 export const DataLoader: React.FC<DataLoaderProps> = ({
-  LoadingView = YourLoader, // 자신만의 로더 컴포넌트를 사용할 수 있습니다.
-  ErrorView = YourError, // 자신만의 오류 컴포넌트를 사용할 수 있습니다.
+  LoadingView = YourLoader, // 사용자 정의 로더 컴포넌트를 사용할 수 있습니다.
+  ErrorView = YourError, // 사용자 정의 오류 컴포넌트를 사용할 수 있습니다.
   ...restProps
 }) => {
   return <DataLoaderBase LoadingView={LoadingView} ErrorView={ErrorView} {...restProps} />;
@@ -94,9 +94,9 @@ import {skipContext} from '@gravity-ui/data-source';
 import {fetchUser} from './api';
 
 export const userDataSource = makePlainQueryDataSource({
-  // 키는 고유해야 합니다. 데이터 소스 이름 생성을 위한 헬퍼를 만드는 것이 좋을 수 있습니다.
+  // 키는 고유해야 합니다. 데이터 소스 이름 생성을 위한 도우미를 만드는 것이 좋을 수 있습니다.
   name: 'user',
-  // skipContext는 함수의 첫 두 매개변수(context 및 fetchContext)를 건너뛰는 헬퍼입니다.
+  // skipContext는 함수의 첫 두 매개변수(context 및 fetchContext)를 건너뛰는 도우미입니다.
   fetch: skipContext(fetchUser),
   // 선택 사항: 고급 캐시 무효화를 위한 태그 생성
   tags: (params) => [`user:${params.userId}`, 'users'],
@@ -165,7 +165,7 @@ const postsDataSource = makeInfiniteQueryDataSource({
 
 - `loading` - 실제 데이터 로딩 중입니다. React Query의 `isLoading`과 동일합니다.
 - `success` - 데이터를 사용할 수 있습니다 (idle로 건너뛸 수 있습니다).
-- `error` - 데이터를 가져오는 데 실패했습니다.
+- `error` - 데이터 페칭에 실패했습니다.
 
 ### Idle 개념
 
@@ -195,7 +195,7 @@ const UserProfile: React.FC<{userId?: number}> = ({userId}) => {
 
 **`idle`의 이점:**
 
-1. **타입 안전성** - TypeScript는 조건부 매개변수에 대한 유형을 올바르게 추론합니다.
+1. **타입 안전성** - TypeScript는 조건부 매개변수에 대한 타입을 올바르게 추론합니다.
 2. **성능** - 불필요한 서버 요청을 방지합니다.
 3. **로직 단순화** - 추가 `enabled` 상태를 관리할 필요가 없습니다.
 4. **일관성** - 모든 조건부 쿼리에 대한 통합된 접근 방식입니다.
@@ -278,6 +278,25 @@ const {data, status, error, refetch, ...rest} = useQueryData(
 - `refetch` - 데이터를 수동으로 다시 페칭하는 함수
 - 기타 React Query 속성
 
+**재시도 간 오류를 계속 표시:**
+
+한 번도 해결되지 않은 쿼리는 데이터가 없으므로 React Query는 재시도할 때마다 `pending`으로 재설정하고 오류를 삭제합니다. `refetchInterval`을 사용하면 창 포커스 또는 재연결 시 각 요청 시간 동안 오류 보기가 로딩 보기로 대체되어 화면이 깜박입니다. `keepPreviousError`를 전달하여 재시도가 새 결과를 가져올 때까지 오류를 표시합니다.
+
+```ts
+const {status, error} = useQueryData(
+  userDataSource,
+  {userId: 123},
+  {
+    refetchInterval: 15000,
+    keepPreviousError: true,
+  },
+);
+```
+
+이미 데이터가 있는 쿼리는 영향을 받지 않습니다. React Query는 상태를 그대로 유지합니다. 명시적인 `refetch`는 여전히 로딩 상태를 표시하므로 사용자가 요청한 재시도는 계속 표시됩니다.
+
+기억된 오류는 마운트된 훅 인스턴스에 속합니다. 쿼리 캐시에 저장되지 않으며 훅이 언마운트되면 손실됩니다. 따라서 재시도 중에 다시 마운트하면 로딩이 표시될 수 있습니다. 쿼리 키가 변경될 때도 지워집니다.
+
 #### `useQueryResponses(responses)`
 
 여러 쿼리 응답을 단일 상태로 결합합니다.
@@ -292,7 +311,7 @@ const {status, error, refetch, refetchErrored} = useQueryResponses([user, posts]
 **반환값:**
 
 - `status` - 모든 쿼리의 결합된 상태
-- `error` - 처음 발생한 오류
+- `error` - 발생한 첫 번째 오류
 - `refetch` - 모든 쿼리를 다시 페칭하는 함수
 - `refetchErrored` - 실패한 쿼리만 다시 페칭하는 함수
 
@@ -302,7 +321,7 @@ const {status, error, refetch, refetchErrored} = useQueryResponses([user, posts]
 
 ```ts
 const refetchAll = useRefetchAll([user, posts, comments]);
-// refetchAll()은 모든 쿼리에 대해 refetch를 트리거합니다.
+// refetchAll()은 모든 쿼리에 대한 refetch를 트리거합니다.
 ```
 
 #### `useRefetchErrored(states)`
@@ -327,7 +346,7 @@ await dataManager.invalidateTag('users');
 
 쿼리 컨텍스트를 반환합니다 (react-query 기반의 사용자 정의 데이터 훅을 구축하기 위해).
 
-### React 컴포넌트
+### React Components
 
 #### `<DataLoader />`
 
@@ -351,9 +370,9 @@ await dataManager.invalidateTag('users');
 
 - `status` - 현재 로딩 상태
 - `error` - 오류 객체
-- `errorAction` - 오류 재시도를 위한 함수 또는 액션 설정
+- `errorAction` - 오류 재시도를 위한 함수 또는 액션 구성
 - `LoadingView` - 로딩 중에 표시할 컴포넌트
-- `ErrorView` - 오류 발생 시 표시할 컴포넌트
+- `ErrorView` - 오류 시 표시할 컴포넌트
 - `loadingViewProps` - LoadingView에 전달되는 props
 - `errorViewProps` - ErrorView에 전달되는 props
 
@@ -383,7 +402,7 @@ await dataManager.invalidateTag('users');
 - `hasNextPage` - 더 많은 페이지를 사용할 수 있는지 여부
 - `fetchNextPage` - 다음 페이지를 페칭하는 함수
 - `isFetchingNextPage` - 다음 페이지를 페칭 중인지 여부
-- `MoreView` - "더 보기" 버튼을 위한 컴포넌트
+- `MoreView` - "더 로드" 버튼을 위한 컴포넌트
 
 #### `withDataManager(Component)`
 
@@ -396,7 +415,7 @@ const MyComponent = withDataManager<Props>(({dataManager, ...props}) => {
 });
 ```
 
-### 데이터 관리
+### Data Management
 
 #### `ClientDataManager`
 
@@ -437,7 +456,7 @@ await dataManager.invalidateTags(['user', 'profile']);
 
 ##### `invalidateSource(dataSource, options?)`
 
-데이터 소스의 모든 쿼리를 무효화합니다.
+데이터 소스에 대한 모든 쿼리를 무효화합니다.
 
 ```ts
 await dataManager.invalidateSource(userDataSource);
@@ -445,7 +464,7 @@ await dataManager.invalidateSource(userDataSource);
 
 ##### `invalidateParams(dataSource, params, options?)`
 
-정확한 매개변수를 가진 특정 쿼리를 무효화합니다.
+정확한 매개변수로 특정 쿼리를 무효화합니다.
 
 ```ts
 await dataManager.invalidateParams(userDataSource, {userId: 123});
@@ -453,7 +472,7 @@ await dataManager.invalidateParams(userDataSource, {userId: 123});
 
 ##### `resetSource(dataSource)`
 
-데이터 소스의 모든 캐시된 데이터를 재설정(지움)합니다.
+데이터 소스에 대한 모든 캐시된 데이터를 재설정(삭제)합니다.
 
 ```ts
 await dataManager.resetSource(userDataSource);
@@ -461,7 +480,7 @@ await dataManager.resetSource(userDataSource);
 
 ##### `resetParams(dataSource, params)`
 
-특정 매개변수에 대한 캐시된 데이터를 재설정합니다.
+특정 파라미터에 대한 캐시된 데이터를 재설정합니다.
 
 ```ts
 await dataManager.resetParams(userDataSource, {userId: 123});
@@ -490,7 +509,7 @@ async function fetchUser(params: {userId: number}) {
 // 데이터 소스에 맞게 조정
 const dataSource = makePlainQueryDataSource({
   name: 'user',
-  fetch: skipContext(fetchUser), // context 및 fetchContext 매개변수를 건너뜁니다.
+  fetch: skipContext(fetchUser), // context 및 fetchContext 파라미터를 건너뜁니다.
 });
 ```
 
@@ -513,7 +532,7 @@ const cancellableFetch = withCancellation(fetchFunction);
 
 #### `getProgressiveRefetch(options)`
 
-점진적인 리페치 간격 함수를 생성합니다.
+점진적인 refetch 간격 함수를 생성합니다.
 
 ```ts
 const progressiveRefetch = getProgressiveRefetch({
@@ -555,13 +574,13 @@ const combinedStatus = mergeStatuses(['loading', 'success', 'error']); // 'error
 const hasUserTag = hasTag(queryKey, 'users');
 ```
 
-#### 키 조합 유틸리티
+#### 키 구성 유틸리티
 
 ```ts
-// 데이터 소스의 캐시 키 조합
+// 데이터 소스에 대한 캐시 키 구성
 const key = composeKey(userDataSource, {userId: 123});
 
-// 태그를 포함한 전체 키 조합
+// 태그를 포함한 전체 키 구성
 const fullKey = composeFullKey(userDataSource, {userId: 123});
 ```
 
@@ -582,13 +601,13 @@ const {data} = useQueryData(userDataSource, userId ? {userId} : idle);
 // TypeScript는 두 분기 모두에 대해 타입을 올바르게 추론합니다.
 ```
 
-#### 쿼리 옵션 조합
+#### 쿼리 옵션 구성
 
 ```ts
-// 일반 쿼리를 위한 React Query 옵션 조합
+// 일반 쿼리에 대한 React Query 옵션 구성
 const plainOptions = composePlainQueryOptions(context, dataSource, params, options);
 
-// 무한 쿼리를 위한 React Query 옵션 조합
+// 무한 쿼리에 대한 React Query 옵션 구성
 const infiniteOptions = composeInfiniteQueryOptions(context, dataSource, params, options);
 ```
 
@@ -634,7 +653,7 @@ const ConditionalDataComponent: React.FC<{
 
 ### 데이터 변환
 
-요청 매개변수 및 응답 데이터를 변환합니다.
+요청 파라미터 및 응답 데이터를 변환합니다.
 
 ```ts
 const apiDataSource = makePlainQueryDataSource({
@@ -669,14 +688,14 @@ const userPostsDataSource = makePlainQueryDataSource({
   fetch: skipContext(fetchUserPosts),
 });
 
-// 특정 사용자의 모든 데이터 무효화
+// 특정 사용자에 대한 모든 데이터 무효화
 await dataManager.invalidateTag('user:123');
 
 // 사용자 관련 모든 데이터 무효화
 await dataManager.invalidateTag('users');
 ```
 
-### 타입이 있는 오류 처리
+### 타입 안전한 오류 처리
 
 타입 안전한 오류 처리를 생성합니다.
 
@@ -716,7 +735,9 @@ interface PaginatedResponse<T> {
   nextCursor?: string;
   hasMore: boolean;
 }
+```
 
+```typescript
 const infiniteDataSource = makeInfiniteQueryDataSource({
   name: 'paginated-data',
   fetch: skipContext(async (params: PaginationParams) => {
@@ -732,9 +753,9 @@ const infiniteDataSource = makeInfiniteQueryDataSource({
 });
 ```
 
-### 여러 데이터 소스 결합
+### 여러 데이터 소스 결합하기
 
-여러 소스의 데이터를 결합합니다.
+여러 소스의 데이터를 결합합니다:
 
 ```ts
 const UserProfile: React.FC<{userId: number}> = ({userId}) => {
@@ -743,25 +764,48 @@ const UserProfile: React.FC<{userId: number}> = ({userId}) => {
   const followers = useQueryData(userFollowersDataSource, {userId});
 
   const combined = useQueryResponses([user, posts, followers]);
+
+  return (
+    <DataLoader
+      status={combined.status}
+      error={combined.error}
+      errorAction={combined.refetchErrored} // 실패한 요청만 다시 시도
+      LoadingView={ProfileSkeleton}
+      ErrorView={ProfileError}
+    >
+      {user && posts && followers && (
+        <div>
+          <UserInfo user={user.data} />
+          <UserPosts posts={posts.data} />
+          <UserFollowers followers={followers.data} />
+        </div>
+      )}
+    </DataLoader>
+  );
+};
 ```
 
-```tsx
-// Types are automatically inferred
+## TypeScript 지원
+
+이 라이브러리는 TypeScript 우선 방식으로 구축되었으며 완전한 타입 추론을 제공합니다:
+
+```ts
+// 타입은 자동으로 추론됩니다
 const userDataSource = makePlainQueryDataSource({
   name: 'user',
   fetch: skipContext(async (params: {userId: number}): Promise<User> => {
-    // Return type is inferred as User
+    // 반환 타입은 User로 추론됩니다
   }),
 });
 
-// Hook return type is automatically typed
+// 훅 반환 타입은 자동으로 타이핑됩니다
 const {data} = useQueryData(userDataSource, {userId: 123});
-// data is typed as User | undefined
+// data는 User | undefined로 타이핑됩니다
 ```
 
 ### 사용자 정의 오류 타입
 
-사용자 정의 오류 타입을 정의하고 사용하세요:
+사용자 정의 오류 타입을 정의하고 사용합니다:
 
 ```ts
 interface ValidationError {
@@ -776,22 +820,21 @@ interface ApiError {
 }
 
 const typedDataSource = makePlainQueryDataSource<
-  {id: number}, // Params type
-  {id: number}, // Request type
-  ApiResponse, // Response type
-  User, // Data type
-  ApiError // Error type
+  {id: number}, // Params 타입
+  {id: number}, // Request 타입
+  ApiResponse, // Response 타입
+  User, // Data 타입
+  ApiError // Error 타입
 >({
   name: 'typed-user',
   fetch: skipContext(fetchUser),
 });
 ```
 
-## 기여하기
+## 기여
 
-코드 오브 컨덕트 및 풀 리퀘스트 제출 프로세스에 대한 자세한 내용은 [CONTRIBUTING.md](CONTRIBUTING.md)를 읽어보세요.
+코드 오브 컨덕트 및 풀 리퀘스트 제출 프로세스에 대한 자세한 내용은 [CONTRIBUTING.md](CONTRIBUTING.md)를 참조하십시오.
 
 ## 라이선스
 
-MIT 라이선스. 자세한 내용은 [LICENSE](LICENSE) 파일을 참조하세요.
-```
+MIT 라이선스. 자세한 내용은 [LICENSE](LICENSE) 파일을 참조하십시오.

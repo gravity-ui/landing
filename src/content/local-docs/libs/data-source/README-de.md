@@ -10,7 +10,7 @@ npm install @gravity-ui/data-source @tanstack/react-query
 
 `@tanstack/react-query` ist eine Peer-Abhängigkeit.
 
-## Erste Schritte
+## Schnellstart
 
 ### 1. DataManager einrichten
 
@@ -26,7 +26,7 @@ const dataManager = new ClientDataManager({
       staleTime: 5 * 60 * 1000, // 5 Minuten
       retry: 3,
     },
-    // ... weitere react-query Optionen
+    // ... weitere react-query-Optionen
   },
 });
 
@@ -77,7 +77,7 @@ export interface DataLoaderProps
 }
 
 export const DataLoader: React.FC<DataLoaderProps> = ({
-  LoadingView = YourLoader, // Sie können Ihre eigene Ladekomponente verwenden
+  LoadingView = YourLoader, // Sie können Ihre eigene Loader-Komponente verwenden
   ErrorView = YourError, // Sie können Ihre eigene Fehlerkomponente verwenden
   ...restProps
 }) => {
@@ -94,9 +94,9 @@ import {skipContext} from '@gravity-ui/data-source';
 import {fetchUser} from './api';
 
 export const userDataSource = makePlainQueryDataSource({
-  // Schlüssel müssen eindeutig sein. Vielleicht sollten Sie einen Helfer zum Erstellen von Namen für Datenquellen erstellen
+  // Schlüssel müssen eindeutig sein. Vielleicht sollten Sie einen Helfer für die Benennung von Datenquellen erstellen
   name: 'user',
-  // skipContext ist ein Helfer, um die ersten 2 Parameter der Funktion (context und fetchContext) zu überspringen
+  // skipContext ist ein Helfer, um die ersten beiden Parameter der Funktion (context und fetchContext) zu überspringen
   fetch: skipContext(fetchUser),
   // Optional: Tags für fortgeschrittene Cache-Invalidierung generieren
   tags: (params) => [`user:${params.userId}`, 'users'],
@@ -163,13 +163,13 @@ const postsDataSource = makeInfiniteQueryDataSource({
 
 Die Bibliothek normalisiert Abfragestati in drei einfache Status:
 
-- `loading` - Aktuelles Laden der Daten. Dasselbe wie `isLoading` in React Query
+- `loading` - Aktuelles Laden der Daten. Das Gleiche wie `isLoading` in React Query
 - `success` - Daten verfügbar (kann mit `idle` übersprungen werden)
 - `error` - Fehler beim Abrufen der Daten
 
 ### Idle-Konzept
 
-Die Bibliothek stellt ein spezielles `idle`-Symbol zur Verfügung, um die Abfrageausführung zu überspringen:
+Die Bibliothek stellt ein spezielles `idle`-Symbol zum Überspringen der Abfrageausführung bereit:
 
 ```ts
 import {idle} from '@gravity-ui/data-source';
@@ -190,14 +190,14 @@ Wenn die Parameter gleich `idle` sind:
 
 - Die Abfrage wird nicht ausgeführt
 - Der Status bleibt `success`
-- Die Daten bleiben `undefined`
+- Daten bleiben `undefined`
 - Die Komponente kann sicher ohne Ladeanzeige gerendert werden
 
 **Vorteile von `idle`:**
 
 1. **Typsicherheit** - TypeScript leitet Typen für bedingte Parameter korrekt ab
 2. **Performance** - Vermeidet unnötige Serveranfragen
-3. **Logikvereinfachung** - Keine Notwendigkeit, zusätzlichen `enabled`-Status zu verwalten
+3. **Logische Einfachheit** - Keine Notwendigkeit, einen zusätzlichen `enabled`-Status zu verwalten
 4. **Konsistenz** - Einheitlicher Ansatz für alle bedingten Abfragen
 
 Dies ist besonders nützlich für bedingte Abfragen, wenn Sie Daten nur unter bestimmten Bedingungen laden möchten, während die Typsicherheit erhalten bleibt.
@@ -209,8 +209,6 @@ Dies ist besonders nützlich für bedingte Abfragen, wenn Sie Daten nur unter be
 #### `makePlainQueryDataSource(config)`
 
 Erstellt eine Plain Query Data Source für einfache Anfrage/Antwort-Muster.
-
-Hier ist die übersetzte README-Datei:
 
 ```ts
 const dataSource = makePlainQueryDataSource({
@@ -238,7 +236,7 @@ const dataSource = makePlainQueryDataSource({
 
 #### `makeInfiniteQueryDataSource(config)`
 
-Erstellt eine Datenquelle für unendliche Abfragen für Paginierungs- und unendliche Scrollmuster.
+Erstellt eine Datenquelle für unendliche Abfragen für Muster mit Paginierung und unendlichem Scrollen.
 
 ```ts
 const infiniteDataSource = makeInfiniteQueryDataSource({
@@ -278,11 +276,36 @@ const {data, status, error, refetch, ...rest} = useQueryData(
 - `status` - Aktueller Status ('loading' | 'success' | 'error')
 - `error` - Fehlerobjekt, wenn die Anfrage fehlgeschlagen ist
 - `refetch` - Funktion zum manuellen erneuten Abrufen von Daten
-- Andere React Query Eigenschaften
+- Weitere React Query Eigenschaften
+
+**Fehler zwischen Wiederholungsversuchen sichtbar halten:**
+
+Eine Abfrage, die noch nie aufgelöst wurde, hat keine Daten. Daher setzt React Query sie bei jedem
+Wiederholungsversuch auf `pending` zurück und verwirft den Fehler. Bei einem `refetchInterval`,
+einem Fokuswechsel des Fensters oder einer Wiederverbindung wird die Fehleranzeige
+daher für die Dauer jeder Anfrage durch die Ladeanzeige ersetzt, und der Bildschirm
+flackert. Übergeben Sie `keepPreviousError`, um den Fehler anzuzeigen, bis der Wiederholungsversuch ein neues Ergebnis liefert:
+
+```ts
+const {status, error} = useQueryData(
+  userDataSource,
+  {userId: 123},
+  {
+    refetchInterval: 15000,
+    keepPreviousError: true,
+  },
+);
+```
+
+Eine Abfrage, die bereits Daten hat, ist davon unberührt: React Query behält ihren Zustand bei. Ein explizites
+`refetch` zeigt immer noch den Ladezustand an, sodass ein vom Benutzer angeforderter Wiederholungsversuch sichtbar bleibt.
+
+Der gespeicherte Fehler gehört zur gemounteten Hook-Instanz. Er wird nicht im Abfrage-Cache gespeichert und geht verloren, wenn der Hook unmountet wird. Ein erneutes Mounten während eines Wiederholungsversuchs kann daher das Laden anzeigen.
+Er wird auch gelöscht, wenn sich der Abfrage-Schlüssel ändert.
 
 #### `useQueryResponses(responses)`
 
-Kombiniert mehrere Abfrageergebnisse in einen einzigen Zustand.
+Kombiniert mehrere Abfrageergebnisse zu einem einzigen Zustand.
 
 ```ts
 const user = useQueryData(userDataSource, {userId});
@@ -353,7 +376,7 @@ Komponente zur Handhabung von Ladezuständen und Fehlern.
 
 - `status` - Aktueller Ladezustand
 - `error` - Fehlerobjekt
-- `errorAction` - Funktion oder Aktionskonfiguration für den Fehler-Retry
+- `errorAction` - Funktion oder Aktionskonfiguration für den Fehler-Wiederholungsversuch
 - `LoadingView` - Komponente, die während des Ladens angezeigt wird
 - `ErrorView` - Komponente, die bei einem Fehler angezeigt wird
 - `loadingViewProps` - An die `LoadingView` übergebene Props
@@ -382,9 +405,9 @@ Spezialisierte Komponente für unendliche Abfragen.
 
 **Zusätzliche Props:**
 
-- `hasNextPage` - Ob weitere Seiten verfügbar sind
+- `hasNextPage` - Gibt an, ob weitere Seiten verfügbar sind
 - `fetchNextPage` - Funktion zum Abrufen der nächsten Seite
-- `isFetchingNextPage` - Ob die nächste Seite gerade abgerufen wird
+- `isFetchingNextPage` - Gibt an, ob die nächste Seite abgerufen wird
 - `MoreView` - Komponente für den "Mehr laden"-Button
 
 #### `withDataManager(Component)`
@@ -425,7 +448,7 @@ Invalidiert alle Abfragen mit einem bestimmten Tag.
 ```ts
 await dataManager.invalidateTag('users');
 await dataManager.invalidateTag('posts', {
-  repeat: {count: 3, interval: 1000}, // Retry der Invalidierung
+  repeat: {count: 3, interval: 1000}, // Wiederholungsversuch der Invalidierung
 });
 ```
 
@@ -455,7 +478,8 @@ await dataManager.invalidateParams(userDataSource, {userId: 123});
 
 ##### `resetSource(dataSource)`
 
-Setzt (leert) alle gecachten Daten für eine Datenquelle zurück.
+Setzt (leert) alle zwischengespeicherten Daten für eine Datenquelle zurück.
+```
 
 ```ts
 await dataManager.resetSource(userDataSource);
@@ -471,7 +495,7 @@ await dataManager.resetParams(userDataSource, {userId: 123});
 
 ##### `invalidateSourceTags(dataSource, params, options?)`
 
-Invalidiert Abfragen basierend auf Tags, die von einer Datenquelle generiert wurden.
+Ungültigmachen von Abfragen basierend auf Tags, die von einer Datenquelle generiert wurden.
 
 ```ts
 await dataManager.invalidateSourceTags(userDataSource, {userId: 123});
@@ -481,7 +505,7 @@ await dataManager.invalidateSourceTags(userDataSource, {userId: 123});
 
 #### `skipContext(fetchFunction)`
 
-Hilfsprogramm zum Anpassen bestehender Fetch-Funktionen an die Datenquellen-Schnittstelle.
+Hilfsprogramm zur Anpassung bestehender Fetch-Funktionen an die Datenquellen-Schnittstelle.
 
 ```ts
 // Bestehende Funktion
@@ -506,7 +530,7 @@ const safeFetch = withCatch(fetchUser, (error) => ({error: true, message: error.
 
 #### `withCancellation(fetchFunction)`
 
-Fügt Unterstützung für die Abbruchfunktion zu Fetch-Funktionen hinzu.
+Fügt Unterstützung für die Abbruchbarkeit zu Fetch-Funktionen hinzu.
 
 ```ts
 const cancellableFetch = withCancellation(fetchFunction);
@@ -515,11 +539,11 @@ const cancellableFetch = withCancellation(fetchFunction);
 
 #### `getProgressiveRefetch(options)`
 
-Erstellt eine Funktion für progressive Refetch-Intervalle.
+Erstellt eine Funktion für ein progressives Refetch-Intervall.
 
 ```ts
 const progressiveRefetch = getProgressiveRefetch({
-  minInterval: 1000, // Start mit 1 Sekunde
+  minInterval: 1000, // Startet mit 1 Sekunde
   maxInterval: 30000, // Maximal 30 Sekunden
   multiplier: 2, // Verdoppelt sich jedes Mal
 });
@@ -541,29 +565,29 @@ Konvertiert React Query-Status in DataLoader-Status.
 const status = normalizeStatus('pending', 'fetching'); // 'loading'
 ```
 
-#### Status- und Fehler-Dienstprogramme
+#### Status- und Fehler-Hilfsprogramme
 
 ```ts
-// Kombinierten Status aus mehreren Zuständen abrufen
+// Ermittelt den kombinierten Status aus mehreren Zuständen
 const status = getStatus([user, posts, comments]);
 
-// Ersten Fehler aus mehreren Zuständen abrufen
+// Ermittelt den ersten Fehler aus mehreren Zuständen
 const error = getError([user, posts, comments]);
 
-// Mehrere Status zusammenführen
+// Kombiniert mehrere Status
 const combinedStatus = mergeStatuses(['loading', 'success', 'error']); // 'error'
 
-// Prüfen, ob ein Query-Schlüssel ein Tag hat
+// Prüft, ob ein Query-Schlüssel einen Tag hat
 const hasUserTag = hasTag(queryKey, 'users');
 ```
 
-#### Dienstprogramme zur Schlüsselkomposition
+#### Schlüsselkompositions-Hilfsprogramme
 
 ```ts
-// Cache-Schlüssel für eine Datenquelle zusammenstellen
+// Komponiert den Cache-Schlüssel für eine Datenquelle
 const key = composeKey(userDataSource, {userId: 123});
 
-// Vollständigen Schlüssel einschließlich Tags zusammenstellen
+// Komponiert den vollständigen Schlüssel einschließlich Tags
 const fullKey = composeFullKey(userDataSource, {userId: 123});
 ```
 
@@ -584,23 +608,23 @@ const {data} = useQueryData(userDataSource, userId ? {userId} : idle);
 // TypeScript leitet Typen für beide Zweige korrekt ab
 ```
 
-#### Komposition von Query-Optionen
+#### Query-Options-Komposition
 
 ```ts
-// React Query-Optionen für einfache Queries zusammenstellen
+// Komponiert React Query-Optionen für einfache Abfragen
 const plainOptions = composePlainQueryOptions(context, dataSource, params, options);
 
-// React Query-Optionen für unendliche Queries zusammenstellen
+// Komponiert React Query-Optionen für unendliche Abfragen
 const infiniteOptions = composeInfiniteQueryOptions(context, dataSource, params, options);
 ```
 
-**Hinweis:** Diese Funktionen sind hauptsächlich für die interne Verwendung bei der Erstellung benutzerdefinierter Datenquellenimplementierungen bestimmt.
+**Hinweis:** Diese Funktionen sind hauptsächlich für die interne Verwendung bei der Erstellung benutzerdefinierter Datenquellen-Implementierungen gedacht.
 
 ## Fortgeschrittene Muster
 
-### Bedingte Queries mit Idle
+### Bedingte Abfragen mit `idle`
 
-Verwenden Sie `idle`, um bedingte Queries zu erstellen:
+Verwenden Sie `idle`, um bedingte Abfragen zu erstellen:
 
 ```ts
 import {idle} from '@gravity-ui/data-source';
@@ -609,13 +633,13 @@ const ConditionalDataComponent: React.FC<{
   userId?: number;
   shouldLoadPosts: boolean;
 }> = ({userId, shouldLoadPosts}) => {
-  // Benutzer nur laden, wenn userId definiert ist
+  // Lädt Benutzer nur, wenn userId definiert ist
   const user = useQueryData(
     userDataSource,
     userId ? {userId} : idle
   );
 
-  // Beiträge nur laden, wenn der Benutzer geladen ist und das Flag aktiviert ist
+  // Lädt Beiträge nur, wenn der Benutzer geladen ist und das Flag aktiviert ist
   const posts = useQueryData(
     userPostsDataSource,
     user.data && shouldLoadPosts ? {userId: user.data.id} : idle
@@ -636,7 +660,7 @@ const ConditionalDataComponent: React.FC<{
 
 ### Datentransformation
 
-Transformieren Sie Anfrageparameter und Antwortdaten:
+Transformiert Anfrageparameter und Antwortdaten:
 
 ```ts
 const apiDataSource = makePlainQueryDataSource({
@@ -656,7 +680,7 @@ const apiDataSource = makePlainQueryDataSource({
 
 ### Tag-basierte Cache-Invalidierung
 
-Verwenden Sie Tags für ein ausgefeiltes Cache-Management:
+Verwenden Sie Tags für eine ausgefeilte Cache-Verwaltung:
 
 ```ts
 const userDataSource = makePlainQueryDataSource({
@@ -671,10 +695,10 @@ const userPostsDataSource = makePlainQueryDataSource({
   fetch: skipContext(fetchUserPosts),
 });
 
-// Alle Daten für einen bestimmten Benutzer ungültig machen
+// Ungültigmachen aller Daten für einen bestimmten Benutzer
 await dataManager.invalidateTag('user:123');
 
-// Alle benutzerbezogenen Daten ungültig machen
+// Ungültigmachen aller benutzerbezogenen Daten
 await dataManager.invalidateTag('users');
 ```
 
@@ -702,7 +726,7 @@ const ErrorView: React.FC<ErrorViewProps<ApiError>> = ({error, action}) => (
 );
 ```
 
-### Unendliche Queries mit komplexer Paginierung
+### Unendliche Abfragen mit komplexer Paginierung
 
 Behandeln Sie komplexe Paginierungsszenarien:
 
@@ -718,7 +742,9 @@ interface PaginatedResponse<T> {
   nextCursor?: string;
   hasMore: boolean;
 }
+```
 
+```javascript
 const infiniteDataSource = makeInfiniteQueryDataSource({
   name: 'paginated-data',
   fetch: skipContext(async (params: PaginationParams) => {
@@ -734,9 +760,9 @@ const infiniteDataSource = makeInfiniteQueryDataSource({
 });
 ```
 
-### Kombination mehrerer Datenquellen
+### Mehrere Datenquellen kombinieren
 
-Kombinieren Sie Daten aus mehreren Quellen:
+Daten aus mehreren Quellen kombinieren:
 
 ```ts
 const UserProfile: React.FC<{userId: number}> = ({userId}) => {
@@ -745,9 +771,7 @@ const UserProfile: React.FC<{userId: number}> = ({userId}) => {
   const followers = useQueryData(userFollowersDataSource, {userId});
 
   const combined = useQueryResponses([user, posts, followers]);
-```
 
-```jsx
   return (
     <DataLoader
       status={combined.status}
@@ -781,14 +805,14 @@ const userDataSource = makePlainQueryDataSource({
   }),
 });
 
-// Rückgabetyp des Hooks ist automatisch typisiert
+// Hook-Rückgabetyp ist automatisch typisiert
 const {data} = useQueryData(userDataSource, {userId: 123});
 // data ist als User | undefined typisiert
 ```
 
 ### Benutzerdefinierte Fehlertypen
 
-Definieren und verwenden Sie benutzerdefinierte Fehlertypen:
+Benutzerdefinierte Fehlertypen definieren und verwenden:
 
 ```ts
 interface ValidationError {
@@ -816,7 +840,7 @@ const typedDataSource = makePlainQueryDataSource<
 
 ## Mitwirkung
 
-Bitte lesen Sie [CONTRIBUTING.md](CONTRIBUTING.md) für Details zu unserem Verhaltenskodex und dem Prozess für das Einreichen von Pull-Anfragen.
+Bitte lesen Sie [CONTRIBUTING.md](CONTRIBUTING.md) für Details zu unserem Verhaltenskodex und dem Prozess für das Einreichen von Pull-Requests.
 
 ## Lizenz
 

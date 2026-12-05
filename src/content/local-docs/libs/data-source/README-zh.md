@@ -1,6 +1,6 @@
 # Data Source &middot; [![npm version](https://img.shields.io/npm/v/@gravity-ui/data-source?logo=npm&label=version)](https://www.npmjs.com/package/@gravity-ui/data-source) [![ci](https://img.shields.io/github/actions/workflow/status/gravity-ui/data-source/ci.yml?branch=main&label=ci&logo=github)](https://github.com/gravity-ui/data-source/actions/workflows/ci.yml?query=branch:main)
 
-**Data Source** 是一个简单的数据获取封装库。它是一种“端口”，遵循[Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html) 的设计理念。它允许你根据具体用例，为数据获取相关的操作创建封装。**Data Source** 内部使用了 [react-query](https://tanstack.com/query/latest)。
+**Data Source** 是一个简单的数据获取封装库。它在[Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)中扮演着“端口”的角色。它允许你根据具体用例来封装数据获取相关的逻辑。**Data Source** 内部使用了 [react-query](https://tanstack.com/query/latest)。
 
 ## 安装
 
@@ -10,7 +10,7 @@ npm install @gravity-ui/data-source @tanstack/react-query
 
 `@tanstack/react-query` 是一个对等依赖。
 
-## 快速入门
+## 快速开始
 
 ### 1. 设置 DataManager
 
@@ -26,7 +26,7 @@ const dataManager = new ClientDataManager({
       staleTime: 5 * 60 * 1000, // 5 分钟
       retry: 3,
     },
-    // ... 其他 react-query 选项
+    // ... 其他 react-query 配置项
   },
 });
 
@@ -61,7 +61,7 @@ export const makePlainQueryDataSource = <TParams, TRequest, TResponse, TData, TE
 
 ### 3. 创建自定义 DataLoader 组件
 
-基于默认的 `DataLoader` 组件编写你自己的版本，以定义加载状态和错误的显示方式：
+基于默认的 `DataLoader` 组件编写你自己的组件，以定义加载状态和错误的显示方式：
 
 ```tsx
 import {
@@ -94,9 +94,9 @@ import {skipContext} from '@gravity-ui/data-source';
 import {fetchUser} from './api';
 
 export const userDataSource = makePlainQueryDataSource({
-  // Key 必须是唯一的。也许你应该创建一个辅助函数来生成数据源的名称
+  // 键必须是唯一的。也许你应该创建一个辅助函数来生成数据源的名称
   name: 'user',
-  // skipContext 是一个辅助函数，用于跳过函数的前两个参数 (context 和 fetchContext)
+  // skipContext 是一个辅助函数，用于跳过函数的前两个参数（context 和 fetchContext）
   fetch: skipContext(fetchUser),
   // 可选：生成标签以进行高级缓存失效
   tags: (params) => [`user:${params.userId}`, 'users'],
@@ -164,7 +164,7 @@ const postsDataSource = makeInfiniteQueryDataSource({
 该库将查询状态规范化为三种简单状态：
 
 - `loading` - 正在实际加载数据。与 React Query 中的 `isLoading` 相同。
-- `success` - 数据可用（可能会被 `idle` 跳过）。
+- `success` - 数据可用（可以通过 `idle` 跳过）。
 - `error` - 数据获取失败。
 
 ### Idle 概念
@@ -188,17 +188,17 @@ const UserProfile: React.FC<{userId?: number}> = ({userId}) => {
 
 当参数等于 `idle` 时：
 
-- 查询不会执行
-- 状态保持为 `success`
-- 数据保持为 `undefined`
-- 组件可以安全地渲染而无需加载
+- 查询不会执行。
+- 状态保持为 `success`。
+- 数据保持为 `undefined`。
+- 组件可以安全地渲染而无需加载。
 
-**`idle` 的优点：**
+**`idle` 的优势：**
 
 1. **类型安全** - TypeScript 正确推断条件参数的类型。
 2. **性能** - 避免不必要的服务器请求。
 3. **逻辑简化** - 无需管理额外的 `enabled` 状态。
-4. **一致性** - 对所有条件查询都采用统一的方法。
+4. **一致性** - 对所有条件查询采用统一的方法。
 
 这对于条件查询尤其有用，当你想在特定条件下加载数据，同时保持类型安全时。
 
@@ -232,7 +232,7 @@ const dataSource = makePlainQueryDataSource({
 - `transformParams` (可选) - 在请求前转换输入参数
 - `transformResponse` (可选) - 转换响应数据
 - `tags` (可选) - 生成用于失效缓存的标签
-- `options` (可选) - React Query 选项
+- `options` (可选) - React Query 的选项
 
 #### `makeInfiniteQueryDataSource(config)`
 
@@ -244,7 +244,7 @@ const infiniteDataSource = makeInfiniteQueryDataSource({
   fetch: skipContext(fetchFunction),
   next: (lastPage, allPages) => nextPageParam || undefined,
   prev: (firstPage, allPages) => prevPageParam || undefined,
-  // ... other options same as plain
+  // ... 其他选项与 plain 相同
 });
 ```
 
@@ -278,6 +278,25 @@ const {data, status, error, refetch, ...rest} = useQueryData(
 - `refetch` - 手动重新获取数据的函数
 - 其他 React Query 属性
 
+**在重试之间保持错误可见:**
+
+一个从未解析过的查询没有数据，因此 React Query 会在每次重试时将其重置为 `pending` 并丢弃错误。使用 `refetchInterval` 时，窗口聚焦或重新连接都会导致错误视图被每次请求的加载视图替换，从而导致屏幕闪烁。将 `keepPreviousError` 设置为 `true`，可以在重试带来新结果之前显示错误：
+
+```ts
+const {status, error} = useQueryData(
+  userDataSource,
+  {userId: 123},
+  {
+    refetchInterval: 15000,
+    keepPreviousError: true,
+  },
+);
+```
+
+已有数据的查询不受影响：React Query 会保持其状态不变。显式的 `refetch` 仍然会显示加载状态，因此用户请求的重试会保持可见。
+
+记住的错误属于已挂载的 Hook 实例。它不会存储在查询缓存中，并且在 Hook unmount 时会丢失。因此，在重试期间的重新挂载可能会显示加载状态。当查询键更改时，它也会被清除。
+
 #### `useQueryResponses(responses)`
 
 将多个查询响应合并为单个状态。
@@ -293,30 +312,30 @@ const {status, error, refetch, refetchErrored} = useQueryResponses([user, posts]
 
 - `status` - 所有查询的合并状态
 - `error` - 遇到的第一个错误
-- `refetch` - 重新获取所有查询的函数
-- `refetchErrored` - 仅重新获取失败查询的函数
+- `refetch` - 重试所有查询的函数
+- `refetchErrored` - 只重试失败查询的函数
 
 #### `useRefetchAll(states)`
 
-创建一个回调函数以重新获取多个查询。
+创建一个回调函数来重试多个查询。
 
 ```ts
 const refetchAll = useRefetchAll([user, posts, comments]);
-// refetchAll() 将触发所有查询的重新获取
+// refetchAll() 将触发所有查询的重试
 ```
 
 #### `useRefetchErrored(states)`
 
-创建一个回调函数以仅重新获取失败的查询。
+创建一个回调函数来只重试失败的查询。
 
 ```ts
 const refetchErrored = useRefetchErrored([user, posts, comments]);
-// refetchErrored() 将仅重新获取有错误的查询
+// refetchErrored() 只会重试有错误的查询
 ```
 
 #### `useDataManager()`
 
-从上下文中返回 DataManager。
+从上下文中获取 DataManager。
 
 ```ts
 const dataManager = useDataManager();
@@ -353,7 +372,7 @@ await dataManager.invalidateTag('users');
 - `error` - 错误对象
 - `errorAction` - 用于错误重试的函数或操作配置
 - `LoadingView` - 加载期间显示的组件
-- `ErrorView` - 错误时显示的组件
+- `ErrorView` - 发生错误时显示的组件
 - `loadingViewProps` - 传递给 LoadingView 的 props
 - `errorViewProps` - 传递给 ErrorView 的 props
 
@@ -383,7 +402,7 @@ await dataManager.invalidateTag('users');
 - `hasNextPage` - 是否还有更多页面可用
 - `fetchNextPage` - 获取下一页的函数
 - `isFetchingNextPage` - 是否正在获取下一页
-- `MoreView` - “加载更多”按钮的组件
+- `MoreView` - "加载更多" 按钮的组件
 
 #### `withDataManager(Component)`
 
@@ -406,7 +425,7 @@ const MyComponent = withDataManager<Props>(({dataManager, ...props}) => {
 const dataManager = new ClientDataManager({
   defaultOptions: {
     queries: {
-      staleTime: 300000, // 5 minutes
+      staleTime: 300000, // 5 分钟
       retry: 3,
       refetchOnWindowFocus: false,
     },
@@ -445,7 +464,7 @@ await dataManager.invalidateSource(userDataSource);
 
 ##### `invalidateParams(dataSource, params, options?)`
 
-使用精确参数使特定查询失效。
+使具有精确参数的特定查询失效。
 
 ```ts
 await dataManager.invalidateParams(userDataSource, {userId: 123});
@@ -469,28 +488,28 @@ await dataManager.resetParams(userDataSource, {userId: 123});
 
 ##### `invalidateSourceTags(dataSource, params, options?)`
 
-根据数据源生成的标签使查询失效。
+根据数据源生成的标签来使查询失效。
 
 ```ts
 await dataManager.invalidateSourceTags(userDataSource, {userId: 123});
 ```
 
-### Utilities
+### 工具函数
 
 #### `skipContext(fetchFunction)`
 
-用于将现有 fetch 函数适配到数据源接口的实用工具。
+用于将现有 fetch 函数适配到数据源接口的工具函数。
 
 ```ts
-// Existing function
+// 现有函数
 async function fetchUser(params: {userId: number}) {
   // ...
 }
 
-// Adapted for data source
+// 适配到数据源
 const dataSource = makePlainQueryDataSource({
   name: 'user',
-  fetch: skipContext(fetchUser), // Skips context and fetchContext params
+  fetch: skipContext(fetchUser), // 跳过 context 和 fetchContext 参数
 });
 ```
 
@@ -513,7 +532,7 @@ const cancellableFetch = withCancellation(fetchFunction);
 
 #### `getProgressiveRefetch(options)`
 
-创建一个渐进式重试间隔函数。
+创建一个渐进式 refetch 间隔函数。
 
 ```ts
 const progressiveRefetch = getProgressiveRefetch({
@@ -539,7 +558,7 @@ const dataSource = makePlainQueryDataSource({
 const status = normalizeStatus('pending', 'fetching'); // 'loading'
 ```
 
-#### 状态和错误工具
+#### 状态和错误工具函数
 
 ```ts
 // 获取多个状态的组合状态
@@ -551,11 +570,11 @@ const error = getError([user, posts, comments]);
 // 合并多个状态
 const combinedStatus = mergeStatuses(['loading', 'success', 'error']); // 'error'
 
-// 检查查询键是否包含标签
+// 检查查询键是否包含某个标签
 const hasUserTag = hasTag(queryKey, 'users');
 ```
 
-#### 键组合工具
+#### 键组合工具函数
 
 ```ts
 // 为数据源组合缓存键
@@ -573,7 +592,7 @@ import {idle} from '@gravity-ui/data-source';
 // 用于跳过查询执行的特殊符号
 const params = shouldFetch ? {userId: 123} : idle;
 
-// 类型安全的 enabled: false 的替代方案
+// enabled: false 的类型安全替代方案
 // 而不是：
 const {data} = useQueryData(userDataSource, {userId: userId || ''}, {enabled: Boolean(userId)});
 
@@ -592,7 +611,7 @@ const plainOptions = composePlainQueryOptions(context, dataSource, params, optio
 const infiniteOptions = composeInfiniteQueryOptions(context, dataSource, params, options);
 ```
 
-**注意：** 这些函数主要用于内部创建自定义数据源实现。
+**注意：** 这些函数主要用于创建自定义数据源实现时的内部使用。
 
 ## 高级模式
 
@@ -689,11 +708,11 @@ interface ApiError {
 
 const ErrorView: React.FC<ErrorViewProps<ApiError>> = ({error, action}) => (
   <div className="error">
-    <h3>错误 {error?.code}</h3>
+    <h3>Error {error?.code}</h3>
     <p>{error?.message}</p>
     {action && (
       <button onClick={action.handler}>
-        {action.children || '重试'}
+        {action.children || 'Retry'}
       </button>
     )}
   </div>
@@ -716,7 +735,9 @@ interface PaginatedResponse<T> {
   nextCursor?: string;
   hasMore: boolean;
 }
+```
 
+```javascript
 const infiniteDataSource = makeInfiniteQueryDataSource({
   name: 'paginated-data',
   fetch: skipContext(async (params: PaginationParams) => {
@@ -734,7 +755,7 @@ const infiniteDataSource = makeInfiniteQueryDataSource({
 
 ### 组合多个数据源
 
-组合来自多个源的数据：
+组合来自多个数据源的数据：
 
 ```ts
 const UserProfile: React.FC<{userId: number}> = ({userId}) => {
@@ -743,14 +764,12 @@ const UserProfile: React.FC<{userId: number}> = ({userId}) => {
   const followers = useQueryData(userFollowersDataSource, {userId});
 
   const combined = useQueryResponses([user, posts, followers]);
-```
 
-```jsx
   return (
     <DataLoader
       status={combined.status}
       error={combined.error}
-      errorAction={combined.refetchErrored} // Only retry failed requests
+      errorAction={combined.refetchErrored} // 仅重试失败的请求
       LoadingView={ProfileSkeleton}
       ErrorView={ProfileError}
     >
@@ -781,7 +800,7 @@ const userDataSource = makePlainQueryDataSource({
 
 // Hook 的返回类型会自动进行类型化
 const {data} = useQueryData(userDataSource, {userId: 123});
-// data 被类型化为 User | undefined
+// data 的类型为 User | undefined
 ```
 
 ### 自定义错误类型
@@ -818,4 +837,4 @@ const typedDataSource = makePlainQueryDataSource<
 
 ## 许可证
 
-MIT 许可证。详情请参阅 [LICENSE](LICENSE) 文件。
+MIT 许可证。有关详细信息，请参阅 [LICENSE](LICENSE) 文件。

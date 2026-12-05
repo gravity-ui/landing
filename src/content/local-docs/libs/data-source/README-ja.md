@@ -1,6 +1,6 @@
 # Data Source &middot; [![npm version](https://img.shields.io/npm/v/@gravity-ui/data-source?logo=npm&label=version)](https://www.npmjs.com/package/@gravity-ui/data-source) [![ci](https://img.shields.io/github/actions/workflow/status/gravity-ui/data-source/ci.yml?branch=main&label=ci&logo=github)](https://github.com/gravity-ui/data-source/actions/workflows/ci.yml?query=branch:main)
 
-**Data Source** は、データ取得処理をラップするシンプルなライブラリです。[クリーンアーキテクチャ](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)における「ポート」のようなものです。ユースケースに応じて、データ取得処理のラッパーを作成できます。**Data Source** は内部で [react-query](https://tanstack.com/query/latest) を使用しています。
+**Data Source** は、データ取得処理をラップするシンプルなライブラリです。[クリーンアーキテクチャ](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)における「ポート」のような位置づけです。ユースケースに応じて、データ取得処理の周辺をラップするためのラッパーを作成できます。**Data Source** は内部で [react-query](https://tanstack.com/query/latest) を使用しています。
 
 ## インストール
 
@@ -94,11 +94,11 @@ import {skipContext} from '@gravity-ui/data-source';
 import {fetchUser} from './api';
 
 export const userDataSource = makePlainQueryDataSource({
-  // キーは一意である必要があります。データソース名の生成ヘルパーを作成すると良いかもしれません
+  // キーは一意である必要があります。データソース名の作成ヘルパーを作成することを検討してください。
   name: 'user',
-  // skipContext は、関数の最初の2つのパラメータ (context と fetchContext) をスキップするためのヘルパーです
+  // skipContext は、関数の最初の 2 つのパラメータ (context と fetchContext) をスキップするためのヘルパーです。
   fetch: skipContext(fetchUser),
-  // オプション: 高度なキャッシュ無効化のためのタグを生成します
+  // オプション: 高度なキャッシュ無効化のためのタグを生成します。
   tags: (params) => [`user:${params.userId}`, 'users'],
 });
 ```
@@ -123,7 +123,7 @@ export const UserProfile: React.FC<{userId: number}> = ({userId}) => {
 
 ### データソースの種類
 
-このライブラリは、主に2つのデータソースの種類を提供します。
+このライブラリは、主に 2 種類のデータソースを提供します。
 
 #### Plain Query Data Source
 
@@ -161,13 +161,13 @@ const postsDataSource = makeInfiniteQueryDataSource({
 
 ### ステータス管理
 
-このライブラリは、クエリの状態を3つのシンプルなステータスに正規化します。
+このライブラリは、クエリの状態を 3 つのシンプルなステータスに正規化します。
 
 - `loading` - データ取得中。React Query の `isLoading` と同じです。
-- `success` - データが利用可能（`idle` でスキップされる場合があります）。
+- `success` - データが利用可能（アイドル状態によりスキップされる場合があります）。
 - `error` - データ取得に失敗しました。
 
-### Idle コンセプト
+### アイドル (idle) コンセプト
 
 このライブラリは、クエリの実行をスキップするための特別な `idle` シンボルを提供します。
 
@@ -175,7 +175,7 @@ const postsDataSource = makeInfiniteQueryDataSource({
 import {idle} from '@gravity-ui/data-source';
 
 const UserProfile: React.FC<{userId?: number}> = ({userId}) => {
-  // userId が未定義の場合、クエリは実行されません
+  // userId が未定義の場合、クエリは実行されません。
   const {data, status} = useQueryData(userDataSource, userId ? {userId} : idle);
 
   return (
@@ -197,10 +197,10 @@ const UserProfile: React.FC<{userId?: number}> = ({userId}) => {
 
 1. **型安全性** - TypeScript は条件付きパラメータの型を正しく推論します。
 2. **パフォーマンス** - 不要なサーバーリクエストを回避します。
-3. **ロジックの簡潔さ** - 追加の `enabled` ステートを管理する必要がありません。
+3. **ロジックの簡潔さ** - 追加の `enabled` 状態を管理する必要がありません。
 4. **一貫性** - すべての条件付きクエリに対して統一されたアプローチを提供します。
 
-これは、特定の条件下でのみデータをロードしたいが、型安全性を維持したい条件付きクエリに特に役立ちます。
+これは、型安全性を維持しながら特定の条件下でのみデータをロードしたい条件付きクエリに特に役立ちます。
 
 ## API リファレンス
 
@@ -220,7 +220,7 @@ const dataSource = makePlainQueryDataSource({
   options: {
     staleTime: 60000,
     retry: 3,
-    // ... other react-query options
+    // ... その他の react-query オプション
   },
 });
 ```
@@ -236,7 +236,7 @@ const dataSource = makePlainQueryDataSource({
 
 #### `makeInfiniteQueryDataSource(config)`
 
-ページネーションや無限スクロールパターン用の無限クエリデータソースを作成します。
+ページネーションおよび無限スクロールパターン用の無限クエリデータソースを作成します。
 
 ```ts
 const infiniteDataSource = makeInfiniteQueryDataSource({
@@ -244,7 +244,7 @@ const infiniteDataSource = makeInfiniteQueryDataSource({
   fetch: skipContext(fetchFunction),
   next: (lastPage, allPages) => nextPageParam || undefined,
   prev: (firstPage, allPages) => prevPageParam || undefined,
-  // ... other options same as plain
+  // ... その他のオプションは plain と同じ
 });
 ```
 
@@ -275,12 +275,31 @@ const {data, status, error, refetch, ...rest} = useQueryData(
 - `data` - 取得されたデータ
 - `status` - 現在のステータス ('loading' | 'success' | 'error')
 - `error` - リクエストが失敗した場合のエラーオブジェクト
-- `refetch` - 手動でデータを再取得する関数
+- `refetch` - データを手動で再取得する関数
 - その他の React Query プロパティ
+
+**リトライ間でエラーを表示し続ける:**
+
+一度も解決されていないクエリにはデータがないため、React Query はリトライごとに `pending` にリセットし、エラーを破棄します。リフェッチ間隔、ウィンドウフォーカス、または再接続がある場合、エラービューは各リクエストの期間中ローディングビューに置き換えられ、画面が点滅します。リトライが新しい結果をもたらすまでエラーを表示するには、`keepPreviousError` を渡します。
+
+```ts
+const {status, error} = useQueryData(
+  userDataSource,
+  {userId: 123},
+  {
+    refetchInterval: 15000,
+    keepPreviousError: true,
+  },
+);
+```
+
+すでにデータがあるクエリは影響を受けません。React Query はその状態をそのまま保持します。明示的な `refetch` は依然としてローディング状態を表示するため、ユーザーが要求したリトライは表示されたままになります。
+
+記憶されたエラーは、マウントされたフックインスタンスに属します。クエリキャッシュには保存されず、フックがアンマウントされると失われます。したがって、リトライ中に再マウントするとローディングが表示される可能性があります。クエリキーが変更された場合にもクリアされます。
 
 #### `useQueryResponses(responses)`
 
-複数のクエリレスポンスを単一のステータスに結合します。
+複数のクエリレスポンスを単一の状態に結合します。
 
 ```ts
 const user = useQueryData(userDataSource, {userId});
@@ -291,9 +310,9 @@ const {status, error, refetch, refetchErrored} = useQueryResponses([user, posts]
 
 **返り値:**
 
-- `status` - 全てのクエリの結合されたステータス
-- `error` - 最初に見つかったエラー
-- `refetch` - 全てのクエリを再取得する関数
+- `status` - すべてのクエリの結合されたステータス
+- `error` - 最初に発生したエラー
+- `refetch` - すべてのクエリを再取得する関数
 - `refetchErrored` - エラーが発生したクエリのみを再取得する関数
 
 #### `useRefetchAll(states)`
@@ -302,7 +321,7 @@ const {status, error, refetch, refetchErrored} = useQueryResponses([user, posts]
 
 ```ts
 const refetchAll = useRefetchAll([user, posts, comments]);
-// refetchAll() は全てのクエリの再取得をトリガーします
+// refetchAll() はすべてのクエリの再取得をトリガーします
 ```
 
 #### `useRefetchErrored(states)`
@@ -325,13 +344,13 @@ await dataManager.invalidateTag('users');
 
 #### `useQueryContext()`
 
-クエリコンテキストを返します（react-query をベースにしたカスタムデータフックの構築用）。
+クエリコンテキストを返します (react-query に基づいたカスタムデータフックの構築用)。
 
 ### React Components
 
 #### `<DataLoader />`
 
-ローディングステータスとエラーを処理するためのコンポーネントです。
+ローディング状態とエラーを処理するためのコンポーネントです。
 
 ```tsx
 <DataLoader
@@ -359,7 +378,7 @@ await dataManager.invalidateTag('users');
 
 #### `<DataInfiniteLoader />`
 
-無限クエリ専用のコンポーネントです。
+無限クエリ用の特殊化されたコンポーネントです。
 
 ```tsx
 <DataInfiniteLoader
@@ -391,7 +410,7 @@ DataManager を prop として注入する HOC です。
 
 ```ts
 const MyComponent = withDataManager<Props>(({dataManager, ...props}) => {
-  // Component は dataManager にアクセスできます
+  // コンポーネントは dataManager にアクセスできます
   return <div>...</div>;
 });
 ```
@@ -418,7 +437,7 @@ const dataManager = new ClientDataManager({
 
 ##### `invalidateTag(tag, options?)`
 
-特定のタグを持つ全てのクエリを無効化します。
+特定のタグを持つすべてのクエリを無効化します。
 
 ```ts
 await dataManager.invalidateTag('users');
@@ -429,7 +448,7 @@ await dataManager.invalidateTag('posts', {
 
 ##### `invalidateTags(tags, options?)`
 
-指定された全てのタグを持つクエリを無効化します。
+指定されたすべてのタグを持つクエリを無効化します。
 
 ```ts
 await dataManager.invalidateTags(['user', 'profile']);
@@ -437,7 +456,7 @@ await dataManager.invalidateTags(['user', 'profile']);
 
 ##### `invalidateSource(dataSource, options?)`
 
-データソースの全てのクエリを無効化します。
+データソースのすべてのクエリを無効化します。
 
 ```ts
 await dataManager.invalidateSource(userDataSource);
@@ -453,7 +472,7 @@ await dataManager.invalidateParams(userDataSource, {userId: 123});
 
 ##### `resetSource(dataSource)`
 
-データソースの全てのキャッシュデータをリセット（クリア）します。
+データソースのすべてのキャッシュデータをリセット (クリア) します。
 
 ```ts
 await dataManager.resetSource(userDataSource);
@@ -475,11 +494,11 @@ await dataManager.resetParams(userDataSource, {userId: 123});
 await dataManager.invalidateSourceTags(userDataSource, {userId: 123});
 ```
 
-### Utilities
+### ユーティリティ
 
 #### `skipContext(fetchFunction)`
 
-既存の fetch 関数をデータソースインターフェースに適応させるユーティリティです。
+既存のfetch関数をデータソースインターフェースに適応させるユーティリティです。
 
 ```ts
 // 既存の関数
@@ -490,7 +509,7 @@ async function fetchUser(params: {userId: number}) {
 // データソース用に適応
 const dataSource = makePlainQueryDataSource({
   name: 'user',
-  fetch: skipContext(fetchUser), // Context と fetchContext パラメータをスキップします
+  fetch: skipContext(fetchUser), // contextとfetchContextのパラメータをスキップします
 });
 ```
 
@@ -504,16 +523,16 @@ const safeFetch = withCatch(fetchUser, (error) => ({error: true, message: error.
 
 #### `withCancellation(fetchFunction)`
 
-fetch関数にキャンセル機能を追加します。
+fetch関数にキャンセルサポートを追加します。
 
 ```ts
 const cancellableFetch = withCancellation(fetchFunction);
-// React Query の AbortSignal を自動的に処理します
+// React QueryからのAbortSignalを自動的に処理します
 ```
 
 #### `getProgressiveRefetch(options)`
 
-プログレッシブなリフェッチ間隔関数を作成します。
+段階的なリフェッチ間隔関数を作成します。
 
 ```ts
 const progressiveRefetch = getProgressiveRefetch({
@@ -533,13 +552,13 @@ const dataSource = makePlainQueryDataSource({
 
 #### `normalizeStatus(status, fetchStatus)`
 
-React Query のステータスを DataLoader のステータスに変換します。
+React QueryのステータスをDataLoaderのステータスに変換します。
 
 ```ts
 const status = normalizeStatus('pending', 'fetching'); // 'loading'
 ```
 
-#### ステータスとエラーユーティリティ
+#### ステータスとエラーのユーティリティ
 
 ```ts
 // 複数のステータスから結合されたステータスを取得
@@ -555,7 +574,7 @@ const combinedStatus = mergeStatuses(['loading', 'success', 'error']); // 'error
 const hasUserTag = hasTag(queryKey, 'users');
 ```
 
-#### キー合成ユーティリティ
+#### キーの合成ユーティリティ
 
 ```ts
 // データソースのキャッシュキーを合成
@@ -577,18 +596,18 @@ const params = shouldFetch ? {userId: 123} : idle;
 // 以下のようにする代わりに:
 const {data} = useQueryData(userDataSource, {userId: userId || ''}, {enabled: Boolean(userId)});
 
-// 以下のように使用します:
+// 以下を使用します:
 const {data} = useQueryData(userDataSource, userId ? {userId} : idle);
 // TypeScript は両方の分岐で型を正しく推論します
 ```
 
-#### クリオプションの合成
+#### クエリオプションの合成
 
 ```ts
-// プレーンクエリの React Query オプションを合成
+// プレーンクエリのReact Queryオプションを合成
 const plainOptions = composePlainQueryOptions(context, dataSource, params, options);
 
-// インフィニティクエリの React Query オプションを合成
+// 無限クエリのReact Queryオプションを合成
 const infiniteOptions = composeInfiniteQueryOptions(context, dataSource, params, options);
 ```
 
@@ -669,14 +688,14 @@ const userPostsDataSource = makePlainQueryDataSource({
   fetch: skipContext(fetchUserPosts),
 });
 
-// 特定ユーザーの全データを無効化
+// 特定ユーザーのすべてのデータを無効化
 await dataManager.invalidateTag('user:123');
 
-// ユーザー関連の全データを無効化
+// すべてのユーザー関連データを無効化
 await dataManager.invalidateTag('users');
 ```
 
-### 型付きエラーハンドリング
+### 型によるエラーハンドリング
 
 型安全なエラーハンドリングを作成します。
 
@@ -700,7 +719,7 @@ const ErrorView: React.FC<ErrorViewProps<ApiError>> = ({error, action}) => (
 );
 ```
 
-### 複雑なページネーションを持つインフィニティクエリ
+### 複雑なページネーションを持つ無限クエリ
 
 複雑なページネーションシナリオを処理します。
 
@@ -716,7 +735,9 @@ interface PaginatedResponse<T> {
   nextCursor?: string;
   hasMore: boolean;
 }
+```
 
+```ts
 const infiniteDataSource = makeInfiniteQueryDataSource({
   name: 'paginated-data',
   fetch: skipContext(async (params: PaginationParams) => {
@@ -732,9 +753,9 @@ const infiniteDataSource = makeInfiniteQueryDataSource({
 });
 ```
 
-### 複数のデータソースの結合
+### 複数のデータソースの組み合わせ
 
-複数のソースからのデータを結合します。
+複数のデータソースからデータを組み合わせて取得します。
 
 ```ts
 const UserProfile: React.FC<{userId: number}> = ({userId}) => {
@@ -743,25 +764,48 @@ const UserProfile: React.FC<{userId: number}> = ({userId}) => {
   const followers = useQueryData(userFollowersDataSource, {userId});
 
   const combined = useQueryResponses([user, posts, followers]);
+
+  return (
+    <DataLoader
+      status={combined.status}
+      error={combined.error}
+      errorAction={combined.refetchErrored} // エラーが発生したリクエストのみリトライ
+      LoadingView={ProfileSkeleton}
+      ErrorView={ProfileError}
+    >
+      {user && posts && followers && (
+        <div>
+          <UserInfo user={user.data} />
+          <UserPosts posts={posts.data} />
+          <UserFollowers followers={followers.data} />
+        </div>
+      )}
+    </DataLoader>
+  );
+};
 ```
 
-```typescript
-// Types are automatically inferred
+## TypeScript サポート
+
+このライブラリは TypeScript ファーストのアプローチで構築されており、完全な型推論を提供します。
+
+```ts
+// 型は自動的に推論されます
 const userDataSource = makePlainQueryDataSource({
   name: 'user',
   fetch: skipContext(async (params: {userId: number}): Promise<User> => {
-    // Return type is inferred as User
+    // 返り値の型は User として推論されます
   }),
 });
 
-// Hook return type is automatically typed
+// フックの返り値の型も自動的に型付けされます
 const {data} = useQueryData(userDataSource, {userId: 123});
-// data is typed as User | undefined
+// data は User | undefined として型付けされます
 ```
 
-### カスタムエラータイプ
+### カスタムエラー型の定義
 
-カスタムエラータイプを定義して使用します。
+カスタムエラー型を定義して使用できます。
 
 ```ts
 interface ValidationError {
@@ -776,21 +820,21 @@ interface ApiError {
 }
 
 const typedDataSource = makePlainQueryDataSource<
-  {id: number}, // パラメータの型
-  {id: number}, // リクエストの型
-  ApiResponse, // レスポンスの型
-  User, // データ型
-  ApiError // エラー型
+  {id: number}, // Params の型
+  {id: number}, // Request の型
+  ApiResponse, // Response の型
+  User, // Data の型
+  ApiError // Error の型
 >({
   name: 'typed-user',
   fetch: skipContext(fetchUser),
 });
 ```
 
-## 貢献
+## 貢献について
 
-コードオブコンダクトおよびプルリクエストの送信プロセスについては、[CONTRIBUTING.md](CONTRIBUTING.md) をお読みください。
+コードオブコンダクトやプルリクエストの送信プロセスに関する詳細は、[CONTRIBUTING.md](CONTRIBUTING.md) をお読みください。
 
 ## ライセンス
 
-MIT License。詳細は [LICENSE](LICENSE) ファイルをご覧ください。
+MIT License. 詳細については、[LICENSE](LICENSE) ファイルを参照してください。
