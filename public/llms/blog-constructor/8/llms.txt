@@ -8,6 +8,8 @@
 
 ## Install
 
+Requires Node.js 24+, npm 11.5.1+, React 18 or 19, UIKit 8, Page Constructor 9, and Diplodoc Transform 5. See [the migration guide](./MIGRATION.md).
+
 ```shell
 npm install @gravity-ui/blog-constructor
 ```

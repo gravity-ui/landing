@@ -1,4 +1,4 @@
-> Generated for `@gravity-ui/stylelint-config@5.0.0`
+> Generated for `@gravity-ui/stylelint-config@5.0.1`
 
 # Stylelint Config
 
@@ -64,4 +64,4 @@ If you want to order properties in your css files, extend root config with the a
 
 ---
 
-> Docs for `@gravity-ui/stylelint-config@5.0.0`. Versioned at: `https://gravity-ui.com/llms/stylelint-config/5.0.0/llms.txt` (exact), `https://gravity-ui.com/llms/stylelint-config/5/llms.txt` (latest of major 5), `https://gravity-ui.com/llms/stylelint-config/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.
+> Docs for `@gravity-ui/stylelint-config@5.0.1`. Versioned at: `https://gravity-ui.com/llms/stylelint-config/5.0.1/llms.txt` (exact), `https://gravity-ui.com/llms/stylelint-config/5/llms.txt` (latest of major 5), `https://gravity-ui.com/llms/stylelint-config/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.

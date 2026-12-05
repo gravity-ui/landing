@@ -1,0 +1,42 @@
+> Generated for `@gravity-ui/blog-constructor@12.0.1`
+
+# Blog Constructor
+
+> A library based on the Page constructor library for creating blog-like services.
+>
+> **npm:** `@gravity-ui/blog-constructor` — check the installed major version in the user's `package.json` and read docs matching it.
+
+## Install
+
+Requires Node.js 24+, npm 11.5.1+, React 18 or 19, UIKit 8, Page Constructor 9, and Diplodoc Transform 5. See [the migration guide](./MIGRATION.md).
+
+```shell
+npm install @gravity-ui/blog-constructor
+```
+
+
+> Note: this package's README does not yet have a `## For AI agents` section. See the [README](https://raw.githubusercontent.com/gravity-ui/blog-constructor/main/README.md) for full documentation.
+
+## Peer dependencies
+
+Install these in the host project at a compatible version:
+
+| Package | Version range |
+| --- | --- |
+| `react` | `^18.0.0 || ^19.0.0` |
+| `react-is` | `^18.0.0 || ^19.0.0` |
+| `react-dom` | `^18.0.0 || ^19.0.0` |
+| `@gravity-ui/uikit` | `^8.2.0` |
+| `@diplodoc/transform` | `^5.0.0` |
+| `@gravity-ui/page-constructor` | `^9.0.0` |
+
+## Links
+
+- [README](https://raw.githubusercontent.com/gravity-ui/blog-constructor/main/README.md)
+- [Storybook](https://preview.gravity-ui.com/blog-constructor/)
+- [Changelog](https://raw.githubusercontent.com/gravity-ui/blog-constructor/main/CHANGELOG.md)
+- [GitHub](https://github.com/gravity-ui/blog-constructor)
+
+---
+
+> Docs for `@gravity-ui/blog-constructor@12.0.1`. Versioned at: `https://gravity-ui.com/llms/blog-constructor/12.0.1/llms.txt` (exact), `https://gravity-ui.com/llms/blog-constructor/12/llms.txt` (latest of major 12), `https://gravity-ui.com/llms/blog-constructor/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.
