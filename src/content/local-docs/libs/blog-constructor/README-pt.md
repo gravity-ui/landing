@@ -1,6 +1,8 @@
 # @gravity-ui/blog-constructor &middot; [![npm package](https://img.shields.io/npm/v/@gravity-ui/blog-constructor)](https://www.npmjs.com/package/@gravity-ui/blog-constructor) [![CI](https://img.shields.io/github/actions/workflow/status/gravity-ui/blog-constructor/ci.yml?branch=main&label=CI)](https://github.com/gravity-ui/blog-constructor/actions/workflows/ci.yml?query=branch:main) [![CI](https://img.shields.io/github/actions/workflow/status/gravity-ui/blog-constructor/release.yml?branch=main&label=Release)](https://github.com/gravity-ui/blog-constructor/actions/workflows/release.yml?query=branch:main) [![storybook](https://img.shields.io/badge/Storybook-deployed-ff4685)](https://preview.gravity-ui.com/blog-constructor/)
 
-## Instalar
+## Instalação
+
+Requer Node.js 24+, npm 11.5.1+, React 18 ou 19, UIKit 8, Page Constructor 9 e Diplodoc Transform 5. Veja [o guia de migração](./MIGRATION.md).
 
 ```shell
 npm install @gravity-ui/blog-constructor
@@ -17,33 +19,39 @@ npm install @gravity-ui/blog-constructor
 O blog-constructor possui componentes tanto para o lado do cliente quanto para o lado do servidor para importação. As páginas do blog são importadas como um componente React. Para garantir que funcione corretamente, envolva-o em `BlogConstructorProvider`:
 
 ```jsx
+import {Provider} from '@gravity-ui/uikit';
 import {BlogPage, BlogConstructorProvider} from '@gravity-ui/blog-constructor';
 
 // Página principal do blog
-<BlogConstructorProvider {...providerProps}>
+<Provider>
+  <BlogConstructorProvider {...providerProps}>
     <BlogPage
-        content={content}
-        posts={posts}
-        filters={filters}
-        getPosts={handleGetPosts}
-        settings={settings}
+      content={content}
+      posts={posts}
+      filters={filters}
+      getPosts={handleGetPosts}
+      settings={settings}
     />
-</BlogConstructorProvider>
+  </BlogConstructorProvider>
+</Provider>
 
 ---
 
+import {Provider} from '@gravity-ui/uikit';
 import {BlogPostPage, BlogConstructorProvider} from '@gravity-ui/blog-constructor';
 
-// Página de postagem
-<BlogConstructorProvider {...providerProps}>
+// Página de postagem do blog
+<Provider>
+  <BlogConstructorProvider {...providerProps}>
     <BlogPostPage
-        content={content}
-        post={post}
-        suggestedPosts={suggestedPosts}
-        settings={settings}
-        shareOptions={shareOptions}
+      content={content}
+      post={post}
+      suggestedPosts={suggestedPosts}
+      settings={settings}
+      shareOptions={shareOptions}
     />
-</BlogConstructorProvider>
+  </BlogConstructorProvider>
+</Provider>
 
 ```
 
@@ -60,7 +68,7 @@ import {
 } from '@gravity-ui/blog-constructor/server';
 ```
 
-O `blog-constructor` é uma biblioteca baseada em `uikit`, e utilizamos uma instância de `i18n` do uikit. Para configurar a internacionalização, basta usar a função `configure` do uikit:
+O `blog-constructor` é uma biblioteca baseada em `uikit`, e utilizamos uma instância de `i18n` do uikit. Para configurar a internacionalização, basta usar o `configure` do uikit:
 
 ```typescript
 import {configure} from '@gravity-ui/uikit';

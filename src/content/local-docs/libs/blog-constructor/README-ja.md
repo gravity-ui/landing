@@ -2,6 +2,8 @@
 
 ## インストール
 
+Node.js 24 以降、npm 11.5.1 以降、React 18 または 19、UIKit 8、Page Constructor 9、Diplodoc Transform 5 が必要です。 [移行ガイド](./MIGRATION.md) を参照してください。
+
 ```shell
 npm install @gravity-ui/blog-constructor
 ```
@@ -14,42 +16,48 @@ npm install @gravity-ui/blog-constructor
 
 ### はじめに
 
-Blog-constructor には、クライアントコンポーネントとサーバーコンポーネントの両方があり、インポートして使用できます。ブログページは React コンポーネントとしてインポートされます。正しく動作させるには、`BlogConstructorProvider` でラップしてください。
+blog-constructor には、クライアントコンポーネントとサーバーコンポーネントの両方があり、インポートできます。ブログページは React コンポーネントとしてインポートされます。正しく動作させるには、`BlogConstructorProvider` でラップしてください。
 
 ```jsx
+import {Provider} from '@gravity-ui/uikit';
 import {BlogPage, BlogConstructorProvider} from '@gravity-ui/blog-constructor';
 
 // メインのブログページ
-<BlogConstructorProvider {...providerProps}>
+<Provider>
+  <BlogConstructorProvider {...providerProps}>
     <BlogPage
-        content={content}
-        posts={posts}
-        filters={filters}
-        getPosts={handleGetPosts}
-        settings={settings}
+      content={content}
+      posts={posts}
+      filters={filters}
+      getPosts={handleGetPosts}
+      settings={settings}
     />
-</BlogConstructorProvider>
+  </BlogConstructorProvider>
+</Provider>
 
 ---
 
+import {Provider} from '@gravity-ui/uikit';
 import {BlogPostPage, BlogConstructorProvider} from '@gravity-ui/blog-constructor';
 
 // 投稿ページ
-<BlogConstructorProvider {...providerProps}>
+<Provider>
+  <BlogConstructorProvider {...providerProps}>
     <BlogPostPage
-        content={content}
-        post={post}
-        suggestedPosts={suggestedPosts}
-        settings={settings}
-        shareOptions={shareOptions}
+      content={content}
+      post={post}
+      suggestedPosts={suggestedPosts}
+      settings={settings}
+      shareOptions={shareOptions}
     />
-</BlogConstructorProvider>
+  </BlogConstructorProvider>
+</Provider>
 
 ```
 
 [providerProps](./src/constructor/README.md) に関するドキュメント。
 
-また、blog-constructor には、必要に応じてデータを変換するのに役立つサーバーコンポーネントも含まれています。
+また、blog-constructor には、必要に応じてデータを変換するのに役立つサーバーコンポーネントもあります。
 
 ```jsx
 import {
@@ -60,7 +68,7 @@ import {
 } from '@gravity-ui/blog-constructor/server';
 ```
 
-`blog-constructor` は `uikitベース` のライブラリであり、uikit からの `i18n` インスタンスを使用します。国際化を設定するには、uikit の `configure` を使用するだけです。
+`blog-constructor` は `uikit-based` ライブラリであり、uikit からの `i18n` インスタンスを使用します。国際化を設定するには、uikit の `configure` を使用するだけです。
 
 ```typescript
 import {configure} from '@gravity-ui/uikit';

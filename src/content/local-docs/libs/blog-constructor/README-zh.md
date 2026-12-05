@@ -2,54 +2,62 @@
 
 ## 安装
 
+需要 Node.js 24+、npm 11.5.1+、React 18 或 19、UIKit 8、Page Constructor 9 和 Diplodoc Transform 5。请参阅[迁移指南](./MIGRATION.md)。
+
 ```shell
 npm install @gravity-ui/blog-constructor
 ```
 
 ## Blog-constructor
 
-`Blog-constructor` 是一个基于 [Page-constructor](https://github.com/gravity-ui/page-constructor) 库构建的、用于创建博客格式网页的库。Blog-constructor 使用 page-constructor 的 [`custom`](https://github.com/gravity-ui/page-constructor#custom-blocks) 属性来添加博客所需的组件。
+`Blog-constructor` 是一个基于 [Page-constructor](https://github.com/gravity-ui/page-constructor) 库创建博客格式网页的库。Blog-constructor 使用 page-constructor 的 [`custom`](https://github.com/gravity-ui/page-constructor#custom-blocks) 属性来添加博客所需的组件。
 
 ### 文档 - [storybook](https://preview.gravity-ui.com/blog-constructor/)
 
-### 入门指南
+### 入门
 
-Blog-constructor 同时包含客户端组件和服务器组件供您导入。博客页面作为 React 组件导入。为了确保其正常运行，请将其包裹在 `BlogConstructorProvider` 中：
+blog-constructor 同时提供客户端组件和服务器组件供导入。博客页面作为 React 组件导入。为了确保其正常运行，请将其包装在 `BlogConstructorProvider` 中：
 
 ```jsx
+import {Provider} from '@gravity-ui/uikit';
 import {BlogPage, BlogConstructorProvider} from '@gravity-ui/blog-constructor';
 
 // 主博客页面
-<BlogConstructorProvider {...providerProps}>
+<Provider>
+  <BlogConstructorProvider {...providerProps}>
     <BlogPage
-        content={content}
-        posts={posts}
-        filters={filters}
-        getPosts={handleGetPosts}
-        settings={settings}
+      content={content}
+      posts={posts}
+      filters={filters}
+      getPosts={handleGetPosts}
+      settings={settings}
     />
-</BlogConstructorProvider>
+  </BlogConstructorProvider>
+</Provider>
 
 ---
 
+import {Provider} from '@gravity-ui/uikit';
 import {BlogPostPage, BlogConstructorProvider} from '@gravity-ui/blog-constructor';
 
-// 博文页面
-<BlogConstructorProvider {...providerProps}>
+// 文章页面
+<Provider>
+  <BlogConstructorProvider {...providerProps}>
     <BlogPostPage
-        content={content}
-        post={post}
-        suggestedPosts={suggestedPosts}
-        settings={settings}
-        shareOptions={shareOptions}
+      content={content}
+      post={post}
+      suggestedPosts={suggestedPosts}
+      settings={settings}
+      shareOptions={shareOptions}
     />
-</BlogConstructorProvider>
+  </BlogConstructorProvider>
+</Provider>
 
 ```
 
 关于 [providerProps](./src/constructor/README.md) 的文档。
 
-此外，blog-constructor 还提供了服务器组件，以帮助您在需要时转换数据：
+此外，blog-constructor 还提供了服务器组件，以帮助您在需要时转换数据。
 
 ```jsx
 import {
@@ -60,7 +68,7 @@ import {
 } from '@gravity-ui/blog-constructor/server';
 ```
 
-`blog-constructor` 是一个基于 `uikit` 的库，我们使用了 uikit 中的 `i18n` 实例。要设置国际化，您只需使用 uikit 中的 `configure` 方法：
+`blog-constructor` 是一个 `uikit-based` 库，我们使用 uikit 的 `i18n` 实例。要设置国际化，只需使用 uikit 的 `configure` 函数即可：
 
 ```typescript
 import {configure} from '@gravity-ui/uikit';
