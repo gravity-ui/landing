@@ -1,6 +1,6 @@
 # Data Source &middot; [![npm version](https://img.shields.io/npm/v/@gravity-ui/data-source?logo=npm&label=version)](https://www.npmjs.com/package/@gravity-ui/data-source) [![ci](https://img.shields.io/github/actions/workflow/status/gravity-ui/data-source/ci.yml?branch=main&label=ci&logo=github)](https://github.com/gravity-ui/data-source/actions/workflows/ci.yml?query=branch:main)
 
-**Data Source** est un simple wrapper pour la récupération de données. C'est une sorte de "port" dans l'[architecture propre](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html). Il vous permet de créer des wrappers pour des éléments liés à la récupération de données, en fonction de vos cas d'utilisation. **Data Source** utilise [react-query](https://tanstack.com/query/latest) en arrière-plan.
+**Data Source** est un simple wrapper autour de la récupération de données. C'est une sorte de "port" dans l'[architecture propre](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html). Il vous permet de créer des wrappers pour des éléments liés à la récupération de données en fonction de vos cas d'utilisation. **Data Source** utilise [react-query](https://tanstack.com/query/latest) en arrière-plan.
 
 ## Installation
 
@@ -8,7 +8,7 @@
 npm install @gravity-ui/data-source @tanstack/react-query
 ```
 
-`@tanstack/react-query` est une dépendance paire.
+`@tanstack/react-query` est une dépendance pair.
 
 ## Démarrage Rapide
 
@@ -41,7 +41,7 @@ function App() {
 
 ### 2. Définition des Types d'Erreurs et des Wrappers
 
-Définissez un type d'erreur et créez vos constructeurs pour les sources de données en vous basant sur les constructeurs par défaut :
+Définissez un type d'erreur et créez vos constructeurs de sources de données basés sur les constructeurs par défaut :
 
 ```ts
 import {makePlainQueryDataSource as makePlainQueryDataSourceBase} from '@gravity-ui/data-source';
@@ -94,9 +94,9 @@ import {skipContext} from '@gravity-ui/data-source';
 import {fetchUser} from './api';
 
 export const userDataSource = makePlainQueryDataSource({
-  // Les clés doivent être uniques. Peut-être devriez-vous créer un utilitaire pour nommer les sources de données
+  // Les clés doivent être uniques. Peut-être devriez-vous créer un helper pour nommer les sources de données
   name: 'user',
-  // skipContext est un utilitaire pour ignorer les 2 premiers paramètres de la fonction (context et fetchContext)
+  // skipContext est un helper pour ignorer les 2 premiers paramètres de la fonction (context et fetchContext)
   fetch: skipContext(fetchUser),
   // Optionnel : générer des tags pour une invalidation de cache avancée
   tags: (params) => [`user:${params.userId}`, 'users'],
@@ -127,7 +127,7 @@ La bibliothèque fournit deux types principaux de sources de données :
 
 #### Source de Données de Requête Simple (Plain Query Data Source)
 
-Pour les modèles simples de requête/réponse :
+Pour des schémas de requête/réponse simples :
 
 ```ts
 const userDataSource = makePlainQueryDataSource({
@@ -208,7 +208,7 @@ Ceci est particulièrement utile pour les requêtes conditionnelles lorsque vous
 
 #### `makePlainQueryDataSource(config)`
 
-Crée une source de données de requête simple pour les modèles de requête/réponse.
+Crée une source de données de requête simple pour les schémas de requête/réponse simples.
 
 ```ts
 const dataSource = makePlainQueryDataSource({
@@ -244,7 +244,7 @@ const infiniteDataSource = makeInfiniteQueryDataSource({
   fetch: skipContext(fetchFunction),
   next: (lastPage, allPages) => nextPageParam || undefined,
   prev: (firstPage, allPages) => prevPageParam || undefined,
-  // ... autres options identiques à celles de 'plain'
+  // ... autres options identiques à plain
 });
 ```
 
@@ -275,8 +275,33 @@ const {data, status, error, refetch, ...rest} = useQueryData(
 - `data` - Les données récupérées
 - `status` - Statut actuel ('loading' | 'success' | 'error')
 - `error` - Objet d'erreur si la requête a échoué
-- `refetch` - Fonction pour recharger manuellement les données
+- `refetch` - Fonction pour relancer manuellement la récupération des données
 - Autres propriétés React Query
+
+**Conserver une erreur visible entre les tentatives :**
+
+Une requête qui n'a jamais abouti n'a pas de données, React Query la réinitialise donc à `pending` à chaque
+tentative et supprime l'erreur. Avec un intervalle de re-fetch, un focus sur la fenêtre ou une reconnexion, la vue d'erreur est
+donc remplacée par la vue de chargement pendant la durée de chaque requête, et l'écran
+clignote. Passez `keepPreviousError` pour afficher l'erreur jusqu'à ce que la tentative apporte un nouveau résultat :
+
+```ts
+const {status, error} = useQueryData(
+  userDataSource,
+  {userId: 123},
+  {
+    refetchInterval: 15000,
+    keepPreviousError: true,
+  },
+);
+```
+
+Une requête qui a déjà des données n'est pas affectée : React Query conserve son état tel quel. Un `refetch` explicite
+affiche toujours l'état de chargement, de sorte qu'une tentative demandée par l'utilisateur reste visible.
+
+L'erreur mémorisée appartient à l'instance de hook montée. Elle n'est pas stockée dans le cache de la requête
+et est perdue lorsque le hook est démonté. Un remontage pendant une tentative peut donc afficher le chargement.
+Elle est également effacée lorsque la clé de requête change.
 
 #### `useQueryResponses(responses)`
 
@@ -293,30 +318,30 @@ const {status, error, refetch, refetchErrored} = useQueryResponses([user, posts]
 
 - `status` - Statut combiné de toutes les requêtes
 - `error` - Première erreur rencontrée
-- `refetch` - Fonction pour recharger toutes les requêtes
-- `refetchErrored` - Fonction pour recharger uniquement les requêtes échouées
+- `refetch` - Fonction pour relancer toutes les requêtes
+- `refetchErrored` - Fonction pour relancer uniquement les requêtes échouées
 
 #### `useRefetchAll(states)`
 
-Crée une fonction de rappel pour recharger plusieurs requêtes.
+Crée une fonction de rappel pour relancer plusieurs requêtes.
 
 ```ts
 const refetchAll = useRefetchAll([user, posts, comments]);
-// refetchAll() déclenchera le rechargement de toutes les requêtes
+// refetchAll() déclenchera la relance pour toutes les requêtes
 ```
 
 #### `useRefetchErrored(states)`
 
-Crée une fonction de rappel pour recharger uniquement les requêtes échouées.
+Crée une fonction de rappel pour relancer uniquement les requêtes échouées.
 
 ```ts
 const refetchErrored = useRefetchErrored([user, posts, comments]);
-// refetchErrored() ne rechargera que les requêtes contenant des erreurs
+// refetchErrored() ne relancera que les requêtes avec des erreurs
 ```
 
 #### `useDataManager()`
 
-Retourne le DataManager depuis le contexte.
+Retourne le DataManager du contexte.
 
 ```ts
 const dataManager = useDataManager();
@@ -361,7 +386,7 @@ Composant pour gérer les états de chargement et les erreurs.
 
 Composant spécialisé pour les requêtes infinies.
 
-```tsx
+```ts
 <DataInfiniteLoader
   status={status}
   error={error}
@@ -380,7 +405,7 @@ Composant spécialisé pour les requêtes infinies.
 
 **Props supplémentaires :**
 
-- `hasNextPage` - Indique si des pages supplémentaires sont disponibles
+- `hasNextPage` - Indique si d'autres pages sont disponibles
 - `fetchNextPage` - Fonction pour récupérer la page suivante
 - `isFetchingNextPage` - Indique si la page suivante est en cours de récupération
 - `MoreView` - Composant pour le bouton "charger plus"
@@ -389,7 +414,7 @@ Composant spécialisé pour les requêtes infinies.
 
 HOC qui injecte DataManager en tant que prop.
 
-```tsx
+```ts
 const MyComponent = withDataManager<Props>(({dataManager, ...props}) => {
   // Le composant a accès à dataManager
   return <div>...</div>;
@@ -454,6 +479,7 @@ await dataManager.invalidateParams(userDataSource, {userId: 123});
 ##### `resetSource(dataSource)`
 
 Réinitialise (efface) toutes les données mises en cache pour une source de données.
+```
 
 ```ts
 await dataManager.resetSource(userDataSource);
@@ -479,7 +505,7 @@ await dataManager.invalidateSourceTags(userDataSource, {userId: 123});
 
 #### `skipContext(fetchFunction)`
 
-Utilitaires pour adapter les fonctions fetch existantes à l'interface de source de données.
+Utilitaires pour adapter les fonctions `fetch` existantes à l'interface de la source de données.
 
 ```ts
 // Fonction existante
@@ -490,13 +516,13 @@ async function fetchUser(params: {userId: number}) {
 // Adaptée pour la source de données
 const dataSource = makePlainQueryDataSource({
   name: 'user',
-  fetch: skipContext(fetchUser), // Ignore le contexte et les paramètres de fetchContext
+  fetch: skipContext(fetchUser), // Ignore les paramètres contextuels et fetchContext
 });
 ```
 
 #### `withCatch(fetchFunction, errorHandler)`
 
-Ajoute une gestion d'erreurs standardisée aux fonctions fetch.
+Ajoute une gestion d'erreurs standardisée aux fonctions `fetch`.
 
 ```ts
 const safeFetch = withCatch(fetchUser, (error) => ({error: true, message: error.message}));
@@ -504,7 +530,7 @@ const safeFetch = withCatch(fetchUser, (error) => ({error: true, message: error.
 
 #### `withCancellation(fetchFunction)`
 
-Ajoute la prise en charge de l'annulation aux fonctions fetch.
+Ajoute la prise en charge de l'annulation aux fonctions `fetch`.
 
 ```ts
 const cancellableFetch = withCancellation(fetchFunction);
@@ -592,7 +618,7 @@ const plainOptions = composePlainQueryOptions(context, dataSource, params, optio
 const infiniteOptions = composeInfiniteQueryOptions(context, dataSource, params, options);
 ```
 
-**Note :** Ces fonctions sont principalement destinées à un usage interne lors de la création d'implémentations de sources de données personnalisées.
+**Note :** Ces fonctions sont principalement destinées à un usage interne lors de la création d'implémentations personnalisées de sources de données.
 
 ## Modèles Avancés
 
@@ -632,7 +658,7 @@ const ConditionalDataComponent: React.FC<{
 };
 ```
 
-### Transformation des Données
+### Transformation de Données
 
 Transformez les paramètres de requête et les données de réponse :
 
@@ -654,7 +680,7 @@ const apiDataSource = makePlainQueryDataSource({
 
 ### Invalidation de Cache Basée sur les Tags
 
-Utilisez des tags pour une gestion sophistiquée du cache :
+Utilisez les tags pour une gestion de cache sophistiquée :
 
 ```ts
 const userDataSource = makePlainQueryDataSource({
@@ -676,7 +702,7 @@ await dataManager.invalidateTag('user:123');
 await dataManager.invalidateTag('users');
 ```
 
-### Gestion des Erreurs avec des Types
+### Gestion des Erreurs avec Types
 
 Créez une gestion d'erreurs type-safe :
 
@@ -716,7 +742,9 @@ interface PaginatedResponse<T> {
   nextCursor?: string;
   hasMore: boolean;
 }
+```
 
+```javascript
 const infiniteDataSource = makeInfiniteQueryDataSource({
   name: 'paginated-data',
   fetch: skipContext(async (params: PaginationParams) => {
@@ -732,7 +760,7 @@ const infiniteDataSource = makeInfiniteQueryDataSource({
 });
 ```
 
-### Combinaison de Plusieurs Sources de Données
+### Combiner plusieurs sources de données
 
 Combinez les données de plusieurs sources :
 
@@ -743,9 +771,32 @@ const UserProfile: React.FC<{userId: number}> = ({userId}) => {
   const followers = useQueryData(userFollowersDataSource, {userId});
 
   const combined = useQueryResponses([user, posts, followers]);
+
+  return (
+    <DataLoader
+      status={combined.status}
+      error={combined.error}
+      errorAction={combined.refetchErrored} // Ne retenter que les requêtes échouées
+      LoadingView={ProfileSkeleton}
+      ErrorView={ProfileError}
+    >
+      {user && posts && followers && (
+        <div>
+          <UserInfo user={user.data} />
+          <UserPosts posts={posts.data} />
+          <UserFollowers followers={followers.data} />
+        </div>
+      )}
+    </DataLoader>
+  );
+};
 ```
 
-```jsx
+## Support TypeScript
+
+La bibliothèque est développée avec une approche "TypeScript-first" et offre une inférence de type complète :
+
+```ts
 // Les types sont automatiquement inférés
 const userDataSource = makePlainQueryDataSource({
   name: 'user',
@@ -789,7 +840,7 @@ const typedDataSource = makePlainQueryDataSource<
 
 ## Contribution
 
-Veuillez lire [CONTRIBUTING.md](CONTRIBUTING.md) pour plus de détails sur notre code de conduite et le processus de soumission des pull requests.
+Veuillez lire le fichier [CONTRIBUTING.md](CONTRIBUTING.md) pour plus de détails sur notre code de conduite et le processus de soumission des pull requests.
 
 ## Licence
 

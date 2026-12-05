@@ -1,6 +1,6 @@
 # Data Source &middot; [![npm version](https://img.shields.io/npm/v/@gravity-ui/data-source?logo=npm&label=version)](https://www.npmjs.com/package/@gravity-ui/data-source) [![ci](https://img.shields.io/github/actions/workflow/status/gravity-ui/data-source/ci.yml?branch=main&label=ci&logo=github)](https://github.com/gravity-ui/data-source/actions/workflows/ci.yml?query=branch:main)
 
-**Data Source** es un envoltorio sencillo para la obtención de datos. Es una especie de "puerto" en la [arquitectura limpia](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html). Te permite crear envoltorios para cosas relacionadas con la obtención de datos según tus casos de uso. **Data Source** utiliza [react-query](https://tanstack.com/query/latest) internamente.
+**Data Source** es un envoltorio sencillo para la obtención de datos. Es una especie de "puerto" en la [arquitectura limpia](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html). Permite crear envoltorios para elementos relacionados con la obtención de datos, según tus casos de uso. **Data Source** utiliza [react-query](https://tanstack.com/query/latest) internamente.
 
 ## Instalación
 
@@ -94,7 +94,7 @@ import {skipContext} from '@gravity-ui/data-source';
 import {fetchUser} from './api';
 
 export const userDataSource = makePlainQueryDataSource({
-  // Las claves deben ser únicas. Quizás deberías crear un helper para crear nombres de fuentes de datos
+  // Las claves deben ser únicas. Quizás deberías crear un helper para generar nombres de fuentes de datos
   name: 'user',
   // skipContext es un helper para omitir los 2 primeros parámetros de la función (context y fetchContext)
   fetch: skipContext(fetchUser),
@@ -163,11 +163,11 @@ const postsDataSource = makeInfiniteQueryDataSource({
 
 La biblioteca normaliza los estados de las consultas en tres estados simples:
 
-- `loading` - Carga de datos real. Lo mismo que `isLoading` en React Query.
-- `success` - Datos disponibles (puede omitirse usando `idle`).
+- `loading` - Cargando datos reales. Lo mismo que `isLoading` en React Query.
+- `success` - Datos disponibles (puede ser omitido usando `idle`).
 - `error` - Falló la obtención de datos.
 
-### Concepto de Idle
+### Concepto de `idle`
 
 La biblioteca proporciona un símbolo especial `idle` para omitir la ejecución de la consulta:
 
@@ -228,7 +228,7 @@ const dataSource = makePlainQueryDataSource({
 **Parámetros:**
 
 - `name` - Identificador único para la fuente de datos
-- `fetch` - Función que realiza la obtención real de datos
+- `fetch` - Función que realiza la obtención de datos real
 - `transformParams` (opcional) - Transforma los parámetros de entrada antes de la solicitud
 - `transformResponse` (opcional) - Transforma los datos de respuesta
 - `tags` (opcional) - Genera etiquetas de caché para invalidación
@@ -244,7 +244,7 @@ const infiniteDataSource = makeInfiniteQueryDataSource({
   fetch: skipContext(fetchFunction),
   next: (lastPage, allPages) => nextPageParam || undefined,
   prev: (firstPage, allPages) => prevPageParam || undefined,
-  // ... otras opciones iguales que las de consulta simple
+  // ... otras opciones iguales que plain
 });
 ```
 
@@ -278,6 +278,31 @@ const {data, status, error, refetch, ...rest} = useQueryData(
 - `refetch` - Función para volver a obtener los datos manualmente
 - Otras propiedades de React Query
 
+**Mantener un error visible entre reintentos:**
+
+Una consulta que nunca se ha resuelto no tiene datos, por lo que React Query la restablece a `pending` en cada
+reintento y descarta el error. Con un intervalo de reintento, el enfoque de la ventana o una reconexión, la vista de error
+se reemplaza por la vista de carga durante la duración de cada solicitud, y la pantalla
+parpadea. Pase `keepPreviousError` para mostrar el error hasta que el reintento traiga un nuevo resultado:
+
+```ts
+const {status, error} = useQueryData(
+  userDataSource,
+  {userId: 123},
+  {
+    refetchInterval: 15000,
+    keepPreviousError: true,
+  },
+);
+```
+
+Una consulta que ya tiene datos no se ve afectada: React Query mantiene su estado tal cual. Un `refetch` explícito
+todavía muestra el estado de carga, por lo que un reintento solicitado por el usuario permanece visible.
+
+El error recordado pertenece a la instancia del hook montada. No se almacena en la caché de la consulta
+y se pierde cuando el hook se desmonta. Por lo tanto, el remontaje durante un reintento puede mostrar carga.
+También se borra cuando la clave de la consulta cambia.
+
 #### `useQueryResponses(responses)`
 
 Combina múltiples respuestas de consulta en un único estado.
@@ -302,7 +327,7 @@ Crea una función de devolución de llamada para volver a obtener múltiples con
 
 ```ts
 const refetchAll = useRefetchAll([user, posts, comments]);
-// refetchAll() activará la reobtención de todos los datos de las consultas
+// refetchAll() activará la reobtención de todas las consultas
 ```
 
 #### `useRefetchErrored(states)`
@@ -389,7 +414,7 @@ Componente especializado para consultas infinitas.
 
 HOC que inyecta DataManager como prop.
 
-```tsx
+```ts
 const MyComponent = withDataManager<Props>(({dataManager, ...props}) => {
   // El componente tiene acceso a dataManager
   return <div>...</div>;
@@ -454,6 +479,7 @@ await dataManager.invalidateParams(userDataSource, {userId: 123});
 ##### `resetSource(dataSource)`
 
 Restablece (borra) todos los datos cacheados para una fuente de datos.
+```
 
 ```ts
 await dataManager.resetSource(userDataSource);
@@ -469,7 +495,7 @@ await dataManager.resetParams(userDataSource, {userId: 123});
 
 ##### `invalidateSourceTags(dataSource, params, options?)`
 
-Invalida consultas basándose en las etiquetas generadas por una fuente de datos.
+Invalida consultas basadas en etiquetas generadas por una fuente de datos.
 
 ```ts
 await dataManager.invalidateSourceTags(userDataSource, {userId: 123});
@@ -479,7 +505,7 @@ await dataManager.invalidateSourceTags(userDataSource, {userId: 123});
 
 #### `skipContext(fetchFunction)`
 
-Utilidad para adaptar funciones fetch existentes a la interfaz de fuente de datos.
+Utilidad para adaptar funciones `fetch` existentes a la interfaz de fuente de datos.
 
 ```ts
 // Función existente
@@ -487,17 +513,16 @@ async function fetchUser(params: {userId: number}) {
   // ...
 }
 
-// Adaptada para la fuente de datos
+// Adaptada para fuente de datos
 const dataSource = makePlainQueryDataSource({
   name: 'user',
-  fetch: skipContext(fetchUser), // Omite el contexto y los parámetros de fetchContext
+  fetch: skipContext(fetchUser), // Omite los parámetros context y fetchContext
 });
 ```
 
 #### `withCatch(fetchFunction, errorHandler)`
-```
 
-Añade manejo de errores estandarizado a las funciones fetch.
+Añade manejo de errores estandarizado a las funciones `fetch`.
 
 ```ts
 const safeFetch = withCatch(fetchUser, (error) => ({error: true, message: error.message}));
@@ -505,7 +530,7 @@ const safeFetch = withCatch(fetchUser, (error) => ({error: true, message: error.
 
 #### `withCancellation(fetchFunction)`
 
-Añade soporte de cancelación a las funciones fetch.
+Añade soporte de cancelación a las funciones `fetch`.
 
 ```ts
 const cancellableFetch = withCancellation(fetchFunction);
@@ -593,7 +618,7 @@ const plainOptions = composePlainQueryOptions(context, dataSource, params, optio
 const infiniteOptions = composeInfiniteQueryOptions(context, dataSource, params, options);
 ```
 
-**Nota:** Estas funciones se utilizan principalmente internamente al crear implementaciones de fuentes de datos personalizadas.
+**Nota:** Estas funciones se utilizan principalmente internamente al crear implementaciones personalizadas de fuentes de datos.
 
 ## Patrones Avanzados
 
@@ -717,7 +742,9 @@ interface PaginatedResponse<T> {
   nextCursor?: string;
   hasMore: boolean;
 }
+```
 
+```javascript
 const infiniteDataSource = makeInfiniteQueryDataSource({
   name: 'paginated-data',
   fetch: skipContext(async (params: PaginationParams) => {
@@ -733,7 +760,7 @@ const infiniteDataSource = makeInfiniteQueryDataSource({
 });
 ```
 
-### Combinación de Múltiples Fuentes de Datos
+### Combinando Múltiples Fuentes de Datos
 
 Combina datos de múltiples fuentes:
 
@@ -744,20 +771,43 @@ const UserProfile: React.FC<{userId: number}> = ({userId}) => {
   const followers = useQueryData(userFollowersDataSource, {userId});
 
   const combined = useQueryResponses([user, posts, followers]);
+
+  return (
+    <DataLoader
+      status={combined.status}
+      error={combined.error}
+      errorAction={combined.refetchErrored} // Solo reintentar solicitudes fallidas
+      LoadingView={ProfileSkeleton}
+      ErrorView={ProfileError}
+    >
+      {user && posts && followers && (
+        <div>
+          <UserInfo user={user.data} />
+          <UserPosts posts={posts.data} />
+          <UserFollowers followers={followers.data} />
+        </div>
+      )}
+    </DataLoader>
+  );
+};
 ```
 
-```jsx
-// Types are automatically inferred
+## Soporte de TypeScript
+
+La biblioteca está construida con un enfoque "TypeScript-first" y proporciona inferencia de tipos completa:
+
+```ts
+// Los tipos se infieren automáticamente
 const userDataSource = makePlainQueryDataSource({
   name: 'user',
   fetch: skipContext(async (params: {userId: number}): Promise<User> => {
-    // Return type is inferred as User
+    // El tipo de retorno se infiere como User
   }),
 });
 
-// Hook return type is automatically typed
+// El tipo de retorno del hook se tipifica automáticamente
 const {data} = useQueryData(userDataSource, {userId: 123});
-// data is typed as User | undefined
+// data tiene el tipo User | undefined
 ```
 
 ### Tipos de Error Personalizados
@@ -778,7 +828,7 @@ interface ApiError {
 
 const typedDataSource = makePlainQueryDataSource<
   {id: number}, // Tipo de parámetros
-  {id: number}, // Tipo de petición
+  {id: number}, // Tipo de solicitud
   ApiResponse, // Tipo de respuesta
   User, // Tipo de datos
   ApiError // Tipo de error
@@ -788,10 +838,10 @@ const typedDataSource = makePlainQueryDataSource<
 });
 ```
 
-## Contribución
+## Contribuciones
 
 Por favor, lee [CONTRIBUTING.md](CONTRIBUTING.md) para obtener detalles sobre nuestro código de conducta y el proceso para enviar pull requests.
 
 ## Licencia
 
-Licencia MIT. Consulta el archivo [LICENSE](LICENSE) para más detalles.
+Licencia MIT. Consulta el archivo [LICENSE](LICENSE) para obtener detalles.
