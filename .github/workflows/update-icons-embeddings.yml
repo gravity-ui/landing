@@ -14,9 +14,16 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
       - uses: actions/setup-node@v3
         with:
           node-version: 24
@@ -24,7 +31,7 @@ jobs:
         run: ONNXRUNTIME_NODE_INSTALL_CUDA=skip npm ci
       - name: Update icons embeddings
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           npx -y tsx scripts/icon-search/run.ts
 
@@ -44,3 +51,4 @@ jobs:
           git commit -m "$COMMIT_MESSAGE" || true
           git push --set-upstream origin update-icons-embeddings --force
           gh pr create --title "$COMMIT_MESSAGE" --body "" -a "dgaponov" -a "vvtimofeev" 2>/dev/null || true
+          gh pr merge update-icons-embeddings --auto --squash

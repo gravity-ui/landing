@@ -20,16 +20,23 @@ jobs:
       pr_number: ${{ steps.update-readme.outputs.pr_number }}
       modified_readme_files: ${{ steps.update-readme.outputs.modified_readme_files }}
     steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
       - uses: actions/setup-node@v3
         with:
           node-version: 24
       - name: Update packages readme
         id: update-readme
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           npm run update-packages-readme
 
@@ -116,9 +123,16 @@ jobs:
 
           echo "input_files=$LIBRARY_README" >> $GITHUB_OUTPUT
           echo "output_files=$OUTPUT_FILES" >> $GITHUB_OUTPUT
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
       - name: Run translations
         uses: dgaponov/gpt-translate@master
         with:
+          token: ${{ steps.app-token.outputs.token }}
           provider: 'openrouter'
           apikey: ${{ secrets.OPENROUTER_API_KEY }}
           model: 'google/gemini-2.5-flash-lite'
@@ -134,3 +148,22 @@ jobs:
             For example, don't translate @gravity/uikit or Axios Wrapper - they need to be left in place. \
             Don't add html snippet with language options to the output. \
             Don't convert markdown code blocks to html!
+
+  enable-auto-merge:
+    needs:
+      - update-packages-readme
+      - translations
+    runs-on: ubuntu-latest
+    if: ${{ needs.translations.result == 'success' }}
+    steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
+      - name: Enable auto-merge
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR: ${{ needs.update-packages-readme.outputs.pr_number }}
+        run: gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash
