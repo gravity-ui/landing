@@ -1,8 +1,4 @@
-<!--GITHUB_BLOCK-->
-
-# Tooltip
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_0_END
 
 Ein einfacher Text-Tipp, der seinen Kindknoten als Anker verwendet. Diese Komponente akzeptiert nur Textinhalt und kann eine ausgezeichnete
 Alternative zum `title`-Attribut des Browsers sein, mit ihrer geringen Größe und der langen Verzögerung beim Erscheinen.
@@ -12,14 +8,14 @@ Alternative zum `title`-Attribut des Browsers sein, mit ihrer geringen Größe u
 ```tsx
 import {Tooltip} from '@gravity-ui/uikit';
 
-<Tooltip content="Content">
-  <div tabIndex={0}>Anchor</div>
+<Tooltip content="Inhalt">
+  <div tabIndex={0}>Anker</div>
 </Tooltip>;
 ```
 
 ## Anker
 
-Damit `Tooltip` funktioniert, sollten Sie ein gültiges `ReactElement` als Kind übergeben, das die `ref`-Eigenschaft für `HTMLElement`
+Damit `Tooltip` funktioniert, müssen Sie ein gültiges `ReactElement` als Kind übergeben, das die `ref`-Eigenschaft für `HTMLElement`
 und andere Eigenschaften für `HTMLElement` akzeptiert.
 
 Alternativ können Sie eine Funktion als Kind übergeben, um `ref` und `props` manuell an Ihre zugrunde liegenden Komponenten zu übergeben:
@@ -27,7 +23,7 @@ Alternativ können Sie eine Funktion als Kind übergeben, um `ref` und `props` m
 ```tsx
 import {Tooltip} from '@gravity-ui/uikit';
 
-<Tooltip content="Content">
+<Tooltip content="Inhalt">
   {(props, ref) => <MyCustomButton buttonProps={props} buttonRef={ref} />}
 </Tooltip>;
 ```
@@ -40,8 +36,22 @@ Der `onOpenChange`-Callback hat die folgende Signatur: `(open: boolean, event?: 
 
 ## Rolle
 
-`Tooltip` akzeptiert die `role`-Eigenschaft, die die Zugänglichkeit beeinflusst.
+`Tooltip` akzeptiert die `role`-Eigenschaft, die seine Zugänglichkeit beeinflusst.
 Die Rolle `tooltip` sollte verwendet werden, wenn der Anker seinen eigenen Text hat, und die Rolle `label` andernfalls (z. B. bei einem Icon-Button).
+
+## Verzögerungsgruppe
+
+Alle Tooltips, die unter `Provider` gerendert werden, teilen sich die Öffnungsverzögerung. Der erste Tooltip zahlt seine eigene `openDelay`,
+sodass eine versehentliche Mausbewegung immer noch nichts öffnet. Solange die Gruppe "warm" ist – ein Tooltip ist geöffnet oder wurde vor weniger als `skipDelay` geschlossen – öffnet sich der nächste angefahrene Tooltip sofort, und es ist immer nur ein Tooltip gleichzeitig geöffnet. Dies eignet sich für Symbolleisten und Reihen von Icon-Buttons, bei denen das Warten auf die Verzögerung bei jedem Button langsam erscheint.
+Das Öffnen per Fokus ist mit oder ohne Gruppe sofort möglich, sodass die Tastatur nicht beeinträchtigt wird.
+
+`skipDelay` (standardmäßig 300 ms) wird mit `defaultProps` von `Provider` konfiguriert:
+
+```tsx
+import {Provider} from '@gravity-ui/uikit';
+
+<Provider defaultProps={{TooltipDelayGroup: {skipDelay: 500}}}>{/* ... */}</Provider>;
+```
 
 ## Eigenschaften
 
@@ -70,8 +80,8 @@ Die Rolle `tooltip` sollte verwendet werden, wenn der Anker seinen eigenen Text 
 
 | Name                           | Beschreibung      |
 | :----------------------------- | :---------------- |
-| `--g-tooltip-text-color`       | Textfarbe         |
-| `--g-tooltip-background-color` | Hintergrundfarbe  |
-| `--g-tooltip-padding`          | Innenabstand      |
-| `--g-tooltip-border-radius`    | Radius der Ecken  |
-| `--g-tooltip-box-shadow`       | Schatten          |
+| `--g-tooltip-text-color`       | Textfarbe       |
+| `--g-tooltip-background-color` | Hintergrundfarbe |
+| `--g-tooltip-padding`          | Innenabstand          |
+| `--g-tooltip-border-radius`    | Radius des Rahmens    |
+| `--g-tooltip-box-shadow`       | Schatten           |
