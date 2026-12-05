@@ -50,16 +50,23 @@ jobs:
     outputs:
       pr_number: ${{ steps.create-pr.outputs.pr_number }}
     steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
       - uses: actions/setup-node@v3
         with:
           node-version: 24
       - name: Create pull request
         id: create-pr
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           echo "temporary file" > temporary-file.txt
 
@@ -111,9 +118,16 @@ jobs:
 
           echo "input_files=$INPUT_FILE" >> $GITHUB_OUTPUT
           echo "output_files=$OUTPUT_FILES" >> $GITHUB_OUTPUT
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
       - name: Run translations
         uses: dgaponov/gpt-translate@master
         with:
+          token: ${{ steps.app-token.outputs.token }}
           provider: 'openrouter'
           apikey: ${{ secrets.OPENROUTER_API_KEY }}
           model: 'google/gemini-2.5-flash-lite'
@@ -145,16 +159,23 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ needs.create-pr.outputs.pr_number != '' && needs.create-pr.outputs.pr_number != null }}
     steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
       - uses: actions/checkout@v4
         with:
           ref: refs/pull/${{ needs.create-pr.outputs.pr_number }}/head
           fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
       - uses: actions/setup-node@v3
         with:
           node-version: 20
       - name: Fix AI translations
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           node scripts/fix-ai-translations.mjs
 
@@ -165,3 +186,4 @@ jobs:
 
           git commit -m "remove temporary files and fix AI translations"
           git push origin HEAD:update-translations
+          gh pr merge update-translations --auto --squash

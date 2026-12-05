@@ -37,9 +37,16 @@ jobs:
         runs-on: ubuntu-24.04
         timeout-minutes: 25
         steps:
+            - name: Generate GitHub App token
+              id: app-token
+              uses: actions/create-github-app-token@v3
+              with:
+                client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
+                private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
             - uses: actions/checkout@v4
               with:
                   fetch-depth: 0
+                  token: ${{ steps.app-token.outputs.token }}
                   ref: ${{ github.event.inputs.branch || github.ref }}
 
             - uses: actions/setup-node@v4
@@ -76,7 +83,7 @@ jobs:
 
             - name: Open PR if previews changed
               env:
-                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+                  GH_TOKEN: ${{ steps.app-token.outputs.token }}
               run: |
                   if git diff --quiet -- public/themes/previews; then
                       echo "No preview changes — nothing to commit."
@@ -95,3 +102,4 @@ jobs:
                       --title "$COMMIT_MESSAGE" \
                       --body "Automated regeneration of theme card previews." \
                       -a "dgaponov" -a "vvtimofeev" 2>/dev/null || true
+                  gh pr merge update-theme-previews --auto --squash

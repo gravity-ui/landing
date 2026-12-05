@@ -20,7 +20,15 @@ jobs:
       matrix: ${{ steps.readmes.outputs.matrix }}
       pr: ${{ steps.prepare.outputs.pr }}
     steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
       - uses: actions/checkout@v4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -38,7 +46,7 @@ jobs:
           steps.readmes.outputs.matrix != '[]' &&
           github.ref_name == github.event.repository.default_branch
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           BASE: ${{ github.event.repository.default_branch }}
         run: |
           existing=$(gh pr list --base "$BASE" --limit 100 --json headRefName \
@@ -88,9 +96,16 @@ jobs:
           input="${SOURCE%.md}.translation-input.md"
           node scripts/component-catalog/translation-markdown.mjs protect "$SOURCE" "$input"
           echo "input=$input" >> "$GITHUB_OUTPUT"
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
       - name: Translate component README
         uses: dgaponov/gpt-translate@master
         with:
+          token: ${{ steps.app-token.outputs.token }}
           provider: openrouter
           apikey: ${{ secrets.OPENROUTER_API_KEY }}
           model: google/gemini-2.5-flash-lite
@@ -118,13 +133,21 @@ jobs:
       PR: ${{ needs.sync.outputs.pr }}
       RESULT: ${{ needs.translate.result }}
     steps:
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
+          private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
       - uses: actions/checkout@v4
         if: env.RESULT == 'success'
         with:
           ref: refs/pull/${{ needs.sync.outputs.pr }}/head
+          token: ${{ steps.app-token.outputs.token }}
       - name: Verify and publish the documentation draft
         if: env.RESULT == 'success'
         env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           PLAN: ${{ needs.sync.outputs.matrix }}
         run: |
           while IFS=$'\t' read -r source output; do
@@ -144,6 +167,7 @@ jobs:
             git push origin "HEAD:refs/heads/$branch"
           fi
           gh pr ready "$PR" --repo "$GITHUB_REPOSITORY"
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash
       - name: Close an incomplete documentation draft
         if: always() && (env.RESULT != 'success' || failure())
         run: gh pr close "$PR" --repo "$GITHUB_REPOSITORY"
