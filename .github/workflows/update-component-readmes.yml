@@ -96,16 +96,9 @@ jobs:
           input="${SOURCE%.md}.translation-input.md"
           node scripts/component-catalog/translation-markdown.mjs protect "$SOURCE" "$input"
           echo "input=$input" >> "$GITHUB_OUTPUT"
-      - name: Generate GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
-          private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
       - name: Translate component README
         uses: dgaponov/gpt-translate@master
         with:
-          token: ${{ steps.app-token.outputs.token }}
           provider: openrouter
           apikey: ${{ secrets.OPENROUTER_API_KEY }}
           model: google/gemini-2.5-flash-lite
@@ -159,13 +152,13 @@ jobs:
           if [ -f "$marker" ]; then
             git rm "$marker"
           fi
-          if ! git diff --cached --quiet; then
-            branch=$(gh pr view "$PR" --json headRefName --jq .headRefName)
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'docs: restore protected README blocks'
-            git push origin "HEAD:refs/heads/$branch"
-          fi
+          branch=$(gh pr view "$PR" --json headRefName --jq .headRefName)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # Always push once with the App token: translation commits use GITHUB_TOKEN
+          # and do not start CI, so this push runs CI on the final state of the PR.
+          git commit --allow-empty -m 'docs: restore protected README blocks'
+          git push origin "HEAD:refs/heads/$branch"
           gh pr ready "$PR" --repo "$GITHUB_REPOSITORY"
           gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash
       - name: Close an incomplete documentation draft
