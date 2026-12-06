@@ -123,16 +123,9 @@ jobs:
 
           echo "input_files=$LIBRARY_README" >> $GITHUB_OUTPUT
           echo "output_files=$OUTPUT_FILES" >> $GITHUB_OUTPUT
-      - name: Generate GitHub App token
-        id: app-token
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
-          private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
       - name: Run translations
         uses: dgaponov/gpt-translate@master
         with:
-          token: ${{ steps.app-token.outputs.token }}
           provider: 'openrouter'
           apikey: ${{ secrets.OPENROUTER_API_KEY }}
           model: 'google/gemini-2.5-flash-lite'
@@ -162,8 +155,19 @@ jobs:
         with:
           client-id: ${{ secrets.GRAVITY_UI_APP_CLIENT_ID }}
           private-key: ${{ secrets.GRAVITY_UI_APP_PRIVATE_KEY }}
-      - name: Enable auto-merge
+      - uses: actions/checkout@v4
+        with:
+          ref: update-packages-readme
+          token: ${{ steps.app-token.outputs.token }}
+      - name: Run CI on the final state and enable auto-merge
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           PR: ${{ needs.update-packages-readme.outputs.pr_number }}
-        run: gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash
+        run: |
+          # Translation commits use GITHUB_TOKEN and do not start CI;
+          # this App push runs CI once on the final state of the PR.
+          git config user.email ""
+          git config user.name "Update packages readme action"
+          git commit --allow-empty -m "chore: run checks on translated readme"
+          git push origin HEAD:update-packages-readme
+          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash
