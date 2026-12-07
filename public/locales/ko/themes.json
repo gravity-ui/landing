@@ -163,7 +163,7 @@
   "text_utility-color_base-generic-ultralight_description": "최소 대비 배경. 사용하지 않는 것이 좋습니다.",
   "text_utility-color_base-simple-hover_description": "투명 객체 호버 (밝은 배경 위에서 작동).",
   "text_utility-color_base-simple-hover-solid_description": "투명 객체 호버 (밝은 배경 위에서 작동).",
-  "text_utility-color_base-brand_description": "강조된 객체 배경.",
+  "text_utility-color_base-brand_description": "주요 브랜드 색상으로, 기본 버튼의 배경 등에 사용됩니다.",
   "text_utility-color_base-brand-hover_description": "브랜드 호버.",
   "text_utility-color_base-selection_description": "메뉴, 달력 등에서 선택된 객체 강조 표시.",
   "text_utility-color_base-selection-hover_description": "선택 호버.",

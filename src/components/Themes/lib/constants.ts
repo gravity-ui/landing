@@ -251,7 +251,7 @@ export const DEFAULT_ADVANCED_COLORS: AdvanceColors = {
     },
     'basic-palette': {
         'base-color': [
-            ...Object.entries(DEFAULT_GRAVITY_THEME.baseColors).map(([colorName, colorValue]) => ({
+            ...Object.entries(DEFAULT_PALETTE).map(([colorName, colorValue]) => ({
                 colorName,
                 ...colorValue,
             })),
@@ -261,11 +261,8 @@ export const DEFAULT_ADVANCED_COLORS: AdvanceColors = {
     'brand-summary': {
         'brand-palette': [
             getDefaultAdvancedColorValue('base-background'),
+            getDefaultAdvancedColorValue('base-brand'),
             getDefaultAdvancedColorValue('text-brand-contrast'),
-            {
-                colorName: 'brand',
-                ...DEFAULT_GRAVITY_THEME.baseColors.brand,
-            },
         ],
         'advanced-brand-palette': [
             getDefaultAdvancedColorValue('base-brand-hover'),

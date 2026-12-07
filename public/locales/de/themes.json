@@ -163,7 +163,7 @@
   "text_utility-color_base-generic-ultralight_description": "Hintergrund mit minimalem Kontrast. Nicht empfohlen zu verwenden.",
   "text_utility-color_base-simple-hover_description": "Hover für transparente Objekte (funktioniert über hellen Hintergründen).",
   "text_utility-color_base-simple-hover-solid_description": "Hover für transparente Objekte (funktioniert über hellen Hintergründen).",
-  "text_utility-color_base-brand_description": "Hintergrund für Akzentobjekte.",
+  "text_utility-color_base-brand_description": "Primäre Markenfarbe, etwa für den Hintergrund der primären Schaltfläche.",
   "text_utility-color_base-brand-hover_description": "Hover für Marke.",
   "text_utility-color_base-selection_description": "Hervorhebung ausgewählter Objekte in Menüs, Kalendern usw.",
   "text_utility-color_base-selection-hover_description": "Hover für Auswahl.",
