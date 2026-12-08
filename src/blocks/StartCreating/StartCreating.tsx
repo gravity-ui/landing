@@ -195,9 +195,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                             <div className={b('step')}>
                                 <div className={b('step-header')}>
                                     <h3 className={b('step-title')}>{ai.build.title}</h3>
-                                </div>
-                                <div className={b('example')}>
-                                    <div className={b('example-header')}>
+                                    <div className={b('example-navigation')} dir="ltr">
                                         <Button
                                             view="flat-secondary"
                                             size="s"
@@ -206,6 +204,9 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                         >
                                             <Icon data={ChevronLeft} size={16} />
                                         </Button>
+                                        <span className={b('example-counter')}>
+                                            {exampleIndex + 1}/{examplesCount}
+                                        </span>
                                         <Button
                                             view="flat-secondary"
                                             size="s"
@@ -214,10 +215,9 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                         >
                                             <Icon data={ChevronRight} size={16} />
                                         </Button>
-                                        <span className={b('example-counter')} dir="ltr">
-                                            {exampleIndex + 1}/{examplesCount}
-                                        </span>
                                     </div>
+                                </div>
+                                <div className={b('example')}>
                                     <TextArea
                                         aria-label={ai.build.title}
                                         size="l"
