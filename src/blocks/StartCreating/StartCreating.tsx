@@ -188,7 +188,6 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                         <div className={b('steps')}>
                             <div className={b('step')}>
                                 <div className={b('step-header')}>
-                                    <div className={b('step-number')}>1</div>
                                     <h3 className={b('step-title')}>{ai.install.title}</h3>
                                 </div>
                                 <p className={b('step-description')}>{ai.install.description}</p>
@@ -199,7 +198,6 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                             </div>
                             <div className={b('step')}>
                                 <div className={b('step-header')}>
-                                    <div className={b('step-number')}>2</div>
                                     <h3 className={b('step-title')}>{ai.build.title}</h3>
                                 </div>
                                 <div className={b('example')}>

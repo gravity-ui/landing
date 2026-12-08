@@ -111,21 +111,6 @@ $block: '.#{variables.$ns}start-creating';
         gap: 16px;
     }
 
-    &__step-number {
-        flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 44px;
-        height: 44px;
-        border: 1.5px solid rgba(255, 190, 92, 0.5);
-        border-radius: 50%;
-        color: var(--g-color-base-special);
-        font-size: 15px;
-        font-weight: var(--g-text-accent-font-weight);
-        line-height: 20px;
-    }
-
     &__step-title {
         margin: 0;
         font-size: 24px;
