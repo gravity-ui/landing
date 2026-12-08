@@ -116,7 +116,6 @@ export const getLanding = ({
                         t('home:start_creating_example_landing'),
                         t('home:start_creating_example_admin'),
                     ],
-                    label: t('home:start_creating_skill_activated'),
                 },
             },
             manual: {

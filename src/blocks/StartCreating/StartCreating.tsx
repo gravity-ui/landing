@@ -1,12 +1,6 @@
-import {
-    ArrowUpRightFromSquare,
-    ChevronLeft,
-    ChevronRight,
-    CircleCheck,
-    Code,
-} from '@gravity-ui/icons';
+import {ArrowUpRightFromSquare, ChevronLeft, ChevronRight, Code} from '@gravity-ui/icons';
 import {Animatable, AnimateBlock, YFMWrapper} from '@gravity-ui/page-constructor';
-import {Button, ClipboardButton, Icon, Link, Tab, TabList} from '@gravity-ui/uikit';
+import {Button, ClipboardButton, Icon, Link, Tab, TabList, TextArea} from '@gravity-ui/uikit';
 import {useTranslation} from 'next-i18next';
 import Prism from 'prismjs';
 import 'prismjs/components/prism-bash.js';
@@ -60,7 +54,6 @@ export type StartCreatingProps = Animatable & {
         build: {
             title: string;
             examples: string[];
-            label: string;
         };
     };
     manual: {
@@ -105,6 +98,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
     const cardRef = React.useRef<HTMLElement>(null);
     const [activeTab, setActiveTab] = React.useState<string>(AI_TAB);
     const [exampleIndex, setExampleIndex] = React.useState(0);
+    const [promptEdits, setPromptEdits] = React.useState<Record<string, string>>({});
 
     React.useEffect(() => {
         const scrollTo = () => {
@@ -153,6 +147,8 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
     };
 
     const examplesCount = ai.build.examples.length;
+    const example = ai.build.examples[exampleIndex];
+    const prompt = promptEdits[example] ?? example;
     const showPrevExample = () =>
         setExampleIndex((index) => (index - 1 + examplesCount) % examplesCount);
     const showNextExample = () => setExampleIndex((index) => (index + 1) % examplesCount);
@@ -218,39 +214,22 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                         >
                                             <Icon data={ChevronRight} size={16} />
                                         </Button>
-                                        <span className={b('example-counter')}>
-                                            {t('start_creating_example_counter', {
-                                                current: exampleIndex + 1,
-                                                total: examplesCount,
-                                            })}
+                                        <span className={b('example-counter')} dir="ltr">
+                                            {exampleIndex + 1}/{examplesCount}
                                         </span>
-                                        <ClipboardButton
-                                            text={ai.build.examples[exampleIndex]}
-                                            size="s"
-                                            onCopy={() =>
-                                                sendAnalyticsEvent(
-                                                    'prompt_copy',
-                                                    String(exampleIndex + 1),
-                                                )
-                                            }
-                                        />
                                     </div>
-                                    <div className={b('example-texts')} aria-live="polite">
-                                        {ai.build.examples.map((example, index) => (
-                                            <p
-                                                key={index}
-                                                className={b('example-text', {
-                                                    hidden: index !== exampleIndex,
-                                                })}
-                                            >
-                                                {example}
-                                            </p>
-                                        ))}
-                                    </div>
-                                    <div className={b('example-label')}>
-                                        <Icon data={CircleCheck} size={16} />
-                                        {ai.build.label}
-                                    </div>
+                                    <TextArea
+                                        aria-label={ai.build.title}
+                                        size="l"
+                                        minRows={3}
+                                        value={prompt}
+                                        onUpdate={(value) =>
+                                            setPromptEdits((edits) => ({
+                                                ...edits,
+                                                [example]: value,
+                                            }))
+                                        }
+                                    />
                                 </div>
                             </div>
                         </div>
