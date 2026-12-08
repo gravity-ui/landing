@@ -218,18 +218,23 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                     </div>
                                 </div>
                                 <div className={b('example')}>
-                                    <TextArea
-                                        aria-label={ai.build.title}
-                                        size="l"
-                                        minRows={3}
-                                        value={prompt}
-                                        onUpdate={(value) =>
-                                            setPromptEdits((edits) => ({
-                                                ...edits,
-                                                [example]: value,
-                                            }))
-                                        }
-                                    />
+                                    <div className={b('example-input')}>
+                                        <TextArea
+                                            controlProps={{
+                                                'aria-label': ai.build.title,
+                                            }}
+                                            view="clear"
+                                            size="xl"
+                                            minRows={3}
+                                            value={prompt}
+                                            onUpdate={(value) =>
+                                                setPromptEdits((edits) => ({
+                                                    ...edits,
+                                                    [example]: value,
+                                                }))
+                                            }
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </div>
