@@ -193,35 +193,6 @@ $block: '.#{variables.$ns}start-creating';
         color: var(--g-color-text-secondary);
     }
 
-    &__example-texts {
-        display: grid;
-    }
-
-    &__example-text {
-        grid-area: 1 / 1;
-        margin: 0;
-        font-size: 15px;
-        line-height: 20px;
-
-        &_hidden {
-            visibility: hidden;
-        }
-    }
-
-    &__example-label {
-        align-self: flex-start;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 5px 12px;
-        padding-inline-start: 8px;
-        border: 1px solid rgba(255, 190, 92, 0.5);
-        border-radius: 6px;
-        font-size: 13px;
-        line-height: 18px;
-        color: var(--g-color-base-special);
-    }
-
     &__manual {
         display: flex;
         flex-direction: column;
