@@ -1,5 +1,6 @@
 @use '~@gravity-ui/page-constructor/styles/styles.scss' as pcStyles;
 @use '~@gravity-ui/page-constructor/styles/variables.scss' as pcVariables;
+@use '~@gravity-ui/uikit/styles/mixins.scss' as uikitMixins;
 @use '../../variables.scss';
 
 $block: '.#{variables.$ns}start-creating';
@@ -116,6 +117,10 @@ $block: '.#{variables.$ns}start-creating';
         font-size: 24px;
         font-weight: var(--g-text-accent-font-weight);
         line-height: 32px;
+
+        @media (max-width: map-get(pcVariables.$gridBreakpoints, 'md') - 1) {
+            @include uikitMixins.text-header-1();
+        }
     }
 
     &__step-description {
