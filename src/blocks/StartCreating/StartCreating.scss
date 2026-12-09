@@ -174,13 +174,32 @@ $block: '.#{variables.$ns}start-creating';
     }
 
     &__example {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
         // The XL TextArea adds 11px of top padding, for a total of 20px above the text.
         padding: 9px 20px 20px;
         background: rgba(255, 255, 255, 0.05);
         border: 1px solid rgba(255, 255, 255, 0.2);
         border-radius: 12px;
+    }
+
+    &__example-content {
+        grid-area: 1 / 1;
+        display: flex;
+        flex-direction: column;
+
+        &_hidden {
+            visibility: hidden;
+        }
+    }
+
+    &__example-overlay {
+        grid-area: 1 / 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
     }
 
     &__example-footer {
