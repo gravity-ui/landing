@@ -30,6 +30,7 @@
     "start_creating_install_title": "安装 gravity-ui 技能",
     "start_creating_install_description": "提供包选择、最新 API、真实图标和令牌指南。让您的代理了解全部 gravity-ui 包及版本化文档。",
     "start_creating_build_title": "构建点什么",
+    "start_creating_try_playground": "在 Playground 中试用",
     "start_creating_example_prev": "上一个示例",
     "start_creating_example_next": "下一个示例",
     "start_creating_example_dashboard": "构建一个响应式用量仪表板：界面使用 @gravity-ui/uikit，所有图表使用 @gravity-ui/charts。",

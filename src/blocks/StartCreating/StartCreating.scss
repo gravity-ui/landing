@@ -176,14 +176,30 @@ $block: '.#{variables.$ns}start-creating';
     &__example {
         display: flex;
         flex-direction: column;
+        // The XL TextArea adds 11px of top padding, for a total of 20px above the text.
+        padding: 9px 20px 20px;
         background: rgba(255, 255, 255, 0.05);
         border: 1px solid rgba(255, 255, 255, 0.2);
         border-radius: 12px;
     }
 
-    &__example-input {
-        // The clear XL TextArea adds 11px of vertical padding.
-        margin: 9px 20px 0;
+    &__example-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+    }
+
+    &__example-credit {
+        align-self: flex-end;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--g-color-text-secondary);
+    }
+
+    &__example-action {
+        --g-button-border-radius: 10px;
     }
 
     &__example-navigation {
