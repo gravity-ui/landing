@@ -4,9 +4,9 @@ Stylelint configuration for Gravity UI projects.
 
 ## Requirements
 
-- Node.js >= 20.x
-- Stylelint 16.18.0
-- PostCSS 8.x
+- Node.js 24.15.0 or later in the 24.x line, or Node.js 26 and later
+- Stylelint 18.x
+- PostCSS 8.4.29 or later in the 8.x line
 
 ## Install
 

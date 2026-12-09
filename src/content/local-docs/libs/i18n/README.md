@@ -4,7 +4,8 @@ This repository contains common utilities, libraries, and plugins used for i18n 
 
 ## Useful Links
 
-- [Demo Project](./example/README.md)
+- [Demo Project](./examples/app/README.md)
+- [Library example: translations registered from outside](./examples/library/README.md)
 
 ## Libraries
 
