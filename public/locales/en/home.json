@@ -31,6 +31,8 @@
     "start_creating_install_description": "Add package selection, current APIs, real icons and token guidance. Point your agent to all gravity-ui packages and versioned documentation.",
     "start_creating_build_title": "Try our prompts",
     "start_creating_try_playground": "Try in playground",
+    "start_creating_open_playground": "Open playground",
+    "start_creating_playground_error": "Could not open the playground. Try again.",
     "start_creating_powered_by": "Powered by",
     "start_creating_example_prev": "Previous example",
     "start_creating_example_next": "Next example",

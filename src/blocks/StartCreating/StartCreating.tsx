@@ -18,7 +18,9 @@ import deepseekLogo from '../../assets/icons/deepseek-logo.svg';
 import opencodeLogo from '../../assets/icons/opencode-logo.svg';
 import sourcecraftLogo from '../../assets/icons/sourcecraft-logo.svg';
 import {CustomScrollbar} from '../../components/CustomScrollbar';
+import {openStackblitz} from '../../components/MDXRenderer/Sandbox/stackblitz';
 import {SCROLL_TO_TEMPLATES_EVENT} from '../../constants';
+import {PLAYGROUND_PROMPT_MAX_LENGTH} from '../../constants/playground';
 import {useIsMobile} from '../../hooks/useIsMobile';
 import {block, sendAnalyticsEvent} from '../../utils';
 import {CustomBlock} from '../constants';
@@ -110,6 +112,9 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
     const [promptText, setPromptText] = React.useState(
         ai.build.examples[INITIAL_EXAMPLE_INDEX] ?? '',
     );
+    const [isGenerating, setIsGenerating] = React.useState(false);
+    const [generatedCode, setGeneratedCode] = React.useState('');
+    const [hasGenerationError, setHasGenerationError] = React.useState(false);
 
     React.useEffect(() => {
         const scrollTo = () => {
@@ -157,6 +162,12 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
         sendAnalyticsEvent('tab_switch', tab);
     };
 
+    const updatePrompt = React.useCallback((value: string) => {
+        setPromptText(value);
+        setGeneratedCode('');
+        setHasGenerationError(false);
+    }, []);
+
     const {examples} = ai.build;
     const examplesCount = examples.length;
     const changeExample = React.useCallback(
@@ -164,9 +175,46 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
             const nextIndex = (exampleIndex + offset + examplesCount) % examplesCount;
 
             setExampleIndex(nextIndex);
-            setPromptText(examples[nextIndex] ?? '');
+            updatePrompt(examples[nextIndex] ?? '');
         },
-        [exampleIndex, examples, examplesCount],
+        [exampleIndex, examples, examplesCount, updatePrompt],
+    );
+
+    const handlePlaygroundClick = async () => {
+        if (isGenerating) {
+            return;
+        }
+
+        setHasGenerationError(false);
+
+        try {
+            if (generatedCode) {
+                openStackblitz(generatedCode);
+                return;
+            }
+
+            setIsGenerating(true);
+            const response = await fetch('/api/generate-playground', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({input: promptText}),
+            });
+            if (!response.ok) {
+                throw new Error('Playground generation failed');
+            }
+
+            const {code} = (await response.json()) as {code: string};
+            setGeneratedCode(code);
+            openStackblitz(code);
+        } catch {
+            setHasGenerationError(true);
+        } finally {
+            setIsGenerating(false);
+        }
+    };
+
+    const playgroundActionLabel = t(
+        generatedCode ? 'start_creating_open_playground' : 'start_creating_try_playground',
     );
 
     return (
@@ -215,6 +263,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                         <Button
                                             view="flat-secondary"
                                             size="s"
+                                            disabled={isGenerating}
                                             onClick={() => changeExample(-1)}
                                             aria-label={t('start_creating_example_prev')}
                                         >
@@ -226,6 +275,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                         <Button
                                             view="flat-secondary"
                                             size="s"
+                                            disabled={isGenerating}
                                             onClick={() => changeExample(1)}
                                             aria-label={t('start_creating_example_next')}
                                         >
@@ -237,12 +287,14 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                     <TextArea
                                         controlProps={{
                                             'aria-label': ai.build.title,
+                                            maxLength: PLAYGROUND_PROMPT_MAX_LENGTH,
                                         }}
                                         view="clear"
                                         size="xl"
                                         minRows={3}
+                                        disabled={isGenerating}
                                         value={promptText}
-                                        onUpdate={setPromptText}
+                                        onUpdate={updatePrompt}
                                     />
                                     <footer className={b('example-footer')}>
                                         <span className={b('example-credit')}>
@@ -257,13 +309,20 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                             className={b('example-action')}
                                             view="action"
                                             size="xl"
-                                            aria-disabled="true"
-                                            aria-label={t('start_creating_try_playground')}
+                                            disabled={!promptText.trim()}
+                                            loading={isGenerating}
+                                            onClick={handlePlaygroundClick}
+                                            aria-label={playgroundActionLabel}
                                         >
-                                            {!isMobile && t('start_creating_try_playground')}
+                                            {!isMobile && playgroundActionLabel}
                                             <Icon data={ArrowRight} size={16} />
                                         </Button>
                                     </footer>
+                                    {hasGenerationError && (
+                                        <p className={b('example-error')} role="alert">
+                                            {t('start_creating_playground_error')}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                         </div>

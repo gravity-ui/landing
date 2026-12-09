@@ -31,6 +31,8 @@
     "start_creating_install_description": "パッケージ選択、最新API、実際のアイコン、トークンのガイダンスを提供。エージェントにすべてのgravity-uiパッケージとバージョン管理されたドキュメントを参照させます。",
     "start_creating_build_title": "何かを作る",
     "start_creating_try_playground": "Playgroundで試す",
+    "start_creating_open_playground": "Playground を開く",
+    "start_creating_playground_error": "Playground を開けませんでした。もう一度お試しください。",
     "start_creating_powered_by": "使用技術：",
     "start_creating_example_prev": "前の例",
     "start_creating_example_next": "次の例",
