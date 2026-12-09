@@ -19,6 +19,7 @@ import opencodeLogo from '../../assets/icons/opencode-logo.svg';
 import sourcecraftLogo from '../../assets/icons/sourcecraft-logo.svg';
 import {CustomScrollbar} from '../../components/CustomScrollbar';
 import {SCROLL_TO_TEMPLATES_EVENT} from '../../constants';
+import {useIsMobile} from '../../hooks/useIsMobile';
 import {block, sendAnalyticsEvent} from '../../utils';
 import {CustomBlock} from '../constants';
 
@@ -100,6 +101,7 @@ const AiLogos: React.FC = () => (
 
 export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, title, ai, manual}) => {
     const {t} = useTranslation('home');
+    const isMobile = useIsMobile();
     const blockRef = React.useRef<HTMLDivElement>(null);
     const cardRef = React.useRef<HTMLElement>(null);
     const [activeTab, setActiveTab] = React.useState<string>(AI_TAB);
@@ -253,8 +255,9 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                             view="action"
                                             size="xl"
                                             aria-disabled="true"
+                                            aria-label={t('start_creating_try_playground')}
                                         >
-                                            {t('start_creating_try_playground')}
+                                            {!isMobile && t('start_creating_try_playground')}
                                             <Icon data={ArrowRight} size={16} />
                                         </Button>
                                     </footer>
