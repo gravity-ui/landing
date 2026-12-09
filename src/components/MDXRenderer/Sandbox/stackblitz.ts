@@ -135,7 +135,15 @@ const uikit8Peers: Record<string, Record<string, string>> = {
     },
 };
 
-function openStackblitz(source: string, uikit8 = false) {
+function openStackblitz({
+    source,
+    uikit8 = false,
+    extraStyles,
+}: {
+    source: string;
+    uikit8?: boolean;
+    extraStyles?: string;
+}) {
     const packageJson = {
         ...packageJsonBase,
         dependencies: {
@@ -157,7 +165,7 @@ function openStackblitz(source: string, uikit8 = false) {
                 'index.html': indexHtml.trim(),
                 'src/main.tsx': getMain(uikit8 ? 'Provider' : 'ThemeProvider').trim(),
                 'src/App.tsx': source.trim(),
-                'src/styles.css': styles.trim(),
+                'src/styles.css': [styles.trim(), extraStyles?.trim()].filter(Boolean).join('\n\n'),
                 'vite.config.ts': viteConfig.trim(),
             },
         },

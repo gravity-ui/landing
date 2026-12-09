@@ -30,7 +30,10 @@ import {CustomScrollbar} from '../../components/CustomScrollbar';
 import {openStackblitz} from '../../components/MDXRenderer/Sandbox/stackblitz';
 import {SCROLL_TO_TEMPLATES_EVENT} from '../../constants';
 import {PLAYGROUND_PROMPT_MAX_LENGTH} from '../../constants/playground';
-import type {PlaygroundExamplePresetId} from '../../constants/playground';
+import type {
+    PlaygroundExamplePresetId,
+    PlaygroundGenerationResult,
+} from '../../constants/playground';
 import {useIsMobile} from '../../hooks/useIsMobile';
 import {block, sendAnalyticsEvent} from '../../utils';
 import {CustomBlock} from '../constants';
@@ -124,7 +127,8 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
         ai.build.examples[INITIAL_EXAMPLE_INDEX]?.text ?? '',
     );
     const [isGenerating, setIsGenerating] = React.useState(false);
-    const [generatedCode, setGeneratedCode] = React.useState('');
+    const [generationResult, setGenerationResult] =
+        React.useState<PlaygroundGenerationResult | null>(null);
     const [hasGenerationError, setHasGenerationError] = React.useState(false);
 
     React.useEffect(() => {
@@ -175,7 +179,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
 
     const updatePrompt = React.useCallback((value: string) => {
         setPromptText(value);
-        setGeneratedCode('');
+        setGenerationResult(null);
         setHasGenerationError(false);
     }, []);
 
@@ -211,9 +215,9 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                 throw new Error('Playground generation failed');
             }
 
-            const {code} = (await response.json()) as {code: string};
-            setGeneratedCode(code);
-            openStackblitz(code);
+            const result = (await response.json()) as PlaygroundGenerationResult;
+            setGenerationResult(result);
+            openStackblitz({source: result.jsxCode, extraStyles: result.cssCode});
         } catch {
             setHasGenerationError(true);
         } finally {
@@ -222,9 +226,16 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
     };
 
     const handleOpenPlayground = () => {
+        if (!generationResult) {
+            return;
+        }
+
         setHasGenerationError(false);
         try {
-            openStackblitz(generatedCode);
+            openStackblitz({
+                source: generationResult.jsxCode,
+                extraStyles: generationResult.cssCode,
+            });
         } catch {
             setHasGenerationError(true);
         }
@@ -301,7 +312,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                 <div className={b('example')}>
                                     <div
                                         className={b('example-content', {
-                                            hidden: isGenerating || Boolean(generatedCode),
+                                            hidden: isGenerating || Boolean(generationResult),
                                         })}
                                     >
                                         <TextArea
@@ -344,7 +355,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                             <PlaygroundLoadingText />
                                         </div>
                                     )}
-                                    {generatedCode && (
+                                    {generationResult && (
                                         <div className={b('example-overlay')}>
                                             <Button
                                                 view="flat-action"
