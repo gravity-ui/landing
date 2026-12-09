@@ -206,6 +206,11 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
             setIsGenerating(true);
             const input = promptText.trim();
             const examplePresetId = examples.find(({text}) => text.trim() === input)?.id;
+            sendAnalyticsEvent(
+                examplePresetId
+                    ? 'playground_generate_example_prompt'
+                    : 'playground_generate_custom_prompt',
+            );
             const response = await fetch('/api/generate-playground', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
@@ -217,6 +222,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
 
             const result = (await response.json()) as PlaygroundGenerationResult;
             setGenerationResult(result);
+            sendAnalyticsEvent('playground_generation_completed');
             openStackblitz({source: result.jsxCode, extraStyles: result.cssCode});
         } catch {
             setHasGenerationError(true);
@@ -230,6 +236,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
             return;
         }
 
+        sendAnalyticsEvent('playground_reopen');
         setHasGenerationError(false);
         try {
             openStackblitz({
@@ -367,7 +374,10 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                             </Button>
                                             <Button
                                                 view="flat-secondary"
-                                                onClick={() => updatePrompt(promptText)}
+                                                onClick={() => {
+                                                    sendAnalyticsEvent('playground_edit_prompt');
+                                                    updatePrompt(promptText);
+                                                }}
                                             >
                                                 {t('start_creating_edit_prompt')}
                                             </Button>
