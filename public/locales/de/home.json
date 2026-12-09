@@ -30,6 +30,7 @@
     "start_creating_install_title": "Gravity-ui-Skill installieren",
     "start_creating_install_description": "Paketauswahl, aktuelle APIs, echte Icons und Token-Guidance. Verweist Ihren Agenten auf alle gravity-ui-Pakete und die versionierte Dokumentation.",
     "start_creating_build_title": "Etwas bauen",
+    "start_creating_try_playground": "Im Playground ausprobieren",
     "start_creating_example_prev": "Vorheriges Beispiel",
     "start_creating_example_next": "Nächstes Beispiel",
     "start_creating_example_dashboard": "Erstelle ein responsives Nutzungs-Dashboard: die Oberfläche mit @gravity-ui/uikit, alle Diagramme mit @gravity-ui/charts.",

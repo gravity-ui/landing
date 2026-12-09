@@ -1,4 +1,10 @@
-import {ArrowUpRightFromSquare, ChevronLeft, ChevronRight, Code} from '@gravity-ui/icons';
+import {
+    ArrowRight,
+    ArrowUpRightFromSquare,
+    ChevronLeft,
+    ChevronRight,
+    Code,
+} from '@gravity-ui/icons';
 import {Animatable, AnimateBlock, YFMWrapper} from '@gravity-ui/page-constructor';
 import {Button, ClipboardButton, Icon, Link, Tab, TabList, TextArea} from '@gravity-ui/uikit';
 import {useTranslation} from 'next-i18next';
@@ -218,23 +224,35 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                     </div>
                                 </div>
                                 <div className={b('example')}>
-                                    <div className={b('example-input')}>
-                                        <TextArea
-                                            controlProps={{
-                                                'aria-label': ai.build.title,
-                                            }}
-                                            view="clear"
+                                    <TextArea
+                                        controlProps={{
+                                            'aria-label': ai.build.title,
+                                        }}
+                                        view="clear"
+                                        size="xl"
+                                        minRows={3}
+                                        value={prompt}
+                                        onUpdate={(value) =>
+                                            setPromptEdits((edits) => ({
+                                                ...edits,
+                                                [example]: value,
+                                            }))
+                                        }
+                                    />
+                                    <footer className={b('example-footer')}>
+                                        <span className={b('example-credit')}>
+                                            Powered by Gravity
+                                        </span>
+                                        <Button
+                                            className={b('example-action')}
+                                            view="action"
                                             size="xl"
-                                            minRows={3}
-                                            value={prompt}
-                                            onUpdate={(value) =>
-                                                setPromptEdits((edits) => ({
-                                                    ...edits,
-                                                    [example]: value,
-                                                }))
-                                            }
-                                        />
-                                    </div>
+                                            aria-disabled="true"
+                                        >
+                                            {t('start_creating_try_playground')}
+                                            <Icon data={ArrowRight} size={16} />
+                                        </Button>
+                                    </footer>
                                 </div>
                             </div>
                         </div>
