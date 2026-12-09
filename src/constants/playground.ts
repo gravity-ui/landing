@@ -1,0 +1,1 @@
+export const PLAYGROUND_PROMPT_MAX_LENGTH = 200;

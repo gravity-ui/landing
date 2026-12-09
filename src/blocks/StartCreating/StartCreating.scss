@@ -211,6 +211,13 @@ $block: '.#{variables.$ns}start-creating';
         --g-button-border-radius: 10px;
     }
 
+    &__example-error {
+        @include uikitMixins.text-body-1();
+
+        margin: 8px 0 0;
+        color: var(--g-color-text-danger);
+    }
+
     &__example-navigation {
         flex-shrink: 0;
         display: flex;

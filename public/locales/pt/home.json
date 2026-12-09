@@ -31,6 +31,8 @@
     "start_creating_install_description": "Seleção de pacotes, APIs atuais, ícones reais e orientação sobre tokens. Direcione seu agente para todos os pacotes do gravity-ui e a documentação versionada.",
     "start_creating_build_title": "Crie algo",
     "start_creating_try_playground": "Experimentar no playground",
+    "start_creating_open_playground": "Abrir o playground",
+    "start_creating_playground_error": "Não foi possível abrir o playground. Tente novamente.",
     "start_creating_powered_by": "Com tecnologia de",
     "start_creating_example_prev": "Exemplo anterior",
     "start_creating_example_next": "Próximo exemplo",

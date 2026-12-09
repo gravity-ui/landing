@@ -1,0 +1,56 @@
+import type {NextApiRequest, NextApiResponse} from 'next';
+import OpenAI, {APIConnectionTimeoutError} from 'openai';
+
+import {PLAYGROUND_PROMPT_MAX_LENGTH} from '../../constants/playground';
+
+const AGENT_TIMEOUT_MS = 60_000;
+
+export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+    if (req.method !== 'POST') {
+        res.setHeader('Allow', 'POST');
+        return res.status(405).json({error: 'Method not allowed'});
+    }
+
+    const input = req.body?.input;
+    if (typeof input !== 'string' || !input.trim() || input.length > PLAYGROUND_PROMPT_MAX_LENGTH) {
+        return res.status(400).json({error: 'Invalid playground prompt'});
+    }
+
+    const {
+        AI_STUDIO_PLAYGROUND_AGENT_API_KEY: apiKey,
+        BASE_URL: baseURL,
+        AI_STUDIO_PLAYGROUND_AGENT_PROJECT_ID: projectId,
+        AI_STUDIO_PLAYGROUND_AGENT_ID: promptId,
+    } = process.env;
+
+    if (!apiKey || !baseURL || !projectId || !promptId) {
+        return res.status(503).json({error: 'Playground generation is not configured'});
+    }
+
+    try {
+        const client = new OpenAI({
+            apiKey,
+            baseURL,
+            defaultHeaders: {'OpenAI-Project': projectId},
+            timeout: AGENT_TIMEOUT_MS,
+            maxRetries: 0,
+        });
+        const response = await client.responses.create({
+            prompt: {id: promptId},
+            input: input.trim(),
+        });
+
+        const result = JSON.parse(response.output_text) as {code?: unknown} | null;
+        if (typeof result?.code !== 'string' || !result.code.trim()) {
+            return res.status(502).json({error: 'The agent did not return playground code'});
+        }
+
+        return res.status(200).json({code: result.code});
+    } catch (error) {
+        if (error instanceof APIConnectionTimeoutError) {
+            return res.status(504).json({error: 'The playground agent timed out'});
+        }
+
+        return res.status(502).json({error: 'Playground generation failed'});
+    }
+}

@@ -31,6 +31,8 @@
     "start_creating_install_description": "패키지 선택, 최신 API, 실제 아이콘 및 토큰 가이드를 제공합니다. 에이전트가 모든 gravity-ui 패키지와 버전별 문서를 참조하도록 안내합니다.",
     "start_creating_build_title": "무언가 만들기",
     "start_creating_try_playground": "플레이그라운드에서 사용해 보기",
+    "start_creating_open_playground": "플레이그라운드 열기",
+    "start_creating_playground_error": "플레이그라운드를 열 수 없습니다. 다시 시도해 주세요.",
     "start_creating_powered_by": "사용 기술:",
     "start_creating_example_prev": "이전 예시",
     "start_creating_example_next": "다음 예시",
