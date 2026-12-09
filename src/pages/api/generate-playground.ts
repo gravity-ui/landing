@@ -2,6 +2,7 @@ import type {NextApiRequest, NextApiResponse} from 'next';
 import OpenAI, {APIConnectionTimeoutError} from 'openai';
 
 import {PLAYGROUND_PROMPT_MAX_LENGTH} from '../../constants/playground';
+import {getPlaygroundExampleCode} from '../../data/playgroundExamples';
 
 const AGENT_TIMEOUT_MS = 60_000;
 
@@ -14,6 +15,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const input = req.body?.input;
     if (typeof input !== 'string' || !input.trim() || input.length > PLAYGROUND_PROMPT_MAX_LENGTH) {
         return res.status(400).json({error: 'Invalid playground prompt'});
+    }
+
+    const examplePresetCode = getPlaygroundExampleCode(req.body?.examplePresetId);
+    if (examplePresetCode) {
+        return res.status(200).json({code: examplePresetCode});
     }
 
     const {

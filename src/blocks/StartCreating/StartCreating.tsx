@@ -21,6 +21,7 @@ import {CustomScrollbar} from '../../components/CustomScrollbar';
 import {openStackblitz} from '../../components/MDXRenderer/Sandbox/stackblitz';
 import {SCROLL_TO_TEMPLATES_EVENT} from '../../constants';
 import {PLAYGROUND_PROMPT_MAX_LENGTH} from '../../constants/playground';
+import type {PlaygroundExamplePresetId} from '../../constants/playground';
 import {useIsMobile} from '../../hooks/useIsMobile';
 import {block, sendAnalyticsEvent} from '../../utils';
 import {CustomBlock} from '../constants';
@@ -62,7 +63,7 @@ export type StartCreatingProps = Animatable & {
         };
         build: {
             title: string;
-            examples: string[];
+            examples: {id: PlaygroundExamplePresetId; text: string}[];
         };
     };
     manual: {
@@ -110,7 +111,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
     const [activeTab, setActiveTab] = React.useState<string>(AI_TAB);
     const [exampleIndex, setExampleIndex] = React.useState(INITIAL_EXAMPLE_INDEX);
     const [promptText, setPromptText] = React.useState(
-        ai.build.examples[INITIAL_EXAMPLE_INDEX] ?? '',
+        ai.build.examples[INITIAL_EXAMPLE_INDEX]?.text ?? '',
     );
     const [isGenerating, setIsGenerating] = React.useState(false);
     const [generatedCode, setGeneratedCode] = React.useState('');
@@ -175,7 +176,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
             const nextIndex = (exampleIndex + offset + examplesCount) % examplesCount;
 
             setExampleIndex(nextIndex);
-            updatePrompt(examples[nextIndex] ?? '');
+            updatePrompt(examples[nextIndex]?.text ?? '');
         },
         [exampleIndex, examples, examplesCount, updatePrompt],
     );
@@ -194,10 +195,12 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
             }
 
             setIsGenerating(true);
+            const input = promptText.trim();
+            const examplePresetId = examples.find(({text}) => text.trim() === input)?.id;
             const response = await fetch('/api/generate-playground', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({input: promptText}),
+                body: JSON.stringify({input, examplePresetId}),
             });
             if (!response.ok) {
                 throw new Error('Playground generation failed');
