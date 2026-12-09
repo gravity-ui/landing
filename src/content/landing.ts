@@ -9,10 +9,22 @@ import githubIcon from '../assets/icons/github.svg';
 import rocketIcon from '../assets/icons/rocket.svg';
 import {CustomBlock} from '../blocks/constants';
 import {SCROLL_TO_TEMPLATES_EVENT} from '../constants';
+import {PLAYGROUND_EXAMPLE_PRESET_IDS} from '../constants/playground';
+import type {PlaygroundExamplePresetId} from '../constants/playground';
 import {sendAnalyticsEvent} from '../utils';
 
 // import {getRoadmapTasks} from './roadmap';
 import {CustomPageContent} from './types';
+
+function getPlaygroundExamples(t: TFunction) {
+    const EXAMPLE_PRESET_TEXT: Record<PlaygroundExamplePresetId, string> = {
+        dashboard: t('home:start_creating_example_dashboard'),
+        landing: t('home:start_creating_example_landing'),
+        admin: t('home:start_creating_example_admin'),
+    };
+
+    return PLAYGROUND_EXAMPLE_PRESET_IDS.map((id) => ({id, text: EXAMPLE_PRESET_TEXT[id]}));
+}
 
 export const getLanding = ({
     t,
@@ -111,11 +123,7 @@ export const getLanding = ({
                 },
                 build: {
                     title: t('home:start_creating_build_title'),
-                    examples: [
-                        t('home:start_creating_example_dashboard'),
-                        t('home:start_creating_example_landing'),
-                        t('home:start_creating_example_admin'),
-                    ],
+                    examples: getPlaygroundExamples(t),
                 },
             },
             manual: {

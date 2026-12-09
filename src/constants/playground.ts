@@ -1,1 +1,5 @@
 export const PLAYGROUND_PROMPT_MAX_LENGTH = 200;
+
+export const PLAYGROUND_EXAMPLE_PRESET_IDS = ['dashboard', 'landing', 'admin'] as const;
+
+export type PlaygroundExamplePresetId = (typeof PLAYGROUND_EXAMPLE_PRESET_IDS)[number];
