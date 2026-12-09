@@ -6,7 +6,16 @@ import {
     Code,
 } from '@gravity-ui/icons';
 import {Animatable, AnimateBlock, YFMWrapper} from '@gravity-ui/page-constructor';
-import {Button, ClipboardButton, Icon, Link, Tab, TabList, TextArea} from '@gravity-ui/uikit';
+import {
+    Button,
+    ClipboardButton,
+    Icon,
+    Link,
+    Loader,
+    Tab,
+    TabList,
+    TextArea,
+} from '@gravity-ui/uikit';
 import {useTranslation} from 'next-i18next';
 import Prism from 'prismjs';
 import 'prismjs/components/prism-bash.js';
@@ -27,6 +36,7 @@ import {block, sendAnalyticsEvent} from '../../utils';
 import {CustomBlock} from '../constants';
 
 import './StartCreating.scss';
+import {PlaygroundLoadingText} from './components/PlaygroundLoadingText/PlaygroundLoadingText';
 
 const b = block('start-creating');
 
@@ -189,11 +199,6 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
         setHasGenerationError(false);
 
         try {
-            if (generatedCode) {
-                openStackblitz(generatedCode);
-                return;
-            }
-
             setIsGenerating(true);
             const input = promptText.trim();
             const examplePresetId = examples.find(({text}) => text.trim() === input)?.id;
@@ -216,9 +221,16 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
         }
     };
 
-    const playgroundActionLabel = t(
-        generatedCode ? 'start_creating_open_playground' : 'start_creating_try_playground',
-    );
+    const handleOpenPlayground = () => {
+        setHasGenerationError(false);
+        try {
+            openStackblitz(generatedCode);
+        } catch {
+            setHasGenerationError(true);
+        }
+    };
+
+    const playgroundActionLabel = t('start_creating_try_playground');
 
     return (
         <React.Fragment>
@@ -287,40 +299,69 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                     </div>
                                 </div>
                                 <div className={b('example')}>
-                                    <TextArea
-                                        controlProps={{
-                                            'aria-label': ai.build.title,
-                                            maxLength: PLAYGROUND_PROMPT_MAX_LENGTH,
-                                        }}
-                                        view="clear"
-                                        size="xl"
-                                        minRows={3}
-                                        disabled={isGenerating}
-                                        value={promptText}
-                                        onUpdate={updatePrompt}
-                                    />
-                                    <footer className={b('example-footer')}>
-                                        <span className={b('example-credit')}>
-                                            {t('start_creating_powered_by')}
-                                            <span
-                                                className={b('example-credit-logo')}
-                                                role="img"
-                                                aria-label="Gravity UI"
-                                            />
-                                        </span>
-                                        <Button
-                                            className={b('example-action')}
-                                            view="action"
+                                    <div
+                                        className={b('example-content', {
+                                            hidden: isGenerating || Boolean(generatedCode),
+                                        })}
+                                    >
+                                        <TextArea
+                                            controlProps={{
+                                                'aria-label': ai.build.title,
+                                                maxLength: PLAYGROUND_PROMPT_MAX_LENGTH,
+                                            }}
+                                            view="clear"
                                             size="xl"
-                                            disabled={!promptText.trim()}
-                                            loading={isGenerating}
-                                            onClick={handlePlaygroundClick}
-                                            aria-label={playgroundActionLabel}
-                                        >
-                                            {!isMobile && playgroundActionLabel}
-                                            <Icon data={ArrowRight} size={16} />
-                                        </Button>
-                                    </footer>
+                                            minRows={3}
+                                            disabled={isGenerating}
+                                            value={promptText}
+                                            onUpdate={updatePrompt}
+                                        />
+                                        <footer className={b('example-footer')}>
+                                            <span className={b('example-credit')}>
+                                                {t('start_creating_powered_by')}
+                                                <span
+                                                    className={b('example-credit-logo')}
+                                                    role="img"
+                                                    aria-label="Gravity UI"
+                                                />
+                                            </span>
+                                            <Button
+                                                className={b('example-action')}
+                                                view="action"
+                                                size="xl"
+                                                disabled={!promptText.trim()}
+                                                onClick={handlePlaygroundClick}
+                                                aria-label={playgroundActionLabel}
+                                            >
+                                                {!isMobile && playgroundActionLabel}
+                                                <Icon data={ArrowRight} size={16} />
+                                            </Button>
+                                        </footer>
+                                    </div>
+                                    {isGenerating && (
+                                        <div className={b('example-overlay')}>
+                                            <Loader size="l" />
+                                            <PlaygroundLoadingText />
+                                        </div>
+                                    )}
+                                    {generatedCode && (
+                                        <div className={b('example-overlay')}>
+                                            <Button
+                                                view="flat-action"
+                                                size="xl"
+                                                onClick={handleOpenPlayground}
+                                            >
+                                                {t('start_creating_open_playground')}
+                                                <Icon data={ArrowUpRightFromSquare} size={16} />
+                                            </Button>
+                                            <Button
+                                                view="flat-secondary"
+                                                onClick={() => updatePrompt(promptText)}
+                                            >
+                                                {t('start_creating_edit_prompt')}
+                                            </Button>
+                                        </div>
+                                    )}
                                     {hasGenerationError && (
                                         <p className={b('example-error')} role="alert">
                                             {t('start_creating_playground_error')}
