@@ -1,15 +1,18 @@
-import type {PlaygroundExamplePresetId} from '../constants/playground';
+import type {PlaygroundExamplePresetId, PlaygroundGenerationResult} from '../constants/playground';
 
-// Paste the complete App.tsx for each example here. Empty entries use live generation.
-const examplePresetCode: Record<PlaygroundExamplePresetId, string> = {
-    dashboard: '',
-    landing: '',
-    admin: '',
+// Paste the complete App.tsx and any additional CSS here. Empty JSX uses live generation.
+const examplePresets: Record<PlaygroundExamplePresetId, PlaygroundGenerationResult> = {
+    dashboard: {jsxCode: '', cssCode: ''},
+    landing: {jsxCode: '', cssCode: ''},
+    admin: {jsxCode: '', cssCode: ''},
 };
 
-export function getPlaygroundExampleCode(id: unknown) {
-    if (typeof id === 'string' && Object.hasOwn(examplePresetCode, id)) {
-        return examplePresetCode[id as PlaygroundExamplePresetId].trim();
+export function getPlaygroundExamplePreset(
+    presetId: unknown,
+): PlaygroundGenerationResult | undefined {
+    if (typeof presetId === 'string' && Object.hasOwn(examplePresets, presetId)) {
+        const preset = examplePresets[presetId as PlaygroundExamplePresetId];
+        return preset.jsxCode.trim() ? preset : undefined;
     }
     return undefined;
 }

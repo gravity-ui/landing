@@ -2,7 +2,8 @@ import type {NextApiRequest, NextApiResponse} from 'next';
 import OpenAI, {APIConnectionTimeoutError} from 'openai';
 
 import {PLAYGROUND_PROMPT_MAX_LENGTH} from '../../constants/playground';
-import {getPlaygroundExampleCode} from '../../data/playgroundExamples';
+import type {PlaygroundGenerationResult} from '../../constants/playground';
+import {getPlaygroundExamplePreset} from '../../data/playgroundExamples';
 
 const AGENT_TIMEOUT_MS = 60_000;
 
@@ -17,9 +18,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return res.status(400).json({error: 'Invalid playground prompt'});
     }
 
-    const examplePresetCode = getPlaygroundExampleCode(req.body?.examplePresetId);
-    if (examplePresetCode) {
-        return res.status(200).json({code: examplePresetCode});
+    const examplePreset = getPlaygroundExamplePreset(req.body?.examplePresetId);
+    if (examplePreset) {
+        return res.status(200).json(examplePreset);
     }
 
     const {
@@ -46,12 +47,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             input: input.trim(),
         });
 
-        const result = JSON.parse(response.output_text) as {code?: unknown} | null;
-        if (typeof result?.code !== 'string' || !result.code.trim()) {
+        const result = JSON.parse(response.output_text) as Partial<
+            Record<'jsxCode' | 'cssCode', unknown>
+        > | null;
+        const jsxCode = result?.jsxCode;
+        const cssCode = result?.cssCode;
+        if (typeof jsxCode !== 'string' || !jsxCode.trim()) {
             return res.status(502).json({error: 'The agent did not return playground code'});
         }
 
-        return res.status(200).json({code: result.code});
+        const responseBody: PlaygroundGenerationResult = {
+            jsxCode,
+            cssCode: typeof cssCode === 'string' ? cssCode : undefined,
+        };
+        return res.status(200).json(responseBody);
     } catch (error) {
         if (error instanceof APIConnectionTimeoutError) {
             return res.status(504).json({error: 'The playground agent timed out'});
