@@ -7,4 +7,5 @@ export type PlaygroundExamplePresetId = (typeof PLAYGROUND_EXAMPLE_PRESET_IDS)[n
 export type PlaygroundGenerationResult = {
     jsxCode: string;
     cssCode?: string;
+    additionalDependencies?: Record<string, string>;
 };

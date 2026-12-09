@@ -6,6 +6,7 @@ import rootPackageJson from 'package.json';
 import {scope, uikit8Scope} from './constants';
 
 const {dependencies, devDependencies} = rootPackageJson;
+const GRAVITY_SCOPE = '@gravity-ui/';
 
 const packageJsonBase = {
     name: 'gravity-ui-live-editor',
@@ -139,16 +140,18 @@ function openStackblitz({
     source,
     uikit8 = false,
     extraStyles,
+    additionalDependencies,
 }: {
     source: string;
     uikit8?: boolean;
     extraStyles?: string;
+    additionalDependencies?: Record<string, string>;
 }) {
     const packageJson = {
         ...packageJsonBase,
         dependencies: {
             ...packageJsonBase.dependencies,
-            ...getExtraDependencies(source, uikit8),
+            ...getExtraDependencies({source, uikit8, additionalDependencies}),
             ...(uikit8 && {'@gravity-ui/uikit': uikit8Version}),
         },
     };
@@ -176,9 +179,16 @@ function openStackblitz({
     );
 }
 
-function getExtraDependencies(source: string, uikit8: boolean): Record<string, string> {
+function getExtraDependencies({
+    source,
+    uikit8,
+    additionalDependencies = {},
+}: {
+    source: string;
+    uikit8: boolean;
+    additionalDependencies?: Record<string, string>;
+}): Record<string, string> {
     const extra: Record<string, string> = {};
-
     for (const specifier of collectImportSpecifiers(source)) {
         if (uikit8) {
             Object.assign(extra, uikit8Peers[specifier]);
@@ -200,6 +210,16 @@ function getExtraDependencies(source: string, uikit8: boolean): Record<string, s
 
         if (isProjectDependency(packageName)) {
             extra[packageName] = dependencies[packageName];
+        }
+    }
+
+    for (const [name, version] of Object.entries(additionalDependencies)) {
+        if (
+            name.startsWith(GRAVITY_SCOPE) &&
+            isProjectDependency(name) &&
+            !Object.hasOwn(packageJsonBase.dependencies, name)
+        ) {
+            extra[name] = version;
         }
     }
 
