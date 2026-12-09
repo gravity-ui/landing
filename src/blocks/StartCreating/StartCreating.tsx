@@ -80,6 +80,7 @@ export type StartCreatingModel = StartCreatingProps & {
 
 const AI_TAB = 'ai';
 const MANUAL_TAB = 'manual';
+const INITIAL_EXAMPLE_INDEX = 0;
 
 const AI_LOGOS = [
     {name: 'SourceCraft', icon: sourcecraftLogo},
@@ -105,8 +106,10 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
     const blockRef = React.useRef<HTMLDivElement>(null);
     const cardRef = React.useRef<HTMLElement>(null);
     const [activeTab, setActiveTab] = React.useState<string>(AI_TAB);
-    const [exampleIndex, setExampleIndex] = React.useState(0);
-    const [promptEdits, setPromptEdits] = React.useState<Record<string, string>>({});
+    const [exampleIndex, setExampleIndex] = React.useState(INITIAL_EXAMPLE_INDEX);
+    const [promptText, setPromptText] = React.useState(
+        ai.build.examples[INITIAL_EXAMPLE_INDEX] ?? '',
+    );
 
     React.useEffect(() => {
         const scrollTo = () => {
@@ -154,12 +157,17 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
         sendAnalyticsEvent('tab_switch', tab);
     };
 
-    const examplesCount = ai.build.examples.length;
-    const example = ai.build.examples[exampleIndex];
-    const prompt = promptEdits[example] ?? example;
-    const showPrevExample = () =>
-        setExampleIndex((index) => (index - 1 + examplesCount) % examplesCount);
-    const showNextExample = () => setExampleIndex((index) => (index + 1) % examplesCount);
+    const {examples} = ai.build;
+    const examplesCount = examples.length;
+    const changeExample = React.useCallback(
+        (offset: number) => {
+            const nextIndex = (exampleIndex + offset + examplesCount) % examplesCount;
+
+            setExampleIndex(nextIndex);
+            setPromptText(examples[nextIndex] ?? '');
+        },
+        [exampleIndex, examples, examplesCount],
+    );
 
     return (
         <React.Fragment>
@@ -207,7 +215,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                         <Button
                                             view="flat-secondary"
                                             size="s"
-                                            onClick={showPrevExample}
+                                            onClick={() => changeExample(-1)}
                                             aria-label={t('start_creating_example_prev')}
                                         >
                                             <Icon data={ChevronLeft} size={16} />
@@ -218,7 +226,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                         <Button
                                             view="flat-secondary"
                                             size="s"
-                                            onClick={showNextExample}
+                                            onClick={() => changeExample(1)}
                                             aria-label={t('start_creating_example_next')}
                                         >
                                             <Icon data={ChevronRight} size={16} />
@@ -233,13 +241,8 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                         view="clear"
                                         size="xl"
                                         minRows={3}
-                                        value={prompt}
-                                        onUpdate={(value) =>
-                                            setPromptEdits((edits) => ({
-                                                ...edits,
-                                                [example]: value,
-                                            }))
-                                        }
+                                        value={promptText}
+                                        onUpdate={setPromptText}
                                     />
                                     <footer className={b('example-footer')}>
                                         <span className={b('example-credit')}>
