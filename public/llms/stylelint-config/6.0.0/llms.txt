@@ -1,4 +1,4 @@
-> Generated for `@gravity-ui/stylelint-config@4.0.1`
+> Generated for `@gravity-ui/stylelint-config@6.0.0`
 
 # Stylelint Config
 
@@ -19,9 +19,9 @@ Install these in the host project at a compatible version:
 
 | Package | Version range |
 | --- | --- |
-| `postcss` | `^8.0.0` |
+| `postcss` | `^8.4.29` |
 | `prettier` | `^3.0.0` |
-| `stylelint` | `^15.8.0` |
+| `stylelint` | `^18.0.0` |
 
 ## Usage
 
@@ -64,4 +64,4 @@ If you want to order properties in your css files, extend root config with the a
 
 ---
 
-> Docs for `@gravity-ui/stylelint-config@4.0.1`. Versioned at: `https://gravity-ui.com/llms/stylelint-config/4.0.1/llms.txt` (exact), `https://gravity-ui.com/llms/stylelint-config/4/llms.txt` (latest of major 4), `https://gravity-ui.com/llms/stylelint-config/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.
+> Docs for `@gravity-ui/stylelint-config@6.0.0`. Versioned at: `https://gravity-ui.com/llms/stylelint-config/6.0.0/llms.txt` (exact), `https://gravity-ui.com/llms/stylelint-config/6/llms.txt` (latest of major 6), `https://gravity-ui.com/llms/stylelint-config/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.
