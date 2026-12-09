@@ -31,6 +31,7 @@
     "start_creating_install_description": "패키지 선택, 최신 API, 실제 아이콘 및 토큰 가이드를 제공합니다. 에이전트가 모든 gravity-ui 패키지와 버전별 문서를 참조하도록 안내합니다.",
     "start_creating_build_title": "무언가 만들기",
     "start_creating_try_playground": "플레이그라운드에서 사용해 보기",
+    "start_creating_powered_by": "사용 기술:",
     "start_creating_example_prev": "이전 예시",
     "start_creating_example_next": "다음 예시",
     "start_creating_example_dashboard": "반응형 사용량 대시보드를 만들어 줘: 인터페이스는 @gravity-ui/uikit으로, 모든 차트는 @gravity-ui/charts로.",

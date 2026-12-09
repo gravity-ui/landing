@@ -241,7 +241,12 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                     />
                                     <footer className={b('example-footer')}>
                                         <span className={b('example-credit')}>
-                                            Powered by Gravity
+                                            {t('start_creating_powered_by')}
+                                            <span
+                                                className={b('example-credit-logo')}
+                                                role="img"
+                                                aria-label="Gravity UI"
+                                            />
                                         </span>
                                         <Button
                                             className={b('example-action')}

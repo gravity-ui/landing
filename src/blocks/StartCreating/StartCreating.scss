@@ -192,10 +192,19 @@ $block: '.#{variables.$ns}start-creating';
     }
 
     &__example-credit {
+        @include uikitMixins.text-body-1();
+
+        display: inline-flex;
+        align-items: center;
         align-self: flex-end;
-        font-size: 13px;
-        line-height: 18px;
-        color: var(--g-color-text-secondary);
+        gap: 6px;
+        color: #fff;
+    }
+
+    &__example-credit-logo {
+        height: 18px;
+        aspect-ratio: 151 / 32;
+        background: url('../../assets/logo.svg') center / contain no-repeat;
     }
 
     &__example-action {
