@@ -7,6 +7,16 @@ import {getPlaygroundExamplePreset} from '../../data/playgroundExamples';
 
 const AGENT_TIMEOUT_MS = 60_000;
 
+function getAdditionalDependencies(value: unknown): Record<string, string> | undefined {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return undefined;
+    }
+
+    return Object.fromEntries(
+        Object.entries(value).filter(([, version]) => typeof version === 'string'),
+    );
+}
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     if (req.method !== 'POST') {
         res.setHeader('Allow', 'POST');
@@ -48,7 +58,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         });
 
         const result = JSON.parse(response.output_text) as Partial<
-            Record<'jsxCode' | 'cssCode', unknown>
+            Record<keyof PlaygroundGenerationResult, unknown>
         > | null;
         const jsxCode = result?.jsxCode;
         const cssCode = result?.cssCode;
@@ -59,6 +69,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         const responseBody: PlaygroundGenerationResult = {
             jsxCode,
             cssCode: typeof cssCode === 'string' ? cssCode : undefined,
+            additionalDependencies: getAdditionalDependencies(result?.additionalDependencies),
         };
         return res.status(200).json(responseBody);
     } catch (error) {

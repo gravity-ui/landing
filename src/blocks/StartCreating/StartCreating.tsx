@@ -223,7 +223,11 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
             const result = (await response.json()) as PlaygroundGenerationResult;
             setGenerationResult(result);
             sendAnalyticsEvent('playground_generation_completed');
-            openStackblitz({source: result.jsxCode, extraStyles: result.cssCode});
+            openStackblitz({
+                source: result.jsxCode,
+                extraStyles: result.cssCode,
+                additionalDependencies: result.additionalDependencies,
+            });
         } catch {
             setHasGenerationError(true);
         } finally {
@@ -242,6 +246,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
             openStackblitz({
                 source: generationResult.jsxCode,
                 extraStyles: generationResult.cssCode,
+                additionalDependencies: generationResult.additionalDependencies,
             });
         } catch {
             setHasGenerationError(true);
