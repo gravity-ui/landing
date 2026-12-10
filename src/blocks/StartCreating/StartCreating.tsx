@@ -121,6 +121,13 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
     const isMobile = useIsMobile();
     const blockRef = React.useRef<HTMLDivElement>(null);
     const cardRef = React.useRef<HTMLElement>(null);
+    const promptControlRef = React.useRef<HTMLTextAreaElement>(null);
+    const focusPromptAfterEditRef = React.useRef(false);
+    const promptSelectionRef = React.useRef<{
+        start: number;
+        end: number;
+        direction: HTMLTextAreaElement['selectionDirection'];
+    } | null>(null);
     const [activeTab, setActiveTab] = React.useState<string>(AI_TAB);
     const [exampleIndex, setExampleIndex] = React.useState(INITIAL_EXAMPLE_INDEX);
     const [promptText, setPromptText] = React.useState(
@@ -130,6 +137,22 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
     const [generationResult, setGenerationResult] =
         React.useState<PlaygroundGenerationResult | null>(null);
     const [hasGenerationError, setHasGenerationError] = React.useState(false);
+
+    // The textarea is still hidden when "Edit prompt" is clicked, so it cannot receive focus yet.
+    React.useEffect(() => {
+        if (!generationResult && focusPromptAfterEditRef.current) {
+            focusPromptAfterEditRef.current = false;
+            const textarea = promptControlRef.current;
+            if (textarea) {
+                textarea.focus();
+                // Restore the caret or selection from before generation hid the textarea.
+                const selection = promptSelectionRef.current;
+                if (selection) {
+                    textarea.setSelectionRange(selection.start, selection.end, selection.direction);
+                }
+            }
+        }
+    }, [generationResult]);
 
     React.useEffect(() => {
         const scrollTo = () => {
@@ -201,6 +224,16 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
         }
 
         setHasGenerationError(false);
+
+        const textarea = promptControlRef.current;
+        // Save the caret or selection so "Edit prompt" can restore it after generation.
+        promptSelectionRef.current = textarea
+            ? {
+                  start: textarea.selectionStart,
+                  end: textarea.selectionEnd,
+                  direction: textarea.selectionDirection,
+              }
+            : null;
 
         try {
             setIsGenerating(true);
@@ -328,6 +361,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                         })}
                                     >
                                         <TextArea
+                                            controlRef={promptControlRef}
                                             controlProps={{
                                                 'aria-label': ai.build.title,
                                                 maxLength: PLAYGROUND_PROMPT_MAX_LENGTH,
@@ -381,6 +415,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                                 view="flat-secondary"
                                                 onClick={() => {
                                                     sendAnalyticsEvent('playground_edit_prompt');
+                                                    focusPromptAfterEditRef.current = true;
                                                     updatePrompt(promptText);
                                                 }}
                                             >
