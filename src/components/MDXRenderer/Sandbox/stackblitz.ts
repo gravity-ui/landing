@@ -6,7 +6,17 @@ import rootPackageJson from 'package.json';
 import {scope, uikit8Scope} from './constants';
 
 const {dependencies, devDependencies} = rootPackageJson;
-const GRAVITY_SCOPE = '@gravity-ui/';
+const playgroundDependencyVersions: Record<
+    'uikit7' | 'uikit8',
+    Readonly<Record<string, string>>
+> = {
+    uikit7: {
+        '@gravity-ui/charts': dependencies['@gravity-ui/charts'],
+    },
+    uikit8: {
+        '@gravity-ui/charts': '^2',
+    },
+};
 
 const packageJsonBase = {
     name: 'gravity-ui-live-editor',
@@ -140,18 +150,18 @@ function openStackblitz({
     source,
     uikit8 = false,
     extraStyles,
-    additionalDependencies,
+    includePlaygroundDependencies = false,
 }: {
     source: string;
     uikit8?: boolean;
     extraStyles?: string;
-    additionalDependencies?: Record<string, string>;
+    includePlaygroundDependencies?: boolean;
 }) {
     const packageJson = {
         ...packageJsonBase,
         dependencies: {
             ...packageJsonBase.dependencies,
-            ...getExtraDependencies({source, uikit8, additionalDependencies}),
+            ...getExtraDependencies({source, uikit8, includePlaygroundDependencies}),
             ...(uikit8 && {'@gravity-ui/uikit': uikit8Version}),
         },
     };
@@ -182,13 +192,14 @@ function openStackblitz({
 function getExtraDependencies({
     source,
     uikit8,
-    additionalDependencies = {},
+    includePlaygroundDependencies,
 }: {
     source: string;
     uikit8: boolean;
-    additionalDependencies?: Record<string, string>;
+    includePlaygroundDependencies: boolean;
 }): Record<string, string> {
     const extra: Record<string, string> = {};
+    const playgroundVersions = playgroundDependencyVersions[uikit8 ? 'uikit8' : 'uikit7'];
     for (const specifier of collectImportSpecifiers(source)) {
         if (uikit8) {
             Object.assign(extra, uikit8Peers[specifier]);
@@ -196,6 +207,11 @@ function getExtraDependencies({
         const packageName = getPackageName(specifier);
 
         if (!packageName || packageName in packageJsonBase.dependencies) {
+            continue;
+        }
+
+        if (includePlaygroundDependencies && Object.hasOwn(playgroundVersions, packageName)) {
+            extra[packageName] = playgroundVersions[packageName];
             continue;
         }
 
@@ -210,16 +226,6 @@ function getExtraDependencies({
 
         if (isProjectDependency(packageName)) {
             extra[packageName] = dependencies[packageName];
-        }
-    }
-
-    for (const [name, version] of Object.entries(additionalDependencies)) {
-        if (
-            name.startsWith(GRAVITY_SCOPE) &&
-            isProjectDependency(name) &&
-            !Object.hasOwn(packageJsonBase.dependencies, name)
-        ) {
-            extra[name] = version;
         }
     }
 

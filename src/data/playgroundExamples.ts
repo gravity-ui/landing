@@ -42,7 +42,6 @@ const layoutStyles = `
 
 const examplePresets: Record<PlaygroundExamplePresetId, PlaygroundGenerationResult> = {
     dashboard: {
-        additionalDependencies: {'@gravity-ui/charts': '^1.34.1'},
         jsxCode: `
 import {useState} from 'react';
 import {Chart, type ChartData} from '@gravity-ui/charts';
