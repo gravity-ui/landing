@@ -35,7 +35,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
     const {
         AI_STUDIO_PLAYGROUND_AGENT_API_KEY: apiKey,
-        BASE_URL: baseURL,
+        AI_STUDIO_PLAYGROUND_AGENT_BASE_URL: baseURL,
         AI_STUDIO_PLAYGROUND_AGENT_PROJECT_ID: projectId,
         AI_STUDIO_PLAYGROUND_AGENT_ID: promptId,
     } = process.env;
