@@ -1,8 +1,4 @@
-<!--GITHUB_BLOCK-->
-
-# Tooltip
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_0_END
 
 Uma dica de texto simples que usa seu nó filho como âncora. Este componente aceita apenas conteúdo de texto e pode ser uma excelente
 alternativa ao atributo `title` do navegador, com seu pequeno tamanho e longo atraso de exibição.
@@ -12,8 +8,8 @@ alternativa ao atributo `title` do navegador, com seu pequeno tamanho e longo at
 ```tsx
 import {Tooltip} from '@gravity-ui/uikit';
 
-<Tooltip content="Content">
-  <div tabIndex={0}>Anchor</div>
+<Tooltip content="Conteúdo">
+  <div tabIndex={0}>Âncora</div>
 </Tooltip>;
 ```
 
@@ -27,14 +23,14 @@ Alternativamente, você pode passar uma função como filho para fornecer `ref` 
 ```tsx
 import {Tooltip} from '@gravity-ui/uikit';
 
-<Tooltip content="Content">
+<Tooltip content="Conteúdo">
   {(props, ref) => <MyCustomButton buttonProps={props} buttonRef={ref} />}
 </Tooltip>;
 ```
 
 ## Estado Controlado
 
-Por padrão, o `Tooltip` abre e fecha ao pairar sobre a âncora. Você pode alterar esse comportamento para definir manualmente o estado aberto.
+Por padrão, o `Tooltip` abre e fecha ao passar o mouse sobre a âncora. Você pode alterar esse comportamento para definir manualmente o estado aberto.
 Passe seu estado para a prop `open` e altere-o a partir do callback `onOpenChange`.
 O callback `onOpenChange` tem a seguinte assinatura: `(open: boolean, event?: Event, reason: 'hover' | 'focus') => void`.
 
@@ -42,6 +38,21 @@ O callback `onOpenChange` tem a seguinte assinatura: `(open: boolean, event?: Ev
 
 O `Tooltip` aceita a propriedade `role`, que altera como ele deve agir em termos de acessibilidade.
 A role `tooltip` deve ser usada quando a âncora tem seu próprio texto e a role `label` caso contrário (por exemplo, em um botão de ícone).
+
+## Grupo de Atraso
+
+Todas as dicas de ferramentas renderizadas sob o `Provider` compartilham o atraso de abertura. A primeira dica de ferramenta paga seu próprio `openDelay`,
+então um movimento acidental do mouse ainda não abre nada. Enquanto o grupo está aquecido — uma dica de ferramenta está aberta ou foi fechada
+há menos de `skipDelay` — a próxima dica de ferramenta com o mouse sobre ela abre instantaneamente, e não mais do que uma dica de ferramenta está aberta por vez. Isso é adequado para barras de ferramentas e linhas de botões de ícone, onde esperar pelo atraso em cada botão parece lento.
+A abertura por foco é instantânea com ou sem um grupo, então o teclado não é afetado.
+
+`skipDelay` (300 ms por padrão) é configurado com `defaultProps` do `Provider`:
+
+```tsx
+import {Provider} from '@gravity-ui/uikit';
+
+<Provider defaultProps={{TooltipDelayGroup: {skipDelay: 500}}}>{/* ... */}</Provider>;
+```
 
 ## Propriedades
 
@@ -61,7 +72,7 @@ A role `tooltip` deve ser usada quando a âncora tem seu próprio texto e a role
 | placement     | Posição do `Tooltip` em relação ao seu âncora                                                 | [`PopupPlacement`](../Popup/README.md#placement) |    `bottom`     |
 | qa            | Atributo HTML `data-qa`, usado para testes                                                    |                     `string`                     |                |
 | rest          | Quanto tempo em ms o cursor deve permanecer parado antes de abrir.                             |                     `number`                     |      `0`       |
-| role          | O papel que o `Tooltip` utiliza                                                               |              `"tooltip"` `"label"`               |   `"tooltip"`   |
+| role          | O papel que o `Tooltip` usa                                                                   |              `"tooltip"` `"label"`               |   `"tooltip"`   |
 | strategy      | O tipo de propriedade de posicionamento CSS a ser usada.                                      |                `absolute` `fixed`                |   `absolute`    |
 | style         | Atributo HTML `style`                                                                         |              `React.CSSProperties`               |                |
 | trigger       | Tipo de evento que deve acionar a abertura. O valor padrão `all` refere-se a `hover` e `focus`. |                `"all"` `"focus"`                 |     `"all"`     |
