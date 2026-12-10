@@ -226,7 +226,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
             openStackblitz({
                 source: result.jsxCode,
                 extraStyles: result.cssCode,
-                additionalDependencies: result.additionalDependencies,
+                includePlaygroundDependencies: true,
             });
         } catch {
             setHasGenerationError(true);
@@ -246,7 +246,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
             openStackblitz({
                 source: generationResult.jsxCode,
                 extraStyles: generationResult.cssCode,
-                additionalDependencies: generationResult.additionalDependencies,
+                includePlaygroundDependencies: true,
             });
         } catch {
             setHasGenerationError(true);
