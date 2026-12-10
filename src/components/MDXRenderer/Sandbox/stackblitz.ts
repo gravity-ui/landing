@@ -6,6 +6,8 @@ import rootPackageJson from 'package.json';
 import {scope, uikit8Scope} from './constants';
 
 const {dependencies, devDependencies} = rootPackageJson;
+
+// TODO: Add other supported packages and verify their compatibility with each UIKit major version.
 const playgroundDependencyVersions: Record<
     'uikit7' | 'uikit8',
     Readonly<Record<string, string>>
