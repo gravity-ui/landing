@@ -167,7 +167,16 @@ export default function App() {
                     ))}
                 </div>
             </section>
-            <Dialog open={selectedPlan !== null} onClose={() => setSelectedPlan(null)} size="s">
+            <Dialog
+                open={selectedPlan !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setSelectedPlan(null);
+                    }
+                }}
+                maxWidth="s"
+                fullWidth
+            >
                 <Dialog.Header caption={selectedPlan ?? ''} />
                 <Dialog.Body>
                     <Text>{plans.find(({name}) => name === selectedPlan)?.detail}</Text>
@@ -203,7 +212,8 @@ export default function App() {
     admin: {
         jsxCode: `
 import {useState} from 'react';
-import {Card, Label, Table, Text, TextInput, type TableColumnConfig} from '@gravity-ui/uikit';
+import {Card, Label, Text, TextInput} from '@gravity-ui/uikit';
+import {Table, type TableColumnConfig} from '@gravity-ui/uikit/legacy';
 
 const orders = [
     {id: '#1042', customer: 'Mia Chen', date: 'Nov 14', total: '$128.00', status: 'Paid'},

@@ -259,6 +259,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
             openStackblitz({
                 source: result.jsxCode,
                 extraStyles: result.cssCode,
+                uikit8: true,
                 includePlaygroundDependencies: true,
             });
         } catch {
@@ -279,6 +280,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
             openStackblitz({
                 source: generationResult.jsxCode,
                 extraStyles: generationResult.cssCode,
+                uikit8: true,
                 includePlaygroundDependencies: true,
             });
         } catch {
