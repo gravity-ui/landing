@@ -6,6 +6,12 @@ import type {PlaygroundGenerationResult} from '../../constants/playground';
 import {getPlaygroundExamplePreset} from '../../data/playgroundExamples';
 
 const AGENT_TIMEOUT_MS = 60_000;
+const OUTPUT_LOG_PREVIEW_LENGTH = 200;
+
+function getAgentOutputPreview(output: string): string {
+    // Keep enough of the response to identify common format errors without logging the entire output.
+    return output.slice(0, OUTPUT_LOG_PREVIEW_LENGTH);
+}
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
     if (req.method !== 'POST') {
@@ -31,6 +37,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     } = process.env;
 
     if (!apiKey || !baseURL || !projectId || !promptId) {
+        // eslint-disable-next-line no-console
+        console.error('Playground generation is not configured', {
+            hasApiKey: Boolean(apiKey),
+            hasBaseURL: Boolean(baseURL),
+            hasProjectId: Boolean(projectId),
+            hasPromptId: Boolean(promptId),
+        });
         return res.status(503).json({error: 'Playground generation is not configured'});
     }
 
@@ -47,12 +60,31 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             input: input.trim(),
         });
 
-        const result = JSON.parse(response.output_text) as Partial<
-            Record<keyof PlaygroundGenerationResult, unknown>
-        > | null;
+        let result: Partial<Record<keyof PlaygroundGenerationResult, unknown>> | null;
+        try {
+            result = JSON.parse(response.output_text);
+        } catch (error) {
+            // eslint-disable-next-line no-console
+            console.error('Failed to parse playground agent output:', error, {
+                outputPreview: getAgentOutputPreview(response.output_text),
+            });
+            return res.status(502).json({error: 'Playground generation failed'});
+        }
+
         const jsxCode = result?.jsxCode;
         const cssCode = result?.cssCode;
         if (typeof jsxCode !== 'string' || !jsxCode.trim()) {
+            // eslint-disable-next-line no-console
+            console.error('The playground agent did not return valid jsxCode');
+            return res.status(502).json({error: 'The agent did not return playground code'});
+        }
+
+        // The agent can return "PLACEHOLDER" as jsxCode, but it does not produce a runnable playground.
+        if (jsxCode.trim() === 'PLACEHOLDER') {
+            // eslint-disable-next-line no-console
+            console.error('The playground agent returned PLACEHOLDER instead of jsxCode', {
+                outputPreview: getAgentOutputPreview(response.output_text),
+            });
             return res.status(502).json({error: 'The agent did not return playground code'});
         }
 
@@ -62,6 +94,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         };
         return res.status(200).json(responseBody);
     } catch (error) {
+        // eslint-disable-next-line no-console
+        console.error('Error in playground generation API:', error);
+
         if (error instanceof APIConnectionTimeoutError) {
             return res.status(504).json({error: 'The playground agent timed out'});
         }
