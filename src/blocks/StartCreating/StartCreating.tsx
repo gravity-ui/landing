@@ -239,16 +239,23 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
             setIsGenerating(true);
             const input = promptText.trim();
             const examplePresetId = examples.find(({text}) => text.trim() === input)?.id;
-            sendAnalyticsEvent(
-                examplePresetId
-                    ? 'playground_generate_example_prompt'
-                    : 'playground_generate_custom_prompt',
-            );
-            const response = await fetch('/api/generate-playground', {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({input, examplePresetId}),
-            });
+            let response: Response;
+            if (examplePresetId) {
+                sendAnalyticsEvent('playground_generate_example_prompt');
+                response = await fetch('/api/playground-preset', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({examplePresetId}),
+                });
+            } else {
+                sendAnalyticsEvent('playground_generate_custom_prompt');
+                response = await fetch('/api/generate-playground', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({input}),
+                });
+            }
+
             if (!response.ok) {
                 throw new Error('Playground generation failed');
             }

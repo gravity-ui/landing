@@ -3,7 +3,6 @@ import OpenAI, {APIConnectionTimeoutError} from 'openai';
 
 import {PLAYGROUND_PROMPT_MAX_LENGTH} from '../../constants/playground';
 import type {PlaygroundGenerationResult} from '../../constants/playground';
-import {getPlaygroundExamplePreset} from '../../data/playgroundExamples';
 
 const AGENT_TIMEOUT_MS = 60_000;
 const OUTPUT_LOG_PREVIEW_LENGTH = 200;
@@ -22,11 +21,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const input = req.body?.input;
     if (typeof input !== 'string' || !input.trim() || input.length > PLAYGROUND_PROMPT_MAX_LENGTH) {
         return res.status(400).json({error: 'Invalid playground prompt'});
-    }
-
-    const examplePreset = getPlaygroundExamplePreset(req.body?.examplePresetId);
-    if (examplePreset) {
-        return res.status(200).json(examplePreset);
     }
 
     const {
