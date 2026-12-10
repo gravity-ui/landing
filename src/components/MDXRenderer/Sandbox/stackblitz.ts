@@ -3,7 +3,7 @@ import prettierConfig from '@gravity-ui/prettier-config';
 import sdk from '@stackblitz/sdk';
 import rootPackageJson from 'package.json';
 
-import {scope, uikit8Scope} from './constants';
+import {scopePackages, uikit8ScopePackages} from './scope-packages';
 
 const {dependencies, devDependencies} = rootPackageJson;
 
@@ -202,6 +202,9 @@ function getExtraDependencies({
 }): Record<string, string> {
     const extra: Record<string, string> = {};
     const playgroundVersions = playgroundDependencyVersions[uikit8 ? 'uikit8' : 'uikit7'];
+    const scopePackageNames = Object.values(
+        uikit8 ? {...scopePackages, ...uikit8ScopePackages} : scopePackages,
+    );
     for (const specifier of collectImportSpecifiers(source)) {
         if (uikit8) {
             Object.assign(extra, uikit8Peers[specifier]);
@@ -217,7 +220,6 @@ function getExtraDependencies({
             continue;
         }
 
-        const scopePackageNames = Object.keys((uikit8 ? uikit8Scope : scope).import);
         const inScope = scopePackageNames.some(
             (s) => specifier === s || specifier.startsWith(`${s}/`),
         );

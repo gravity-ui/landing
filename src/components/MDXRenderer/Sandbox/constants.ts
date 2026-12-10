@@ -12,26 +12,28 @@ import * as HelloPangeaDnd from '@hello-pangea/dnd';
 import React from 'react';
 import type {Scope, Theme} from 'react-live-runner';
 
+import {scopePackages, uikit8ScopePackages} from './scope-packages';
+
 export const scope = {
     import: {
-        react: React,
-        '@gravity-ui/uikit': UIKit,
-        '@gravity-ui/date-components': DateComponents,
-        '@gravity-ui/navigation': Navigation,
-        '@gravity-ui/components': Components,
-        '@gravity-ui/page-constructor': PageConstructor,
-        '@gravity-ui/icons': Icons,
+        [scopePackages.react]: React,
+        [scopePackages.uikit]: UIKit,
+        [scopePackages.dateComponents]: DateComponents,
+        [scopePackages.navigation]: Navigation,
+        [scopePackages.components]: Components,
+        [scopePackages.pageConstructor]: PageConstructor,
+        [scopePackages.icons]: Icons,
     },
 } as const satisfies Scope;
 
 export const uikit8Scope = {
     import: {
         ...scope.import,
-        '@gravity-ui/uikit': UIKit8,
-        '@gravity-ui/uikit/hello-pangea-dnd': UIKit8Dnd,
-        '@gravity-ui/uikit/legacy': UIKit8Legacy,
-        '@gravity-ui/uikit/virtualizer': UIKit8Virtualizer,
-        '@hello-pangea/dnd': HelloPangeaDnd,
+        [scopePackages.uikit]: UIKit8,
+        [uikit8ScopePackages.uikitHelloPangeaDnd]: UIKit8Dnd,
+        [uikit8ScopePackages.uikitLegacy]: UIKit8Legacy,
+        [uikit8ScopePackages.uikitVirtualizer]: UIKit8Virtualizer,
+        [uikit8ScopePackages.helloPangeaDnd]: HelloPangeaDnd,
     },
 } as const satisfies Scope;
 
