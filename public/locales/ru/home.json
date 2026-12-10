@@ -40,6 +40,7 @@
     "start_creating_playground_preview": "Готовим превью",
     "start_creating_edit_prompt": "Редактировать промпт",
     "start_creating_playground_error": "Что-то пошло не так. Упростите промпт или попробуйте еще раз.",
+    "start_creating_playground_rate_limit": "Слишком много запросов. Попробуйте чуть позже.",
     "start_creating_powered_by": "На базе",
     "start_creating_example_prev": "Предыдущий пример",
     "start_creating_example_next": "Следующий пример",

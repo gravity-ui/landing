@@ -40,6 +40,7 @@
     "start_creating_playground_preview": "准备预览",
     "start_creating_edit_prompt": "编辑提示词",
     "start_creating_playground_error": "出了点问题。请简化提示词或重试。",
+    "start_creating_playground_rate_limit": "请求过于频繁，请稍后再试。",
     "start_creating_powered_by": "技术支持：",
     "start_creating_example_prev": "上一个示例",
     "start_creating_example_next": "下一个示例",
