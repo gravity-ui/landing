@@ -40,6 +40,7 @@
     "start_creating_playground_preview": "Vorschau wird vorbereitet",
     "start_creating_edit_prompt": "Prompt bearbeiten",
     "start_creating_playground_error": "Etwas ist schiefgelaufen. Vereinfache den Prompt oder versuche es erneut.",
+    "start_creating_playground_rate_limit": "Zu viele Anfragen. Versuche es in Kürze erneut.",
     "start_creating_powered_by": "Unterstützt von",
     "start_creating_example_prev": "Vorheriges Beispiel",
     "start_creating_example_next": "Nächstes Beispiel",

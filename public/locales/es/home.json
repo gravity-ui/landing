@@ -40,6 +40,7 @@
     "start_creating_playground_preview": "Preparando la vista previa",
     "start_creating_edit_prompt": "Editar el prompt",
     "start_creating_playground_error": "Algo salió mal. Simplifica el prompt o inténtalo de nuevo.",
+    "start_creating_playground_rate_limit": "Demasiadas solicitudes. Inténtalo de nuevo en unos momentos.",
     "start_creating_powered_by": "Con tecnología de",
     "start_creating_example_prev": "Ejemplo anterior",
     "start_creating_example_next": "Siguiente ejemplo",

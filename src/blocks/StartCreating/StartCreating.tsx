@@ -136,7 +136,9 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
     const [isGenerating, setIsGenerating] = React.useState(false);
     const [generationResult, setGenerationResult] =
         React.useState<PlaygroundGenerationResult | null>(null);
-    const [hasGenerationError, setHasGenerationError] = React.useState(false);
+    const [generationError, setGenerationError] = React.useState<
+        'start_creating_playground_error' | 'start_creating_playground_rate_limit' | null
+    >(null);
 
     // The textarea is still hidden when "Edit prompt" is clicked, so it cannot receive focus yet.
     React.useEffect(() => {
@@ -203,7 +205,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
     const updatePrompt = React.useCallback((value: string) => {
         setPromptText(value);
         setGenerationResult(null);
-        setHasGenerationError(false);
+        setGenerationError(null);
     }, []);
 
     const {examples} = ai.build;
@@ -223,7 +225,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
             return;
         }
 
-        setHasGenerationError(false);
+        setGenerationError(null);
 
         const textarea = promptControlRef.current;
         // Save the caret or selection so "Edit prompt" can restore it after generation.
@@ -256,6 +258,11 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                 });
             }
 
+            if (response.status === 429) {
+                setGenerationError('start_creating_playground_rate_limit');
+                return;
+            }
+
             if (!response.ok) {
                 throw new Error('Playground generation failed');
             }
@@ -270,7 +277,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                 includePlaygroundDependencies: true,
             });
         } catch {
-            setHasGenerationError(true);
+            setGenerationError('start_creating_playground_error');
         } finally {
             setIsGenerating(false);
         }
@@ -282,7 +289,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
         }
 
         sendAnalyticsEvent('playground_reopen');
-        setHasGenerationError(false);
+        setGenerationError(null);
         try {
             openStackblitz({
                 source: generationResult.jsxCode,
@@ -291,7 +298,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                 includePlaygroundDependencies: true,
             });
         } catch {
-            setHasGenerationError(true);
+            setGenerationError('start_creating_playground_error');
         }
     };
 
@@ -432,9 +439,9 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                             </Button>
                                         </div>
                                     )}
-                                    {hasGenerationError && (
+                                    {generationError && (
                                         <p className={b('example-error')} role="alert">
-                                            {t('start_creating_playground_error')}
+                                            {t(generationError)}
                                         </p>
                                     )}
                                 </div>

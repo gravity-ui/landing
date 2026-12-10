@@ -40,6 +40,7 @@
     "start_creating_playground_preview": "プレビューを準備中",
     "start_creating_edit_prompt": "プロンプトを編集",
     "start_creating_playground_error": "問題が発生しました。プロンプトを簡潔にするか、もう一度お試しください。",
+    "start_creating_playground_rate_limit": "リクエストが多すぎます。しばらくしてからもう一度お試しください。",
     "start_creating_powered_by": "使用技術：",
     "start_creating_example_prev": "前の例",
     "start_creating_example_next": "次の例",
