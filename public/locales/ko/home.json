@@ -41,7 +41,6 @@
     "start_creating_edit_prompt": "프롬프트 수정",
     "start_creating_playground_error": "문제가 발생했습니다. 프롬프트를 간단하게 작성하거나 다시 시도해 주세요.",
     "start_creating_playground_rate_limit": "요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
-    "start_creating_powered_by": "사용 기술:",
     "start_creating_example_prev": "이전 예시",
     "start_creating_example_next": "다음 예시",
     "start_creating_example_dashboard": "반응형 사용량 대시보드를 만들어 줘: 인터페이스는 @gravity-ui/uikit으로, 모든 차트는 @gravity-ui/charts로.",

@@ -41,7 +41,6 @@
     "start_creating_edit_prompt": "Edit prompt",
     "start_creating_playground_error": "Something went wrong. Simplify your prompt or try again.",
     "start_creating_playground_rate_limit": "Too many requests. Please try again in a moment.",
-    "start_creating_powered_by": "Powered by",
     "start_creating_example_prev": "Previous example",
     "start_creating_example_next": "Next example",
     "start_creating_example_dashboard": "Build a responsive usage dashboard: the UI on @gravity-ui/uikit, all charts on @gravity-ui/charts.",
