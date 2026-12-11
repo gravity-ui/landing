@@ -97,6 +97,7 @@ export type StartCreatingModel = StartCreatingProps & {
 const AI_TAB = 'ai';
 const MANUAL_TAB = 'manual';
 const INITIAL_EXAMPLE_INDEX = 0;
+const PLAYGROUND_POWERED_BY = 'Powered by';
 
 const AI_LOGOS = [
     {name: 'SourceCraft', icon: sourcecraftLogo},
@@ -391,7 +392,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                                         />
                                         <footer className={b('example-footer')}>
                                             <span className={b('example-credit')}>
-                                                {t('start_creating_powered_by')}
+                                                {PLAYGROUND_POWERED_BY}
                                                 <span
                                                     className={b('example-credit-logo')}
                                                     role="img"
