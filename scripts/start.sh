@@ -9,6 +9,8 @@ export PATH=$PATH:$HOME/yandex-cloud/bin
 
 SECRET_ID="e6q2afdufj7scuv328to"
 OPENAI_SECRET_ID="e6qu1j3jn6msvmv7lqj6"
+# Set the Playground agent Lockbox secret ID before deploying.
+AI_STUDIO_PLAYGROUND_AGENT_SECRET_ID=""
 
 GITHUB_APP_ID=$(yc lockbox payload get --id $SECRET_ID --key app_id)
 GITHUB_APP_INSTALLATION_ID=$(yc lockbox payload get --id $SECRET_ID --key installation_id)
@@ -26,6 +28,19 @@ export OPENAI_MODEL
 export OPENAI_BASE_URL
 export OPENAI_PROMPT_ID
 export TRANSFORMERS_CACHE_DIR=/app/.model-cache
+
+if [ -n "${AI_STUDIO_PLAYGROUND_AGENT_SECRET_ID:-}" ] &&
+    AI_STUDIO_PLAYGROUND_AGENT_BASE_URL=$(yc lockbox payload get --id "$AI_STUDIO_PLAYGROUND_AGENT_SECRET_ID" --key ai_studio_playground_agent_base_url) &&
+    AI_STUDIO_PLAYGROUND_AGENT_API_KEY=$(yc lockbox payload get --id "$AI_STUDIO_PLAYGROUND_AGENT_SECRET_ID" --key ai_studio_playground_agent_api_key) &&
+    AI_STUDIO_PLAYGROUND_AGENT_PROJECT_ID=$(yc lockbox payload get --id "$AI_STUDIO_PLAYGROUND_AGENT_SECRET_ID" --key ai_studio_playground_agent_project_id) &&
+    AI_STUDIO_PLAYGROUND_AGENT_ID=$(yc lockbox payload get --id "$AI_STUDIO_PLAYGROUND_AGENT_SECRET_ID" --key ai_studio_playground_agent_id); then
+    export AI_STUDIO_PLAYGROUND_AGENT_BASE_URL
+    export AI_STUDIO_PLAYGROUND_AGENT_API_KEY
+    export AI_STUDIO_PLAYGROUND_AGENT_PROJECT_ID
+    export AI_STUDIO_PLAYGROUND_AGENT_ID
+else
+    echo "Playground agent configuration is unavailable; starting server without custom playground generation." >&2
+fi
 
 echo "Starting server..."
 exec node server.js

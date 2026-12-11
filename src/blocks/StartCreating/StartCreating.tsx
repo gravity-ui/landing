@@ -1,12 +1,21 @@
 import {
+    ArrowRight,
     ArrowUpRightFromSquare,
     ChevronLeft,
     ChevronRight,
-    CircleCheck,
     Code,
 } from '@gravity-ui/icons';
 import {Animatable, AnimateBlock, YFMWrapper} from '@gravity-ui/page-constructor';
-import {Button, ClipboardButton, Icon, Link, Tab, TabList} from '@gravity-ui/uikit';
+import {
+    Button,
+    ClipboardButton,
+    Icon,
+    Link,
+    Loader,
+    Tab,
+    TabList,
+    TextArea,
+} from '@gravity-ui/uikit';
 import {useTranslation} from 'next-i18next';
 import Prism from 'prismjs';
 import 'prismjs/components/prism-bash.js';
@@ -18,11 +27,19 @@ import deepseekLogo from '../../assets/icons/deepseek-logo.svg';
 import opencodeLogo from '../../assets/icons/opencode-logo.svg';
 import sourcecraftLogo from '../../assets/icons/sourcecraft-logo.svg';
 import {CustomScrollbar} from '../../components/CustomScrollbar';
+import {openStackblitz} from '../../components/MDXRenderer/Sandbox/stackblitz';
 import {SCROLL_TO_TEMPLATES_EVENT} from '../../constants';
+import {PLAYGROUND_PROMPT_MAX_LENGTH} from '../../constants/playground';
+import type {
+    PlaygroundExamplePresetId,
+    PlaygroundGenerationResult,
+} from '../../constants/playground';
+import {useIsMobile} from '../../hooks/useIsMobile';
 import {block, sendAnalyticsEvent} from '../../utils';
 import {CustomBlock} from '../constants';
 
 import './StartCreating.scss';
+import {PlaygroundLoadingText} from './components/PlaygroundLoadingText/PlaygroundLoadingText';
 
 const b = block('start-creating');
 
@@ -59,8 +76,7 @@ export type StartCreatingProps = Animatable & {
         };
         build: {
             title: string;
-            examples: string[];
-            label: string;
+            examples: {id: PlaygroundExamplePresetId; text: string}[];
         };
     };
     manual: {
@@ -80,6 +96,8 @@ export type StartCreatingModel = StartCreatingProps & {
 
 const AI_TAB = 'ai';
 const MANUAL_TAB = 'manual';
+const INITIAL_EXAMPLE_INDEX = 0;
+const PLAYGROUND_POWERED_BY = 'Powered by';
 
 const AI_LOGOS = [
     {name: 'SourceCraft', icon: sourcecraftLogo},
@@ -101,10 +119,43 @@ const AiLogos: React.FC = () => (
 
 export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, title, ai, manual}) => {
     const {t} = useTranslation('home');
+    const isMobile = useIsMobile();
     const blockRef = React.useRef<HTMLDivElement>(null);
     const cardRef = React.useRef<HTMLElement>(null);
+    const promptControlRef = React.useRef<HTMLTextAreaElement>(null);
+    const focusPromptAfterEditRef = React.useRef(false);
+    const promptSelectionRef = React.useRef<{
+        start: number;
+        end: number;
+        direction: HTMLTextAreaElement['selectionDirection'];
+    } | null>(null);
     const [activeTab, setActiveTab] = React.useState<string>(AI_TAB);
-    const [exampleIndex, setExampleIndex] = React.useState(0);
+    const [exampleIndex, setExampleIndex] = React.useState(INITIAL_EXAMPLE_INDEX);
+    const [promptText, setPromptText] = React.useState(
+        ai.build.examples[INITIAL_EXAMPLE_INDEX]?.text ?? '',
+    );
+    const [isGenerating, setIsGenerating] = React.useState(false);
+    const [generationResult, setGenerationResult] =
+        React.useState<PlaygroundGenerationResult | null>(null);
+    const [generationError, setGenerationError] = React.useState<
+        'start_creating_playground_error' | 'start_creating_playground_rate_limit' | null
+    >(null);
+
+    // The textarea is still hidden when "Edit prompt" is clicked, so it cannot receive focus yet.
+    React.useEffect(() => {
+        if (!generationResult && focusPromptAfterEditRef.current) {
+            focusPromptAfterEditRef.current = false;
+            const textarea = promptControlRef.current;
+            if (textarea) {
+                textarea.focus();
+                // Restore the caret or selection from before generation hid the textarea.
+                const selection = promptSelectionRef.current;
+                if (selection) {
+                    textarea.setSelectionRange(selection.start, selection.end, selection.direction);
+                }
+            }
+        }
+    }, [generationResult]);
 
     React.useEffect(() => {
         const scrollTo = () => {
@@ -152,10 +203,107 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
         sendAnalyticsEvent('tab_switch', tab);
     };
 
-    const examplesCount = ai.build.examples.length;
-    const showPrevExample = () =>
-        setExampleIndex((index) => (index - 1 + examplesCount) % examplesCount);
-    const showNextExample = () => setExampleIndex((index) => (index + 1) % examplesCount);
+    const updatePrompt = React.useCallback((value: string) => {
+        setPromptText(value);
+        setGenerationResult(null);
+        setGenerationError(null);
+    }, []);
+
+    const {examples} = ai.build;
+    const examplesCount = examples.length;
+    const changeExample = React.useCallback(
+        (offset: number) => {
+            const nextIndex = (exampleIndex + offset + examplesCount) % examplesCount;
+
+            setExampleIndex(nextIndex);
+            updatePrompt(examples[nextIndex]?.text ?? '');
+        },
+        [exampleIndex, examples, examplesCount, updatePrompt],
+    );
+
+    const handlePlaygroundClick = async () => {
+        if (isGenerating) {
+            return;
+        }
+
+        setGenerationError(null);
+
+        const textarea = promptControlRef.current;
+        // Save the caret or selection so "Edit prompt" can restore it after generation.
+        promptSelectionRef.current = textarea
+            ? {
+                  start: textarea.selectionStart,
+                  end: textarea.selectionEnd,
+                  direction: textarea.selectionDirection,
+              }
+            : null;
+
+        try {
+            setIsGenerating(true);
+            const input = promptText.trim();
+            const examplePresetId = examples.find(({text}) => text.trim() === input)?.id;
+            let response: Response;
+            if (examplePresetId) {
+                sendAnalyticsEvent('playground_generate_example_prompt');
+                response = await fetch('/api/playground-preset', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({examplePresetId}),
+                });
+            } else {
+                sendAnalyticsEvent('playground_generate_custom_prompt');
+                response = await fetch('/api/generate-playground', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({input}),
+                });
+            }
+
+            if (response.status === 429) {
+                setGenerationError('start_creating_playground_rate_limit');
+                return;
+            }
+
+            if (!response.ok) {
+                throw new Error('Playground generation failed');
+            }
+
+            const result = (await response.json()) as PlaygroundGenerationResult;
+            setGenerationResult(result);
+            sendAnalyticsEvent('playground_generation_completed');
+            openStackblitz({
+                source: result.jsxCode,
+                extraStyles: result.cssCode,
+                uikit8: true,
+                includePlaygroundDependencies: true,
+            });
+        } catch {
+            setGenerationError('start_creating_playground_error');
+        } finally {
+            setIsGenerating(false);
+        }
+    };
+
+    const handleOpenPlayground = () => {
+        if (!generationResult) {
+            return;
+        }
+
+        sendAnalyticsEvent('playground_reopen');
+        setGenerationError(null);
+        try {
+            openStackblitz({
+                source: generationResult.jsxCode,
+                extraStyles: generationResult.cssCode,
+                uikit8: true,
+                includePlaygroundDependencies: true,
+            });
+        } catch {
+            setGenerationError('start_creating_playground_error');
+        }
+    };
+
+    const playgroundActionLabel = t('start_creating_try_playground');
 
     return (
         <React.Fragment>
@@ -188,7 +336,6 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                         <div className={b('steps')}>
                             <div className={b('step')}>
                                 <div className={b('step-header')}>
-                                    <div className={b('step-number')}>1</div>
                                     <h3 className={b('step-title')}>{ai.install.title}</h3>
                                 </div>
                                 <p className={b('step-description')}>{ai.install.description}</p>
@@ -199,60 +346,105 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
                             </div>
                             <div className={b('step')}>
                                 <div className={b('step-header')}>
-                                    <div className={b('step-number')}>2</div>
                                     <h3 className={b('step-title')}>{ai.build.title}</h3>
-                                </div>
-                                <div className={b('example')}>
-                                    <div className={b('example-header')}>
+                                    <div className={b('example-navigation')} dir="ltr">
                                         <Button
                                             view="flat-secondary"
                                             size="s"
-                                            onClick={showPrevExample}
+                                            disabled={isGenerating}
+                                            onClick={() => changeExample(-1)}
                                             aria-label={t('start_creating_example_prev')}
                                         >
                                             <Icon data={ChevronLeft} size={16} />
                                         </Button>
+                                        <span className={b('example-counter')}>
+                                            {exampleIndex + 1}/{examplesCount}
+                                        </span>
                                         <Button
                                             view="flat-secondary"
                                             size="s"
-                                            onClick={showNextExample}
+                                            disabled={isGenerating}
+                                            onClick={() => changeExample(1)}
                                             aria-label={t('start_creating_example_next')}
                                         >
                                             <Icon data={ChevronRight} size={16} />
                                         </Button>
-                                        <span className={b('example-counter')}>
-                                            {t('start_creating_example_counter', {
-                                                current: exampleIndex + 1,
-                                                total: examplesCount,
-                                            })}
-                                        </span>
-                                        <ClipboardButton
-                                            text={ai.build.examples[exampleIndex]}
-                                            size="s"
-                                            onCopy={() =>
-                                                sendAnalyticsEvent(
-                                                    'prompt_copy',
-                                                    String(exampleIndex + 1),
-                                                )
-                                            }
+                                    </div>
+                                </div>
+                                <div className={b('example')}>
+                                    <div
+                                        className={b('example-content', {
+                                            hidden: isGenerating || Boolean(generationResult),
+                                        })}
+                                    >
+                                        <TextArea
+                                            controlRef={promptControlRef}
+                                            controlProps={{
+                                                'aria-label': ai.build.title,
+                                                maxLength: PLAYGROUND_PROMPT_MAX_LENGTH,
+                                            }}
+                                            view="clear"
+                                            size="xl"
+                                            minRows={3}
+                                            disabled={isGenerating}
+                                            value={promptText}
+                                            onUpdate={updatePrompt}
                                         />
-                                    </div>
-                                    <div className={b('example-texts')} aria-live="polite">
-                                        {ai.build.examples.map((example, index) => (
-                                            <p
-                                                key={index}
-                                                className={b('example-text', {
-                                                    hidden: index !== exampleIndex,
-                                                })}
+                                        <footer className={b('example-footer')}>
+                                            <span className={b('example-credit')}>
+                                                {PLAYGROUND_POWERED_BY}
+                                                <span
+                                                    className={b('example-credit-logo')}
+                                                    role="img"
+                                                    aria-label="Gravity UI"
+                                                />
+                                            </span>
+                                            <Button
+                                                className={b('example-action')}
+                                                view="action"
+                                                size="xl"
+                                                disabled={!promptText.trim()}
+                                                onClick={handlePlaygroundClick}
+                                                aria-label={playgroundActionLabel}
                                             >
-                                                {example}
-                                            </p>
-                                        ))}
+                                                {!isMobile && playgroundActionLabel}
+                                                <Icon data={ArrowRight} size={16} />
+                                            </Button>
+                                        </footer>
                                     </div>
-                                    <div className={b('example-label')}>
-                                        <Icon data={CircleCheck} size={16} />
-                                        {ai.build.label}
-                                    </div>
+                                    {isGenerating && (
+                                        <div className={b('example-overlay')}>
+                                            <Loader size="l" />
+                                            <PlaygroundLoadingText />
+                                        </div>
+                                    )}
+                                    {generationResult && (
+                                        <div className={b('example-overlay')}>
+                                            <Button
+                                                view="flat-action"
+                                                size="xl"
+                                                onClick={handleOpenPlayground}
+                                            >
+                                                {t('start_creating_open_playground')}
+                                                <Icon data={ArrowUpRightFromSquare} size={16} />
+                                            </Button>
+                                            <Button
+                                                view="flat-secondary"
+                                                onClick={() => {
+                                                    sendAnalyticsEvent('playground_edit_prompt');
+                                                    focusPromptAfterEditRef.current = true;
+                                                    updatePrompt(promptText);
+                                                }}
+                                            >
+                                                {t('start_creating_edit_prompt')}
+                                            </Button>
+                                        </div>
+                                    )}
+                                    {generationError && (
+                                        <p className={b('example-error')} role="alert">
+                                            {t(generationError)}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
                         </div>
