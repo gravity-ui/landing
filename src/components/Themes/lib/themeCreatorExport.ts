@@ -1,5 +1,8 @@
-import {DEFAULT_THEME, generateCSS, generateJSON} from '@gravity-ui/uikit-themer';
+import {generateCSS} from '@gravity-ui/themes/css';
+import {SubmissionValidationError, normalizeThemePayload} from '@gravity-ui/themes/validation';
+import {DEFAULT_THEME, generateJSON, isThemizedValueWithReference} from '@gravity-ui/uikit-themer';
 import type {JsonTheme} from '@gravity-ui/uikit-themer';
+import chroma from 'chroma-js';
 import {compressToEncodedURIComponent} from 'lz-string';
 
 import {createFontImportsForExport} from './themeCreatorUtils';
@@ -43,6 +46,39 @@ type ExportThemeParams = {
     customRootClassName?: string;
 };
 
+function refreshReferencedColorLiterals(json: JsonTheme) {
+    let resolved: JsonTheme;
+    try {
+        resolved = normalizeThemePayload(json);
+    } catch (error) {
+        // Drafts with unresolved references must remain editable and exportable.
+        if (error instanceof SubmissionValidationError) {
+            return;
+        }
+        throw error;
+    }
+
+    for (const [key, entry] of Object.entries(json)) {
+        const current = resolved[key];
+        if (!isThemizedValueWithReference(entry) || !isThemizedValueWithReference(current)) {
+            continue;
+        }
+        for (const mode of ['light', 'dark'] as const) {
+            const leaf = entry[mode];
+            const target = current[mode];
+            // Keep conflicting references stored in the value visible to submission validation.
+            if (
+                leaf.ref &&
+                target.ref &&
+                chroma.valid(leaf.value) &&
+                (leaf.value !== target.value || leaf.ref !== target.ref)
+            ) {
+                entry[mode] = {...leaf, value: target.value, ref: target.ref};
+            }
+        }
+    }
+}
+
 export function exportTheme({
     themeState,
     format = 'css',
@@ -57,6 +93,7 @@ export function exportTheme({
             forPreview,
             libraries: ['illustrations'],
         });
+        refreshReferencedColorLiterals(json);
         return JSON.stringify(json, null, 2);
     }
 
