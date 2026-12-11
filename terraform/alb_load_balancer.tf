@@ -32,6 +32,10 @@ resource "yandex_alb_virtual_host" "landing_virtual_host" {
 
   authority = ["gravity-ui.com"]
 
+  route_options {
+    security_profile_id = yandex_sws_security_profile.landing.id
+  }
+
   route {
     name = "landing-route"
     http_route {
