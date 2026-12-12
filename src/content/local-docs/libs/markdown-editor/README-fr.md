@@ -10,7 +10,7 @@ MarkdownEditor est un outil puissant pour travailler avec Markdown, qui combine 
 
 - Prise en charge de la syntaxe Markdown de base et de [YFM](https://ydocs.tech).
 - Extensibilité grâce à l'utilisation des moteurs ProseMirror et CodeMirror.
-- La possibilité de travailler en modes WYSIWYG et Markup pour une flexibilité maximale.
+- Possibilité de travailler en modes WYSIWYG et Markup pour une flexibilité maximale.
 
 ## Installation
 
@@ -20,11 +20,11 @@ npm install @gravity-ui/markdown-editor
 
 ### Dépendances requises
 
-Veuillez noter que pour commencer à utiliser le package, votre projet doit également avoir installé les éléments suivants : `@diplodoc/transform`, `react`, `react-dom`, `@gravity-ui/uikit`, `@gravity-ui/components` et quelques autres. Consultez la section `peerDependencies` de `package.json` pour des informations précises.
+Veuillez noter que pour commencer à utiliser le package, votre projet doit également avoir installé les éléments suivants : `@diplodoc/transform`, `@diplodoc/color-extension@^2.0.0`, `@diplodoc/notes-extension@^1.0.0`, `react`, `react-dom`, `@gravity-ui/uikit`, `@gravity-ui/components`, `@hello-pangea/dnd`, `@tanstack/react-virtual`, `react-virtualized-auto-sizer`, `react-window` et quelques autres. Consultez la section `peerDependencies` de `package.json` pour des informations précises.
 
 ## Démarrage
 
-L'éditeur Markdown est fourni sous forme de hook React pour créer une instance de l'éditeur et d'un composant pour le rendu de la vue.
+L'éditeur Markdown est fourni sous forme de hook React pour créer une instance de l'éditeur et un composant pour le rendu de la vue.
 Pour configurer le style et le thème, consultez la [documentation UIKit](https://github.com/gravity-ui/uikit?tab=readme-ov-file#styles).
 
 ```tsx
@@ -63,23 +63,35 @@ En savoir plus :
 ### Développement
 
 1. Installez l'environnement Nodejs, la version est spécifiée dans le fichier `.nvmrc`. Nous recommandons d'utiliser [NVM](https://github.com/nvm-sh/nvm) ou un outil similaire.
-2. Installez [pnpm](https://pnpm.io/installation), la version est spécifiée dans `package.json` dans la propriété "packageManager".
+2. Installez [pnpm](https://pnpm.io/installation), la version est spécifiée dans la propriété "packageManager" de `package.json`.
 3. Installez les dépendances : `pnpm i`
 4. Lancez le serveur de développement Storybook : `pnpm start`
 
+
 ### i18n
 
-Pour configurer l'internationalisation, il vous suffit d'utiliser `configure` :
+Les commandes et plugins de l'éditeur utilisent la langue de l'application configurée dans UIKit.
 
-```typescript
-import {configure} from '@gravity-ui/markdown-editor';
+```ts
+import {configure} from '@gravity-ui/uikit';
 
-configure({
-  lang: 'ru',
-});
+configure({lang: 'ru'});
 ```
 
-N'oubliez pas d'appeler `configure()` depuis [UIKit](https://github.com/gravity-ui/uikit?tab=readme-ov-file#i18n) et d'autres bibliothèques d'interface utilisateur.
+Utilisez l'espace de noms de l'éditeur lors de l'enregistrement d'un jeu de clés d'extension.
+
+```ts
+import {NAMESPACE} from '@gravity-ui/markdown-editor/common';
+import {addComponentKeysets} from '@gravity-ui/uikit/i18n';
+
+import en from './en.json';
+import ru from './ru.json';
+
+const KEYSET = `${NAMESPACE}diagram`;
+const t = addComponentKeysets({en, ru}, KEYSET);
+```
+
+Dans les composants React, le hook `useTranslation()` du traducteur utilise la langue du fournisseur le plus proche.
 
 ### Contribution
 
@@ -91,27 +103,27 @@ Distribué sous la licence MIT. Voir [LICENSE](LICENSE.txt) pour les détails.
 
 ## Pour les agents IA
 
-Un éditeur Markdown à double mode pour React qui combine un mode WYSIWYG (ProseMirror) et un mode de balisage brut (CodeMirror), avec prise en charge de Markdown de base et de YFM.
+Un éditeur Markdown à double mode pour React qui combine un mode WYSIWYG (ProseMirror) et un mode balisage brut (CodeMirror), avec prise en charge du Markdown de base et de YFM.
 
 ### Quand l'utiliser
 
-- Édition de contenu Markdown/YFM avec une vue visuelle (WYSIWYG) et source (balisage) commutable.
+- Modification de contenu Markdown/YFM avec une vue visuelle (WYSIWYG) et source (balisage) commutable.
 - Vous avez besoin d'un éditeur extensible : marques, nœuds, éléments de barre d'outils et extensions personnalisés (HTML, LaTeX, Mermaid, GPT) via les moteurs ProseMirror/CodeMirror.
 - Rendu de l'interface utilisateur de l'éditeur : créez l'instance avec `useMarkdownEditor` et rendez-la avec `MarkdownEditorView`.
 
 ### Quand ne pas l'utiliser
 
 - Rendu en lecture seule de Markdown vers HTML sans édition — transformez-le avec [`@diplodoc/transform`](https://github.com/diplodoc-platform/transform) et rendez la sortie à la place.
-- Entrée de texte multiligne simple — utilisez `TextArea` de [`@gravity-ui/uikit`](https://github.com/gravity-ui/uikit).
-- Texte enrichi qui n'est pas Markdown/YFM — cet éditeur est axé sur Markdown.
+- Saisie de texte multiligne simple — utilisez `TextArea` de [`@gravity-ui/uikit`](https://github.com/gravity-ui/uikit).
+- Texte riche qui n'est pas Markdown/YFM — cet éditeur est axé sur le Markdown.
 
 ### Pièges courants
 
-- **C'est un hook plus une vue, pas un seul composant.** Créez l'instance avec `useMarkdownEditor(...)` et passez-la à `<MarkdownEditorView editor={editor} />` ; il n'y a pas de `<MarkdownEditor>` unique que vous rendez directement.
+- **C'est un hook et une vue, pas un seul composant.** Créez l'instance avec `useMarkdownEditor(...)` et passez-la à `<MarkdownEditorView editor={editor} />` ; il n'y a pas de `<MarkdownEditor>` unique que vous rendriez directement.
 - **Lisez la valeur via l'instance, pas une prop `value` contrôlée.** Appelez `editor.getValue()` (par exemple, lors de l'événement `submit`) pour sérialiser en Markdown ; l'éditeur gère son propre état.
 - **Les dépendances pairées sont requises.** Votre projet doit fournir `@diplodoc/transform`, `@gravity-ui/uikit`, `@gravity-ui/components`, `react` et `react-dom` — vérifiez les `peerDependencies` dans `package.json`.
-- **Les styles et l'i18n proviennent d'uikit.** Configurez le thème/les styles conformément à la documentation d'uikit et appelez `configure({lang})` à la fois depuis ce package et depuis `@gravity-ui/uikit`.
+- **Les styles et l'i18n proviennent de uikit.** Configurez les styles et la langue de l'application dans UIKit.
 
 ## Documentation pour les agents IA
 
-La documentation lisible par agent pour la version installée se trouve dans `node_modules/@gravity-ui/markdown-editor/build/docs/INDEX.md`.
+La documentation lisible par les agents pour la version installée se trouve dans `node_modules/@gravity-ui/markdown-editor/build/docs/INDEX.md`.

@@ -14,12 +14,12 @@ Un conjunto de componentes React flexibles, muy prácticos y eficientes para cre
 
 ## Acerca de
 
-UIKit es el paquete fundamental del sistema de diseño [Gravity UI](https://gravity-ui.com), un conjunto probado en batalla de más de 70 componentes React creados para aplicaciones web de producción. Se encarga de las partes difíciles: tematización, accesibilidad, diseño RTL, renderizado del lado del servidor e internacionalización, para que puedas concentrarte en construir tu producto.
+UIKit es el paquete fundamental del sistema de diseño [Gravity UI](https://gravity-ui.com), un conjunto probado en batalla de más de 70 componentes React creados para aplicaciones web de producción. Se encarga de las partes difíciles: temas, accesibilidad, diseño RTL, renderizado del lado del servidor e internacionalización, para que puedas concentrarte en construir tu producto.
 
 Características principales:
 
-- **Más de 70 componentes** — entradas, superposiciones, visualización de datos, primitivas de diseño, feedback y más
-- **Tematización integrada** — variantes claras, oscuras y de alto contraste con una herramienta [Themer](https://gravity-ui.com/themer) en vivo para personalizar tokens
+- **Más de 70 componentes** — entradas, superposiciones, visualización de datos, primitivas de diseño, retroalimentación y más
+- **Temas integrados** — variantes claras, oscuras y de alto contraste con una herramienta [Themer](https://gravity-ui.com/themer) en vivo para personalizar tokens
 - **Soporte RTL** — dirección de diseño completa de derecha a izquierda
 
 Explora el catálogo completo de componentes en [Storybook](https://preview.gravity-ui.com/uikit/) o en la [documentación](https://gravity-ui.com/components/uikit/alert).
@@ -45,7 +45,7 @@ import {Button} from '@gravity-ui/uikit';
 
 const SubmitButton = (
   <Button view="action" size="l">
-    Enviar
+    Submit
   </Button>
 );
 ```
@@ -66,10 +66,10 @@ También hay disponible un archivo SCSS con [mixins](styles/mixins.scss) con uti
 
 Lee más:
 
-- [Migración a v8](docs/migration-to-v8.md) — los cambios que rompen la compatibilidad de v8 y cómo superarlos
+- [Migración a v8](docs/migration-to-v8.md) — los cambios importantes de v8 y el camino a través de cada uno de ellos
 - [Componentes de diseño y espaciado](docs/layout.md) — compón páginas responsivas con la cuadrícula compartida
   y la escala de espaciado
-- [Tematización](docs/theming.md) — habilita temas claros, oscuros y de alto contraste
+- [Temas](docs/theming.md) — habilita temas claros, oscuros y de alto contraste
 - [Tipografía](docs/typography.md) — usa y personaliza la escala de texto compartida
 - [Renderizado del lado del servidor](docs/server-side-rendering.md) — genera la clase CSS raíz en el servidor
 - [Internacionalización](docs/i18n.md) — establece el idioma de los componentes integrados
@@ -78,18 +78,18 @@ Lee más:
 
 | Punto de entrada                          | Qué hay                                                 | Cuándo usar                                                                         |
 | :---------------------------------------- | :------------------------------------------------------ | :---------------------------------------------------------------------------------- |
-| `@gravity-ui/uikit`                       | Componentes, hooks y utilidades                         | Siempre: este es el paquete principal.                                              |
-| `@gravity-ui/uikit/styles/*`              | CSS global y mixins SCSS                                | Una vez al inicio de la aplicación, consulta [Estilos](#styles)                     |
-| `@gravity-ui/uikit/i18n`                  | `addLanguageKeysets`, `addComponentKeysets`             | Para añadir o sobrescribir las cadenas de texto de los componentes integrados.       |
-| `@gravity-ui/uikit/server`                | `getRootClassName`                                      | Para generar la clase raíz en el servidor, consulta [SSR](docs/server-side-rendering.md) |
-| `@gravity-ui/uikit/toaster-singleton`     | Una instancia de `Toaster` lista para usar              | Para mostrar toasts fuera del árbol de React.                                       |
-| `@gravity-ui/uikit/virtualizer`           | `Virtualizer`, `ListVirtualizer`                        | Para renderizar solo la parte visible de una lista larga.                           |
-| `@gravity-ui/uikit/hello-pangea-dnd`      | `ListHelloPangeaDnd`, `useListHelloPangeaDnd`           | Para reordenar las filas de una lista con `@hello-pangea/dnd`.                      |
-| `@gravity-ui/uikit/unstable`              | Componentes cuya API aún está en desarrollo             | Bajo tu propio riesgo: estos componentes pueden cambiar sin previo aviso entre versiones principales. |
-| `@gravity-ui/uikit/legacy`                | `DropdownMenu`, `List`, `Menu`, `Table`, `TableColumnSetup` | Solo mientras migras para eliminarlos, consulta [Migración a v8](docs/migration-to-v8.md) |
+| `@gravity-ui/uikit`                       | Componentes, hooks y utilidades                         | Siempre — este es el paquete                                                        |
+| `@gravity-ui/uikit/styles/*`              | CSS global y mixins SCSS                                | Una vez en el punto de entrada de la aplicación, ver [Estilos](#styles)             |
+| `@gravity-ui/uikit/i18n`                  | `addLanguageKeysets`, `addComponentKeysets`             | Añadir o sobrescribir las cadenas de texto de los componentes integrados            |
+| `@gravity-ui/uikit/server`                | `getRootClassName`                                      | Generar la clase raíz en el servidor, ver [SSR](docs/server-side-rendering.md)   |
+| `@gravity-ui/uikit/toaster-singleton`     | Una instancia de `Toaster` lista para usar              | Mostrar toasts fuera del árbol de React                                             |
+| `@gravity-ui/uikit/virtualizer`           | `Virtualizer`, `ListVirtualizer`                        | Renderizar solo la ventana visible de una lista larga                               |
+| `@gravity-ui/uikit/hello-pangea-dnd`      | `ListHelloPangeaDnd`, `useListHelloPangeaDnd`           | Reordenar las filas de una lista con `@hello-pangea/dnd`                              |
+| `@gravity-ui/uikit/unstable`              | Componentes cuya API aún está en desarrollo             | Bajo tu propio riesgo — estos pueden romperse fuera de las versiones principales |
+| `@gravity-ui/uikit/legacy`                | `DropdownMenu`, `List`, `Menu`, `Table`, `TableColumnSetup` | Solo mientras se migra desde ellos, ver [Migración a v8](docs/migration-to-v8.md) |
 
-Algunos puntos de entrada requieren paquetes propios, declarados como dependencias peer opcionales: instálalos
-junto a `@gravity-ui/uikit` cuando importes desde allí. El resto viene incluido en el paquete
+Algunos puntos de entrada requieren sus propios paquetes, declarados como dependencias peer opcionales: instálalos
+junto a `@gravity-ui/uikit` cuando importes desde allí. Todo lo demás viene con el paquete
 en sí.
 
 | Punto de entrada                          | Qué instalar                                                     |
@@ -106,14 +106,14 @@ Utiliza Node.js 24 o superior y npm 11 o superior para el desarrollo.
 git clone git@github.com:gravity-ui/uikit.git
 cd uikit
 npm ci
-npm run start   # inicia Storybook en http://localhost:7007
+npm run start   # lanza Storybook en http://localhost:7007
 ```
 
 Otros comandos útiles:
 
 ```shell
 npm test              # ejecuta pruebas unitarias
-npm run lint          # revisa JS, SCSS y Markdown
+npm run lint          # valida JS, SCSS y Markdown
 npm run typecheck     # verifica tipos de TypeScript
 npm run playwright    # ejecuta pruebas de regresión visual
 ```
@@ -140,14 +140,20 @@ npm run playwright    # ejecuta pruebas de regresión visual
         <sub><b>@korvin89</b></sub>
       </a>
     </td>
+    <td align="center">
+      <a href="https://github.com/kseniya57">
+        <img src="https://github.com/kseniya57.png?size=100" width="100" alt="kseniya57" /><br />
+        <sub><b>@kseniya57</b></sub>
+      </a>
+    </td>
   </tr>
 </table>
 
 ## Contribuciones
 
-¡Tus contribuciones son bienvenidas! Por favor, lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de enviar una pull request. Para obtener directrices detalladas sobre las PR, consulta [contribute/pull-request.md](contribute/pull-request.md).
+¡Las contribuciones son bienvenidas! Por favor, lee [CONTRIBUTING.md](CONTRIBUTING.md) antes de enviar una pull request. Para ver las directrices detalladas de las PR, consulta [contribute/pull-request.md](contribute/pull-request.md).
 
-Tenemos [![contributors](https://img.shields.io/github/contributors/gravity-ui/uikit?label=contributors)](https://github.com/gravity-ui/uikit/graphs/contributors) colaboradores y contando — ¡únete!
+Tenemos [![contributors](https://img.shields.io/github/contributors/gravity-ui/uikit?label=contributors)](https://github.com/gravity-ui/uikit/graphs/contributors) colaboradores y contando — ¡únete a nosotros!
 
 Únete a la comunidad en [Telegram](https://t.me/gravity_ui) para preguntas y discusiones.
 
@@ -157,7 +163,7 @@ Distribuido bajo la Licencia MIT. Consulta [LICENSE](LICENSE) para más detalles
 
 ## Para agentes de IA
 
-La biblioteca base de componentes React y tokens de diseño para aplicaciones Gravity UI — controles, entradas, superposiciones, diseño y temas en los que se basa cada otro paquete de @gravity-ui.
+La biblioteca base de componentes React y tokens de diseño para aplicaciones Gravity UI — controles, entradas, superposiciones, diseño y temas sobre los que se basa cada otro paquete de @gravity-ui.
 
 ### Cuándo usar
 
@@ -169,7 +175,7 @@ La biblioteca base de componentes React y tokens de diseño para aplicaciones Gr
 
 - Tablas y cuadrículas de datos (selección, ordenación, virtualización, redimensionamiento de columnas, agrupación, reordenación) — usa [`@gravity-ui/table`](https://github.com/gravity-ui/table), un paquete headless separado. El componente `Table` de uikit se encuentra en `@gravity-ui/uikit/legacy` desde la v8 y se mantiene solo para código existente.
 - Gráficos y visualización de datos — usa [`@gravity-ui/charts`](https://github.com/gravity-ui/charts) (`@gravity-ui/chartkit` es el wrapper legacy).
-- Estructuras de navegación de aplicaciones (cabecera lateral, pie de página, logo) — usa [`@gravity-ui/navigation`](https://github.com/gravity-ui/navigation).
+- Estructuras de navegación de aplicaciones (barra lateral, encabezado, pie de página, logo) — usa [`@gravity-ui/navigation`](https://github.com/gravity-ui/navigation).
 - Selectores de fecha, calendarios y controles de rango — usa [`@gravity-ui/date-components`](https://github.com/gravity-ui/date-components).
 - El conjunto de iconos SVG en sí — usa [`@gravity-ui/icons`](https://github.com/gravity-ui/icons); uikit solo distribuye el renderizador `Icon`.
 
