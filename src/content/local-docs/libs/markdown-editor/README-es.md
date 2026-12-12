@@ -20,7 +20,7 @@ npm install @gravity-ui/markdown-editor
 
 ### Dependencias requeridas
 
-Ten en cuenta que para empezar a usar el paquete, tu proyecto también debe tener instalados los siguientes: `@diplodoc/transform`, `react`, `react-dom`, `@gravity-ui/uikit`, `@gravity-ui/components` y algunos otros. Consulta la sección `peerDependencies` de `package.json` para obtener información precisa.
+Ten en cuenta que para empezar a usar el paquete, tu proyecto también debe tener instalados los siguientes: `@diplodoc/transform`, `@diplodoc/color-extension@^2.0.0`, `@diplodoc/notes-extension@^1.0.0`, `react`, `react-dom`, `@gravity-ui/uikit`, `@gravity-ui/components`, `@hello-pangea/dnd`, `@tanstack/react-virtual`, `react-virtualized-auto-sizer`, `react-window` y algunos otros. Consulta la sección `peerDependencies` de `package.json` para obtener información precisa.
 
 ## Primeros pasos
 
@@ -36,7 +36,7 @@ function Editor({onSubmit}) {
 
   React.useEffect(() => {
     function submitHandler() {
-      // Serializa el contenido actual a marcado markdown
+      // Serializa el contenido actual a marcado Markdown
       const value = editor.getValue();
       onSubmit(value);
     }
@@ -53,38 +53,49 @@ function Editor({onSubmit}) {
 Lee más:
 - [Cómo conectar el editor en Create React App](https://gravity-ui.github.io/markdown-editor/getting-started/create-react-app.html)
 - [Cómo añadir una vista previa para el modo de marcado](https://gravity-ui.github.io/markdown-editor/getting-started/preview.html)
-- [Cómo añadir una extensión HTML](https://gravity-ui.github.io/markdown-editor/extensions/html-block.html)
-- [Cómo añadir una extensión LaTeX](https://gravity-ui.github.io/markdown-editor/extensions/latex-extension.html)
-- [Cómo añadir una extensión Mermaid](https://gravity-ui.github.io/markdown-editor/extensions/mermaid-extension.html)
+- [Cómo añadir la extensión HTML](https://gravity-ui.github.io/markdown-editor/extensions/html-block.html)
+- [Cómo añadir la extensión LaTeX](https://gravity-ui.github.io/markdown-editor/extensions/latex-extension.html)
+- [Cómo añadir la extensión Mermaid](https://gravity-ui.github.io/markdown-editor/extensions/mermaid-extension.html)
 - [Cómo escribir una extensión](https://gravity-ui.github.io/markdown-editor/develop/extension-creation.html)
-- [Cómo añadir una extensión GPT](https://gravity-ui.github.io/markdown-editor/extensions/gpt.html)
-- [Cómo añadir una extensión de enlace de texto en markdown](https://gravity-ui.github.io/markdown-editor/develop/extension-with-popup.html)
+- [Cómo añadir la extensión GPT](https://gravity-ui.github.io/markdown-editor/extensions/gpt.html)
+- [Cómo añadir la extensión de enlace de texto en Markdown](https://gravity-ui.github.io/markdown-editor/develop/extension-with-popup.html)
 
 ### Desarrollo
 
-1. Instala el entorno de Nodejs, la versión se especifica en el archivo `.nvmrc`. Recomendamos usar [NVM](https://github.com/nvm-sh/nvm) o una herramienta similar.
-2. Instala [pnpm](https://pnpm.io/installation), la versión se especifica en `package.json` en la propiedad "packageManager".
+1. Instala el entorno Nodejs, la versión se especifica en el archivo `.nvmrc`. Recomendamos usar [NVM](https://github.com/nvm-sh/nvm) o una herramienta similar.
+2. Instala [pnpm](https://pnpm.io/installation), la versión se especifica en la propiedad "packageManager" de `package.json`.
 3. Instala las dependencias: `pnpm i`
-4. Ejecuta el servidor de desarrollo de storybook: `pnpm start`
+4. Ejecuta el servidor de desarrollo de Storybook: `pnpm start`
 
 
 ### i18n
 
-Para configurar la internacionalización, solo necesitas usar `configure`:
+Los comandos y plugins del editor utilizan el idioma de la aplicación configurado en UIKit.
 
-```typescript
-import {configure} from '@gravity-ui/markdown-editor';
+```ts
+import {configure} from '@gravity-ui/uikit';
 
-configure({
-  lang: 'ru',
-});
+configure({lang: 'ru'});
 ```
 
-No olvides llamar a `configure()` desde [UIKit](https://github.com/gravity-ui/uikit?tab=readme-ov-file#i18n) y otras bibliotecas de UI.
+Utiliza el espacio de nombres del editor al registrar un conjunto de claves de extensión.
+
+```ts
+import {NAMESPACE} from '@gravity-ui/markdown-editor/common';
+import {addComponentKeysets} from '@gravity-ui/uikit/i18n';
+
+import en from './en.json';
+import ru from './ru.json';
+
+const KEYSET = `${NAMESPACE}diagram`;
+const t = addComponentKeysets({en, ru}, KEYSET);
+```
+
+En los componentes de React, el hook `useTranslation()` del traductor utiliza el idioma del proveedor más cercano.
 
 ### Contribución
 
-- [Directrices para colaboradores](https://gravity-ui.github.io/markdown-editor/contributing.html)
+- [Guía para colaboradores](https://gravity-ui.github.io/markdown-editor/contributing.html)
 
 ## Licencia
 
@@ -92,13 +103,13 @@ Distribuido bajo la Licencia MIT. Consulta [LICENSE](LICENSE.txt) para más deta
 
 ## Para agentes de IA
 
-Un editor Markdown de doble modo para React que combina un modo WYSIWYG (ProseMirror) y un modo de marcado sin procesar (CodeMirror), con soporte para Markdown básico y YFM.
+Un editor de Markdown de doble modo para React que combina un modo WYSIWYG (ProseMirror) y un modo de marcado sin procesar (CodeMirror), con soporte para Markdown básico y YFM.
 
 ### Cuándo usarlo
 
-- Edición de contenido Markdown/YFM con una vista visual (WYSIWYG) y de origen (marcado) conmutable.
+- Edición de contenido Markdown/YFM con una vista visual (WYSIWYG) y de origen (marcado) intercambiable.
 - Necesitas un editor extensible: marcas, nodos, elementos de barra de herramientas y extensiones personalizadas (HTML, LaTeX, Mermaid, GPT) a través de los motores ProseMirror/CodeMirror.
-- Renderizado de la interfaz del editor: crea la instancia con `useMarkdownEditor` y renderízala con `MarkdownEditorView`.
+- Renderizado de la interfaz de usuario del editor: crea la instancia con `useMarkdownEditor` y renderízala con `MarkdownEditorView`.
 
 ### Cuándo no usarlo
 
@@ -110,8 +121,8 @@ Un editor Markdown de doble modo para React que combina un modo WYSIWYG (ProseMi
 
 - **Es un hook más una vista, no un solo componente.** Crea la instancia con `useMarkdownEditor(...)` y pásala a `<MarkdownEditorView editor={editor} />`; no hay un único `<MarkdownEditor>` que renderices directamente.
 - **Lee el valor a través de la instancia, no de una prop `value` controlada.** Llama a `editor.getValue()` (por ejemplo, en el evento `submit`) para serializar a Markdown; el editor gestiona su propio estado.
-- **Se requieren dependencias peer.** Tu proyecto debe proporcionar `@diplodoc/transform`, `@gravity-ui/uikit`, `@gravity-ui/components`, `react` y `react-dom`: consulta `peerDependencies` en `package.json`.
-- **Los estilos y la i18n provienen de uikit.** Configura los temas/estilos según la documentación de uikit y llama a `configure({lang})` tanto desde este paquete como desde `@gravity-ui/uikit`.
+- **Las dependencias peer son obligatorias.** Tu proyecto debe proporcionar `@diplodoc/transform`, `@gravity-ui/uikit`, `@gravity-ui/components`, `react` y `react-dom` — comprueba las `peerDependencies` en `package.json`.
+- **Los estilos y la internacionalización provienen de uikit.** Configura los estilos y el idioma de la aplicación en UIKit.
 
 ## Documentación para agentes de IA
 
