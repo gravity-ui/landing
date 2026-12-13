@@ -1,9 +1,3 @@
-<!--GITHUB_BLOCK-->
-
-# Skeleton
-
-<!--/GITHUB_BLOCK-->
-
 O componente `Skeleton` exibe uma prévia de espaço reservado para o seu conteúdo antes que os dados sejam carregados. Essa prévia é exibida para reduzir a frustração com o tempo de carregamento.
 
 ```tsx
@@ -43,44 +37,29 @@ Use a prop `size` para definir uma altura predefinida para o esqueleto (e largur
 | `'l'`  | Grande        |
 | `'xl'` | Extra grande  |
 
-<!--GITHUB_BLOCK-->
-
-```tsx
-<Skeleton size="xs" width={120} />
-<Skeleton size="m"  width={200} />
-<Skeleton size="xl" width={280} />
-
-<Skeleton variant="circle" size="l" />
-<Skeleton variant="square" size="l" />
-```
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_1_END
 
 ## Espaço reservado de texto
 
 Use `variant="text"` para renderizar um esqueleto que herda `font-size` e `line-height` do contexto pai. Coloque múltiplos esqueletos dentro de um elemento `<Text variant="...">` para espaços reservados de várias linhas.
 
-<!--GITHUB_BLOCK-->
-
-```tsx
-<Text variant="body-1">
-  <Skeleton variant="text" width={400} />
-  <Skeleton variant="text" width={400} />
-  <Skeleton variant="text" width={240} />
-</Text>
-```
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_2_END
 
 ## Propriedades
 
-| Nome        | Descrição                                                                                                                    |                       Tipo                       | Padrão    |
-| :---------- | :--------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------: | :-------: |
-| `style`     | Propriedades CSS personalizadas para o elemento raiz                                                                         |              `React.CSSProperties`               |           |
-| `className` | Classe CSS personalizada para o elemento raiz                                                                                |                     `string`                     |           |
-| `qa`        | Atributo HTML `data-qa`, usado para testes                                                                                   |                     `string`                     |           |
-| `animation` | Tipo de animação a ser aplicada ao esqueleto                                                                                 |      `'gradient'` \| `'pulse'` \| `'none'`       | `gradient` |
-| `variant`   | Aparência predefinida. `'circle'` e `'square'` forçam `aspect-ratio: 1`. `'text'` herda a tipografia do contexto pai.        | `'rect'` \| `'square'` \| `'circle'` \| `'text'` |   `rect`   |
-| `size`      | Altura predefinida (e largura para variantes `'circle'`/`'square'`). Também controla o token de `border-radius` para `'rect'`/`'square'`. |   `'xs'` \| `'s'` \| `'m'` \| `'l'` \| `'xl'`    |           |
-| `width`     | Largura personalizada. Alias para `style.width`                                                                              |               `number` \| `string`               |           |
-| `height`    | Altura personalizada. Alias para `style.height`                                                                              |               `number` \| `string`               |           |
+| Nome        | Descrição                                                                                                                  |                       Tipo                       |  Padrão   |
+| :---------- | :--------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------: | :--------: |
+| `style`     | Propriedades CSS personalizadas para o elemento raiz                                                                                   |              `React.CSSProperties`               |            |
+| `className` | Classe CSS personalizada para o elemento raiz                                                                                        |                     `string`                     |            |
+| `qa`        | Atributo HTML `data-qa`, usado para testes                                                                                   |                     `string`                     |            |
+| `animation` | Tipo de animação a ser aplicada ao esqueleto                                                                                      |      `'gradient'` \| `'pulse'` \| `'none'`       | `gradient` |
+| `variant`   | Aparência predefinida. `'circle'` e `'square'` forçam `aspect-ratio: 1`. `'text'` herda a tipografia do contexto pai.    | `'rect'` \| `'square'` \| `'circle'` \| `'text'` |   `rect`   |
+| `size`      | Altura predefinida (e largura para variantes `'circle'`/`'square'`). Também controla o token de border-radius para `'rect'`/`'square'`. |   `'xs'` \| `'s'` \| `'m'` \| `'l'` \| `'xl'`    |            |
+| `width`     | Largura personalizada. Alias para `style.width`                                                                                        |               `number` \| `string`               |            |
+| `height`    | Altura personalizada. Alias para `style.height`                                                                                      |               `number` \| `string`               |            |
+
+## API CSS
+
+| Nome                            | Descrição                                                                         |
+| :------------------------------ | :---------------------------------------------------------------------------------- |
+| `--g-skeleton-background-color` | Cor de fundo do esqueleto, também usada como cor final da animação `'gradient'` |
