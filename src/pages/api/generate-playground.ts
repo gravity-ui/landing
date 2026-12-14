@@ -57,6 +57,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
         let result: Partial<Record<keyof PlaygroundGenerationResult, unknown>> | null;
         try {
+            // The agent may wrap JSON in a Markdown code block and add commentary,
+            // so we extract the JSON before parsing it. We avoid strict json_schema
+            // output because it can prevent the agent from calling tools in AI Studio.
+            // https://aistudio.yandex.ru/ru/docs/ai-studio/qa/#json
             result = JSON.parse(extractAgentJson(response.output_text));
         } catch (error) {
             // eslint-disable-next-line no-console
