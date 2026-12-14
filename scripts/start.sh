@@ -9,8 +9,7 @@ export PATH=$PATH:$HOME/yandex-cloud/bin
 
 SECRET_ID="e6q2afdufj7scuv328to"
 OPENAI_SECRET_ID="e6qu1j3jn6msvmv7lqj6"
-# Set the Playground agent Lockbox secret ID before deploying.
-AI_STUDIO_PLAYGROUND_AGENT_SECRET_ID=""
+AI_STUDIO_PLAYGROUND_AGENT_SECRET_ID="e6q0hpi96pcklv26m23i"
 
 GITHUB_APP_ID=$(yc lockbox payload get --id $SECRET_ID --key app_id)
 GITHUB_APP_INSTALLATION_ID=$(yc lockbox payload get --id $SECRET_ID --key installation_id)
