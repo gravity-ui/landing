@@ -174,6 +174,11 @@ function openStackblitz({
 }) {
     const packageJson = {
         ...packageJsonBase,
+        ...(uikit8 &&
+            process.env.NODE_ENV === 'development' && {
+                // TODO: Remove the @uiw/react-color override once npm install succeeds without it in StackBlitz.
+                overrides: {'@uiw/react-color': '2.10.6'},
+            }),
         dependencies: {
             ...packageJsonBase.dependencies,
             ...getExtraDependencies({source, uikit8, includePlaygroundDependencies}),
