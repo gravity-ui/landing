@@ -4,7 +4,7 @@ import OpenAI, {APIConnectionTimeoutError, RateLimitError} from 'openai';
 import {PLAYGROUND_PROMPT_MAX_LENGTH} from '../../constants/playground';
 import type {PlaygroundGenerationResult} from '../../constants/playground';
 
-const AGENT_TIMEOUT_MS = 60_000;
+const AGENT_TIMEOUT_MS = 55_000;
 const OUTPUT_LOG_PREVIEW_LENGTH = 200;
 
 function getAgentOutputPreview(output: string): string {
