@@ -1,5 +1,5 @@
 import type {NextApiRequest, NextApiResponse} from 'next';
-import OpenAI, {APIConnectionTimeoutError} from 'openai';
+import OpenAI, {APIConnectionTimeoutError, RateLimitError} from 'openai';
 
 import {PLAYGROUND_PROMPT_MAX_LENGTH} from '../../constants/playground';
 import type {PlaygroundGenerationResult} from '../../constants/playground';
@@ -90,6 +90,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     } catch (error) {
         // eslint-disable-next-line no-console
         console.error('Error in playground generation API:', error);
+
+        if (error instanceof RateLimitError) {
+            return res.status(429).json({error: 'Too many requests'});
+        }
 
         if (error instanceof APIConnectionTimeoutError) {
             return res.status(504).json({error: 'The playground agent timed out'});
