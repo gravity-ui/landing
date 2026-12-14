@@ -110,6 +110,12 @@ $block: '.#{variables.$ns}theme-submit';
         height: 375px;
         transform-origin: top left;
         transform: scale(var(--preview-scale));
+
+        // AutoSizer inside AsideHeader reads the scaled bounding box and
+        // shrinks the rail below its 56px width, clipping the menu icons.
+        .gn-composite-bar_autosizer .g-list {
+            width: var(--gn-aside-header-size, 56px);
+        }
     }
 
     &__main,
