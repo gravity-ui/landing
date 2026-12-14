@@ -36,6 +36,64 @@ type State =
             }
       ));
 
+type LogoutStatus = 'idle' | 'pending' | 'error';
+
+interface SubmissionStore {
+    user: GithubUser | null;
+    isUserLoading: boolean;
+    logoutStatus: LogoutStatus;
+    state: State;
+}
+
+type Action =
+    | {type: 'reset'}
+    | {type: 'setState'; state: State}
+    | {type: 'profileLoaded'; user: GithubUser | null; resetState?: boolean}
+    | {type: 'profileError'; showError: boolean}
+    | {type: 'logoutStart'}
+    | {type: 'logoutSuccess'}
+    | {type: 'logoutError'}
+    | {type: 'sessionExpired'};
+
+const INITIAL_STORE: SubmissionStore = {
+    user: null,
+    isUserLoading: true,
+    logoutStatus: 'idle',
+    state: {status: 'idle'},
+};
+
+function submissionReducer(store: SubmissionStore, action: Action): SubmissionStore {
+    switch (action.type) {
+        case 'reset':
+            return {...store, state: {status: 'idle'}};
+        case 'setState':
+            return {...store, state: action.state};
+        case 'profileLoaded':
+            return {
+                ...store,
+                user: action.user,
+                isUserLoading: false,
+                state: action.resetState ? {status: 'idle'} : store.state,
+            };
+        case 'profileError':
+            return {
+                ...store,
+                isUserLoading: false,
+                state: action.showError ? {status: 'error', code: 'github'} : store.state,
+            };
+        case 'logoutStart':
+            return {...store, logoutStatus: 'pending'};
+        case 'logoutSuccess':
+            return {...store, user: null, logoutStatus: 'idle', state: {status: 'idle'}};
+        case 'logoutError':
+            return {...store, logoutStatus: 'error'};
+        case 'sessionExpired':
+            return {...store, user: null, state: {status: 'error', code: 'session-expired'}};
+        default:
+            return store;
+    }
+}
+
 export function useThemeSubmission(
     draft: SubmissionDraft,
     onSubmitted: (result: SubmittedTheme | null) => void,
@@ -43,15 +101,18 @@ export function useThemeSubmission(
     const themeState = useThemeCreator();
     const names = useThemeNames(true);
     const fieldErrors = validateSubmissionDraft(draft, names);
-    const [state, setState] = React.useState<State>({status: 'idle'});
-    const [user, setUser] = React.useState<GithubUser | null>(null);
-    const [isUserLoading, setUserLoading] = React.useState(true);
+    const [{user, isUserLoading, logoutStatus, state}, dispatch] = React.useReducer(
+        submissionReducer,
+        INITIAL_STORE,
+    );
     const request = React.useRef<AbortController | null>(null);
     const profileRevision = React.useRef(0);
-    const reset = () => setState({status: 'idle'});
+    const reset = React.useCallback(() => dispatch({type: 'reset'}), []);
 
     React.useEffect(() => {
-        if (takeSignInFailed()) setState({status: 'error', code: 'sign-in'});
+        if (takeSignInFailed()) {
+            dispatch({type: 'setState', state: {status: 'error', code: 'sign-in'}});
+        }
         let activeId: number | undefined;
         const stop = refreshOnFocus(async (signal) => {
             if (request.current) return;
@@ -61,18 +122,19 @@ export function useThemeSubmission(
                 if (!response.ok && response.status !== 401) throw new Error();
                 const profile = response.ok ? await response.json() : null;
                 if (signal.aborted || revision !== profileRevision.current) return;
-                if (activeId && profile?.id !== activeId) {
-                    reset();
+                const accountChanged = Boolean(activeId && profile?.id !== activeId);
+                if (accountChanged) {
                     onSubmitted(null);
                 }
                 activeId = profile?.id;
-                setUser(profile);
+                dispatch({type: 'profileLoaded', user: profile, resetState: accountChanged});
             } catch {
-                if (!signal.aborted && revision === profileRevision.current && !activeId) {
-                    setState({status: 'error', code: 'github'});
+                if (!signal.aborted) {
+                    dispatch({
+                        type: 'profileError',
+                        showError: revision === profileRevision.current && !activeId,
+                    });
                 }
-            } finally {
-                if (!signal.aborted) setUserLoading(false);
             }
         });
         return () => {
@@ -83,7 +145,7 @@ export function useThemeSubmission(
 
     const signIn = React.useCallback(() => {
         if (!saveSubmitReturn(themeState)) {
-            setState({status: 'error', code: 'storage'});
+            dispatch({type: 'setState', state: {status: 'error', code: 'storage'}});
             return;
         }
         // The changes stay unsaved: only this redirect skips the leave prompt.
@@ -92,9 +154,8 @@ export function useThemeSubmission(
         window.location.assign(`${API_BASE}/auth/login?returnTo=${encodeURIComponent(returnTo)}`);
     }, [themeState]);
 
-    const [logoutStatus, setLogoutStatus] = React.useState<'idle' | 'pending' | 'error'>('idle');
     const signOut = React.useCallback(async () => {
-        setLogoutStatus('pending');
+        dispatch({type: 'logoutStart'});
         try {
             const response = await fetch(`${API_BASE}/auth/logout`, {
                 method: 'POST',
@@ -102,16 +163,14 @@ export function useThemeSubmission(
             });
             if (response.ok) {
                 profileRevision.current += 1;
-                reset();
-                setUser(null);
                 onSubmitted(null);
-                setLogoutStatus('idle');
+                dispatch({type: 'logoutSuccess'});
                 return;
             }
         } catch {
             // The session may still be active after a lost response.
         }
-        setLogoutStatus('error');
+        dispatch({type: 'logoutError'});
     }, [onSubmitted]);
 
     async function submit() {
@@ -120,7 +179,7 @@ export function useThemeSubmission(
         profileRevision.current += 1;
         request.current = controller;
         const timer = window.setTimeout(() => controller.abort(), 60000);
-        setState({status: 'submitting'});
+        dispatch({type: 'setState', state: {status: 'submitting'}});
         try {
             const theme = exportTheme({themeState, format: 'json', ignoreDefaultValues: true});
             const response = await fetch(API_BASE + '/submit', {
@@ -131,17 +190,19 @@ export function useThemeSubmission(
             });
             const result = await response.json();
             if (response.status === 401 || result.code === 'session-expired') {
-                setUser(null);
-                setState({status: 'error', code: 'session-expired'});
+                dispatch({type: 'sessionExpired'});
                 return;
             }
             if (!response.ok) {
-                setState({
-                    status: 'error',
-                    code: result.code ?? 'github',
-                    fields: result.fields,
-                    forkUrl: result.forkUrl,
-                    existingPullRequestUrl: result.existingPullRequestUrl,
+                dispatch({
+                    type: 'setState',
+                    state: {
+                        status: 'error',
+                        code: result.code ?? 'github',
+                        fields: result.fields,
+                        forkUrl: result.forkUrl,
+                        existingPullRequestUrl: result.existingPullRequestUrl,
+                    },
                 });
                 return;
             }
@@ -151,13 +212,16 @@ export function useThemeSubmission(
             )
                 throw new Error();
             onSubmitted({theme, userId: user.id, url: result.pullRequestUrl});
-            setState({
-                status: 'success',
-                pullRequestUrl: result.pullRequestUrl,
-                pullRequestNumber: result.pullRequestNumber,
+            dispatch({
+                type: 'setState',
+                state: {
+                    status: 'success',
+                    pullRequestUrl: result.pullRequestUrl,
+                    pullRequestNumber: result.pullRequestNumber,
+                },
             });
         } catch {
-            setState({status: 'error', code: 'github'});
+            dispatch({type: 'setState', state: {status: 'error', code: 'github'}});
         } finally {
             window.clearTimeout(timer);
             request.current = null;
