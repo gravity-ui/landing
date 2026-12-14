@@ -23,7 +23,7 @@
     "@gravity-ui/navigation": "^6.3.1",
     "@gravity-ui/page-constructor": "^8.0.0",
     "@gravity-ui/readme-validator": "^1.3.0",
-    "@gravity-ui/themes": "github:gravity-ui/themes#42d06495a639443cba371fa197c0909a595ff733",
+    "@gravity-ui/themes": "github:gravity-ui/themes#f19f7413b17287c82a551cdb4990ea6635a9782f",
     "@gravity-ui/timeline": "^1.26.1",
     "@gravity-ui/uikit": "^7.47.1",
     "@gravity-ui/uikit-themer": "^2.3.0",
