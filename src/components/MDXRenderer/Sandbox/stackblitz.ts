@@ -246,11 +246,6 @@ function getExtraDependencies({
         }
     }
 
-    // Dialog Fields requires a newer virtualizer than the one pinned for UIKit examples.
-    if (extra['@gravity-ui/dialog-fields'] && extra['@tanstack/react-virtual']) {
-        extra['@tanstack/react-virtual'] = '^3.14.26';
-    }
-
     return extra;
 }
 
