@@ -3,6 +3,7 @@ import OpenAI, {APIConnectionTimeoutError, RateLimitError} from 'openai';
 
 import {PLAYGROUND_PROMPT_MAX_LENGTH} from '../../constants/playground';
 import type {PlaygroundGenerationResult} from '../../constants/playground';
+import {extractAgentJson} from '../../utils/extractAgentJson';
 
 const AGENT_TIMEOUT_MS = 55_000;
 const OUTPUT_LOG_PREVIEW_LENGTH = 200;
@@ -56,7 +57,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
         let result: Partial<Record<keyof PlaygroundGenerationResult, unknown>> | null;
         try {
-            result = JSON.parse(response.output_text);
+            result = JSON.parse(extractAgentJson(response.output_text));
         } catch (error) {
             // eslint-disable-next-line no-console
             console.error('Failed to parse playground agent output:', error, {
