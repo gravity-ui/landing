@@ -129,14 +129,17 @@ const ThemesContent = ({submissionEnabled}: ThemesProps) => {
         if (!submissionEnabled || isSubmitDialogVisible) return undefined;
         return refreshOnFocus(async (signal) => {
             const result = await restoreSubmittedTheme(signal);
-            if (!signal.aborted) setSubmittedTheme(result);
+            if (!signal.aborted && result !== undefined) setSubmittedTheme(result);
         });
     }, [submissionEnabled, isSubmitDialogVisible]);
-    const pullRequestUrl =
-        submittedTheme &&
-        submittedTheme.theme === exportTheme({themeState: themeCreator, format: 'json'})
-            ? submittedTheme.url
-            : null;
+    const pullRequestUrl = useMemo(
+        () =>
+            submittedTheme &&
+            submittedTheme.theme === exportTheme({themeState: themeCreator, format: 'json'})
+                ? submittedTheme.url
+                : null,
+        [submittedTheme, themeCreator],
+    );
     const [galleryDrawerOpen, setGalleryDrawerOpen] = useState(false);
     const [communityModalOpen, setCommunityModalOpen] = useState(false);
     const [activeThemeId, setActiveThemeId] = useState<string | null>(null);

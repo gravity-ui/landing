@@ -1,3 +1,4 @@
+import {DEFAULT_THEME} from '@gravity-ui/uikit-themer';
 import {v5 as uuidv5} from 'uuid';
 
 import {SIGN_IN_FAILED_PARAM, SUBMIT_RETURN_PARAM} from '../../../api/themes/types';
@@ -87,10 +88,12 @@ export function refreshOnFocus(refresh: (signal: AbortSignal) => Promise<void>) 
     };
 }
 
-export async function restoreSubmittedTheme(signal: AbortSignal): Promise<SubmittedTheme | null> {
+export async function restoreSubmittedTheme(
+    signal: AbortSignal,
+): Promise<SubmittedTheme | null | undefined> {
     try {
         const raw = storage()?.getItem(RESULT_KEY);
-        if (!raw) return null;
+        if (!raw) return undefined;
         const result = JSON.parse(raw);
         if (
             !isPullRequestUrl(result.url) ||
@@ -99,10 +102,12 @@ export async function restoreSubmittedTheme(signal: AbortSignal): Promise<Submit
         )
             return null;
         const response = await fetch('/api/themes/auth/me', {signal});
-        if (!response.ok || (await response.json()).id !== result.userId) return null;
-        return storage()?.getItem(RESULT_KEY) === raw ? result : null;
+        if (response.status === 401) return null;
+        if (!response.ok) return undefined;
+        if ((await response.json()).id !== result.userId) return null;
+        return storage()?.getItem(RESULT_KEY) === raw ? result : undefined;
     } catch {
-        return null;
+        return undefined;
     }
 }
 
@@ -144,7 +149,17 @@ function parseParkedState(value: unknown): ThemeCreatorState | null {
     const fontsComplete = Object.keys(theme.typography.fontFamilies).every((key) =>
         isRecord(fontSettings[key]),
     );
-    return fontsComplete ? (value as unknown as ThemeCreatorState) : null;
+    if (!fontsComplete) return null;
+    const state = value as unknown as ThemeCreatorState;
+    // Themer 2 added contrast tokens and renamed the old base-light family.
+    const colors = state.gravityTheme.utilityColors;
+    const utilityColors = {...DEFAULT_THEME.utilityColors};
+    if (Object.keys(utilityColors).every((key) => key in colors)) return state;
+    for (const key of Object.keys(utilityColors) as (keyof typeof utilityColors)[]) {
+        const previous = key.replace(/^base-contrast-light/, 'base-light') as keyof typeof colors;
+        utilityColors[key] = colors[key] ?? colors[previous] ?? utilityColors[key];
+    }
+    return {...state, gravityTheme: {...state.gravityTheme, utilityColors}};
 }
 
 const DRAFT_KEY = 'gravity-landing:theme-submit:draft';
@@ -213,7 +228,11 @@ export function restoreSubmitReturn({
             store?.setItem(REOPEN_KEY, '1');
         }
         if (reopen && signInFailed) store?.setItem(SIGN_IN_FAILED_KEY, '1');
-        if (parked?.draft && !parked.sharedSnapshotHash) return parked;
+        if (parked?.draft && !parked.sharedSnapshotHash) {
+            // Use the migrated state as the tab baseline, not a new edit to the shared draft.
+            store?.setItem(STATE_KEY, JSON.stringify(parked));
+            return parked;
+        }
         const sharedRaw = window.localStorage.getItem(DRAFT_KEY);
         const saved = parseSnapshot(sharedRaw);
         if (parked?.sharedSnapshotHash) {
