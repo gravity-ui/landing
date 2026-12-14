@@ -47,6 +47,7 @@ export function useThemeSubmission(
     const [user, setUser] = React.useState<GithubUser | null>(null);
     const [isUserLoading, setUserLoading] = React.useState(true);
     const request = React.useRef<AbortController | null>(null);
+    const profileRevision = React.useRef(0);
     const reset = () => setState({status: 'idle'});
 
     React.useEffect(() => {
@@ -54,11 +55,12 @@ export function useThemeSubmission(
         let activeId: number | undefined;
         const stop = refreshOnFocus(async (signal) => {
             if (request.current) return;
+            const revision = profileRevision.current;
             try {
                 const response = await fetch(API_BASE + '/auth/me', {signal});
                 if (!response.ok && response.status !== 401) throw new Error();
                 const profile = response.ok ? await response.json() : null;
-                if (signal.aborted || request.current) return;
+                if (signal.aborted || revision !== profileRevision.current) return;
                 if (activeId && profile?.id !== activeId) {
                     reset();
                     onSubmitted(null);
@@ -66,7 +68,9 @@ export function useThemeSubmission(
                 activeId = profile?.id;
                 setUser(profile);
             } catch {
-                if (!signal.aborted) setState({status: 'error', code: 'github'});
+                if (!signal.aborted && revision === profileRevision.current && !activeId) {
+                    setState({status: 'error', code: 'github'});
+                }
             } finally {
                 if (!signal.aborted) setUserLoading(false);
             }
@@ -97,6 +101,7 @@ export function useThemeSubmission(
                 credentials: 'same-origin',
             });
             if (response.ok) {
+                profileRevision.current += 1;
                 reset();
                 setUser(null);
                 onSubmitted(null);
@@ -112,6 +117,7 @@ export function useThemeSubmission(
     async function submit() {
         if (!user || request.current || Object.keys(fieldErrors).length) return;
         const controller = new AbortController();
+        profileRevision.current += 1;
         request.current = controller;
         const timer = window.setTimeout(() => controller.abort(), 60000);
         setState({status: 'submitting'});
