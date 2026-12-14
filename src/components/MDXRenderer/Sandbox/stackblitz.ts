@@ -7,7 +7,6 @@ import {scopePackages, uikit8ScopePackages} from './scope-packages';
 
 const {dependencies, devDependencies} = rootPackageJson;
 
-// TODO: Add other supported packages and verify their compatibility with each UIKit major version.
 const playgroundDependencyVersions: Record<
     'uikit7' | 'uikit8',
     Readonly<Record<string, string>>
@@ -16,7 +15,21 @@ const playgroundDependencyVersions: Record<
         '@gravity-ui/charts': dependencies['@gravity-ui/charts'],
     },
     uikit8: {
+        '@gravity-ui/aikit': '^3',
+        '@gravity-ui/blog-constructor': '^12',
+        '@gravity-ui/chartkit': '^9',
         '@gravity-ui/charts': '^2',
+        '@gravity-ui/components': '^5',
+        '@gravity-ui/dashkit': '^11',
+        '@gravity-ui/date-components': '^5',
+        '@gravity-ui/date-utils': dependencies['@gravity-ui/date-utils'],
+        '@gravity-ui/dialog-fields': '^7',
+        '@gravity-ui/dynamic-forms': '^6',
+        '@gravity-ui/graph': '^1',
+        '@gravity-ui/illustrations': '^3',
+        '@gravity-ui/navigation': '^8',
+        '@gravity-ui/page-constructor': '^9',
+        '@gravity-ui/table': '^2',
     },
 };
 
@@ -231,6 +244,11 @@ function getExtraDependencies({
         if (isProjectDependency(packageName)) {
             extra[packageName] = dependencies[packageName];
         }
+    }
+
+    // Dialog Fields requires a newer virtualizer than the one pinned for UIKit examples.
+    if (extra['@gravity-ui/dialog-fields'] && extra['@tanstack/react-virtual']) {
+        extra['@tanstack/react-virtual'] = '^3.14.26';
     }
 
     return extra;
