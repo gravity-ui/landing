@@ -221,7 +221,8 @@ export function restoreSubmitReturn({
     const store = storage();
     let parked = null;
     try {
-        parked = parseSnapshot(store?.getItem(STATE_KEY) ?? null);
+        const original = store?.getItem(STATE_KEY) ?? null;
+        parked = parseSnapshot(original);
         if (reopen) {
             // Keep the draft baseline so returning cannot overwrite a newer draft in another tab.
             if (!parked?.draft) store?.removeItem(STATE_KEY);
@@ -230,7 +231,13 @@ export function restoreSubmitReturn({
         if (reopen && signInFailed) store?.setItem(SIGN_IN_FAILED_KEY, '1');
         if (parked?.draft && !parked.sharedSnapshotHash) {
             // Use the migrated state as the tab baseline, not a new edit to the shared draft.
-            store?.setItem(STATE_KEY, JSON.stringify(parked));
+            const migrated = JSON.stringify(parked);
+            if (migrated !== original) {
+                store?.setItem(STATE_KEY, migrated);
+                if (window.localStorage.getItem(DRAFT_KEY) === original) {
+                    window.localStorage.setItem(DRAFT_KEY, migrated);
+                }
+            }
             return parked;
         }
         const sharedRaw = window.localStorage.getItem(DRAFT_KEY);
