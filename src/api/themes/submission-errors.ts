@@ -29,6 +29,8 @@ export function submissionError(error: unknown): SubmissionFailure {
         return {code: 'session-expired'};
     }
     // Unexpected failures reach the user as a generic GitHub error; keep the cause for the operators.
-    console.error('Theme submission failed', error instanceof Error ? error.name : 'unknown');
+    process.stderr.write(
+        `Theme submission failed: ${error instanceof Error ? error.name : 'unknown'}\n`,
+    );
     return {code: 'github'};
 }

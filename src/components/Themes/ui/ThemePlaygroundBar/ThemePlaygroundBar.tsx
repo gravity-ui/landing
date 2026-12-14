@@ -59,12 +59,15 @@ export const ThemePlaygroundBar: React.FC<ThemePlaygroundBarProps> = ({
     const isMobile = breakpoint < BREAKPOINTS.sm;
     // Mobile source ships PNG only — WebP came out larger than the PNG for
     // that asset so the variant was dropped during compression.
-    const webp = isDesktop ? galleryBgDesktopWebp : isMobile ? null : galleryBgTabletWebp;
-    const png = isDesktop
-        ? galleryBgDesktopPng
-        : isMobile
-        ? galleryBgMobilePng
-        : galleryBgTabletPng;
+    let webp: typeof galleryBgDesktopWebp | null = galleryBgTabletWebp;
+    let png = galleryBgTabletPng;
+    if (isDesktop) {
+        webp = galleryBgDesktopWebp;
+        png = galleryBgDesktopPng;
+    } else if (isMobile) {
+        webp = null;
+        png = galleryBgMobilePng;
+    }
 
     return (
         <div className={b(null, className)}>

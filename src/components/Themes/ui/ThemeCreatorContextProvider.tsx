@@ -127,6 +127,28 @@ type ThemeCreatorAction =
           payload: ColorsSettingsType;
       };
 
+const applyUiAction = (
+    newState: ThemeCreatorState,
+    action: ThemeCreatorAction,
+): ThemeCreatorState | null => {
+    switch (action.type) {
+        case 'openMainSettings':
+            return {...newState, showMainSettings: true};
+        case 'setAdvancedMode':
+            return {...newState, advancedModeEnabled: action.payload};
+        case 'setAdvancedColorType':
+            return {...newState, advancedColorType: action.payload};
+        case 'setColorsSettingsType':
+            return {...newState, colorsSettingsType: action.payload};
+        case 'reinitialize':
+            return initThemeCreator(action.payload);
+        case 'restore':
+            return action.payload;
+        default:
+            return null;
+    }
+};
+
 const themeCreatorReducer = (
     prevState: ThemeCreatorState,
     action: ThemeCreatorAction,
@@ -135,6 +157,11 @@ const themeCreatorReducer = (
         ...prevState,
         changesExist: true,
     };
+
+    const uiState = applyUiAction(newState, action);
+    if (uiState) {
+        return uiState;
+    }
 
     switch (action.type) {
         case 'addColor':
@@ -170,30 +197,6 @@ const themeCreatorReducer = (
             return updateAdvancedTypographySettingsInTheme(newState, action.payload);
         case 'updateAdvancedTypography':
             return updateAdvancedTypographyInTheme(newState);
-        case 'openMainSettings':
-            return {
-                ...newState,
-                showMainSettings: true,
-            };
-        case 'setAdvancedMode':
-            return {
-                ...newState,
-                advancedModeEnabled: action.payload,
-            };
-        case 'setAdvancedColorType':
-            return {
-                ...newState,
-                advancedColorType: action.payload,
-            };
-        case 'reinitialize':
-            return initThemeCreator(action.payload);
-        case 'restore':
-            return action.payload;
-        case 'setColorsSettingsType':
-            return {
-                ...newState,
-                colorsSettingsType: action.payload,
-            };
         default:
             return prevState;
     }

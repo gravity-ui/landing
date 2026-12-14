@@ -62,7 +62,12 @@ export const ThemeGalleryDrawer: React.FC<ThemeGalleryDrawerProps> = ({
     const title = t('gallery_drawer_title');
     const description = t('gallery_drawer_description');
     const placement = isDesktop ? 'right' : 'bottom';
-    const variant = isDesktop ? 'desktop' : isTablet ? 'tablet' : 'mobile';
+    let variant: 'desktop' | 'tablet' | 'mobile' = 'mobile';
+    if (isDesktop) {
+        variant = 'desktop';
+    } else if (isTablet) {
+        variant = 'tablet';
+    }
     // Mobile height is overridden via CSS (`calc(100dvh - 64px)`) so this value is unused there.
     const size = isDesktop ? DESKTOP_DRAWER_WIDTH_PX : TABLET_DRAWER_HEIGHT_PX;
 
