@@ -1,23 +1,18 @@
 import {createHash} from 'crypto';
 
-import {formatThemePayloadFile} from '@gravity-ui/themes/files';
 import type {Octokit} from '@octokit/rest';
 
 import type {ThemeMetadata} from '../../components/Themes/gallery/schema';
 
-import {GALLERY_DIR, PREVIEWS_DIR, UPSTREAM_BRANCH, UPSTREAM_OWNER, UPSTREAM_REPO} from './config';
-import {galleryPaths, sha256, validateThemePayload} from './gallery-files';
-import type {GalleryFile} from './gallery-files';
-import {hashJobInput} from './job-input';
+import {GALLERY_DIR, UPSTREAM_BRANCH, UPSTREAM_OWNER, UPSTREAM_REPO} from './config';
+import {buildGalleryFiles} from './gallery-files';
 import type {GithubProfile} from './oauth';
 import {getErrorStatus} from './oauth';
-import {
-    acceptsUuidFinalizer,
-    pullRequestProof,
-    submissionBranchKey,
-    submissionTreeProof,
-} from './receipt';
-import type {ThemeJob, UpstreamState} from './receipt';
+import type {ThemeInput} from './types';
+interface UpstreamState {
+    commitSha: string;
+    treeSha: string;
+}
 
 const upstream = {owner: UPSTREAM_OWNER, repo: UPSTREAM_REPO};
 
@@ -154,7 +149,7 @@ export class ExistingSubmissionConflict extends Error {
     readonly pullRequestUrl?: string;
 
     constructor(pullRequestUrl?: string) {
-        super('Existing submission differs from the rendered files');
+        super('Existing submission differs from the submitted files');
         this.pullRequestUrl = pullRequestUrl;
     }
 }
@@ -181,184 +176,47 @@ function canReconcileRef(status: number | undefined) {
     return status === undefined || status === 409 || status === 422 || status >= 500;
 }
 
-// Creating the shared ref is atomic in the fork, including across Landing instances.
-export async function commitGalleryFiles({
-    octokit,
-    fork,
-    job,
-    metadata,
-    files,
-    branch,
-}: {
-    octokit: Octokit;
-    fork: ForkRef;
-    job: ThemeJob;
-    metadata: ThemeMetadata;
-    files: GalleryFile[];
-    branch: string;
-}) {
+async function commitGalleryFiles(
+    octokit: Octokit,
+    fork: ForkRef,
+    branch: string,
+    state: UpstreamState,
+    input: ThemeInput,
+) {
     const repo = {owner: fork.owner, repo: fork.repo};
-    const state = job.upstream;
-    const message = getCommitMessage(metadata);
-    const signedMessage = (parent: string, tree: string, sourceFiles = files, signedJob = job) => {
-        const sources = sha256(
-            JSON.stringify(
-                sourceFiles.map(({path, content}) => [
-                    path,
-                    typeof content === 'string' ? content : null,
-                ]),
-            ),
-        );
-        const proof = submissionTreeProof(
-            signedJob,
-            upstreamTarget(),
-            `${fork.owner}/${fork.repo}:${branch}`,
-            parent,
-            tree,
-            sources,
-        );
-        return `${message}\n\nThemer-Tree: ${proof}`;
-    };
-    const tree = await Promise.all(
-        files.map(async (file) => {
-            if (typeof file.content === 'string') {
-                return {
-                    path: file.path,
-                    mode: '100644' as const,
-                    type: 'blob' as const,
-                    content: file.content,
-                };
-            }
-            const {data: blob} = await octokit.git.createBlob({
-                ...repo,
-                content: file.content.toString('base64'),
-                encoding: 'base64',
-            });
-            return {path: file.path, mode: '100644' as const, type: 'blob' as const, sha: blob.sha};
-        }),
-    );
-    const createTree = (baseTree: string, entries = tree) =>
-        octokit.git.createTree({
-            ...repo,
-            ...(baseTree === EMPTY_TREE_SHA ? {} : {base_tree: baseTree}),
-            tree: entries,
-        });
-    const {data: newTree} = await createTree(state.treeSha);
-    const assertLegacyCommit = (
-        commit: Awaited<ReturnType<Octokit['git']['getCommit']>>['data'],
-    ) => {
-        if (
-            commit.tree.sha !== newTree.sha ||
-            commit.message !== message ||
-            commit.parents.length !== 1 ||
-            commit.parents[0].sha !== state.commitSha
-        ) {
-            throw new ExistingSubmissionConflict();
-        }
-    };
-    const uuidFinalizer = acceptsUuidFinalizer(job);
-    const signedBranch = contentBranch(metadata.id, submissionBranchKey(job), job.previousPr ?? 0);
-    if (uuidFinalizer && signedBranch !== branch) {
-        // A pre-fence worker may have left this original branch mid-finalize. Preserve it,
-        // and only proceed on the UUID branch if the old tree represents this exact job.
-        const original = await readBranchCommit(octokit, repo, signedBranch);
-        if (original) assertLegacyCommit(original.commit);
-    }
+    const tree = buildGalleryFiles(input).map((file) => ({
+        ...file,
+        mode: '100644' as const,
+        type: 'blob' as const,
+    }));
+    const {data: created} = await octokit.git.createTree({
+        ...repo,
+        ...(state.treeSha === EMPTY_TREE_SHA ? {} : {base_tree: state.treeSha}),
+        tree,
+    });
     const {data: commit} = await octokit.git.createCommit({
         ...repo,
-        message:
-            job.version === 2 && !uuidFinalizer
-                ? signedMessage(state.commitSha, newTree.sha)
-                : message,
-        tree: newTree.sha,
+        message: getCommitMessage(input.metadata),
+        tree: created.sha,
         parents: [state.commitSha],
     });
-
     try {
         await octokit.git.createRef({...repo, ref: `refs/heads/${branch}`, sha: commit.sha});
         return commit.sha;
     } catch (error) {
         const status = getErrorStatus(error);
-        if (status === 404 && (await isForkBehind(octokit, fork))) {
+        if (status === 404 && (await isForkBehind(octokit, fork)))
             throw new ForkOutdatedError(fork);
-        }
-        if (!canReconcileRef(status)) {
-            throw error;
-        }
-        // A concurrent creator or a lost response can leave the ref at the winning commit.
+        if (!canReconcileRef(status)) throw error;
         const existing = await readBranchCommit(octokit, repo, branch);
         if (!existing) throw error;
-        const existingCommit = existing.commit;
-        if (uuidFinalizer) {
-            assertLegacyCommit(existingCommit);
-            return existing.sha;
-        }
-        if (existingCommit.parents.length !== 1) {
-            throw new Error('Submission branch has external changes; refusing to overwrite');
-        }
-        let baseTree = state.treeSha;
-        let expectedTree = newTree.sha;
-        const parent = existingCommit.parents[0].sha;
-        if (parent !== state.commitSha) {
-            // Another receipt may have observed a different upstream snapshot.
-            const {data: comparison} = await octokit.repos.compareCommitsWithBasehead({
-                ...upstream,
-                basehead: `${parent}...${UPSTREAM_BRANCH}`,
-            });
-            if (comparison.merge_base_commit.sha !== parent) {
-                throw new Error('Submission branch has a non-upstream parent');
-            }
-            baseTree = comparison.merge_base_commit.commit.tree.sha;
-            if (await isThemeNameTaken(octokit, {commitSha: parent, treeSha: baseTree}, metadata)) {
-                throw new Error('Submission branch replaces an existing theme');
-            }
-            expectedTree = (await createTree(baseTree)).data.sha;
-        }
-        const sameFiles = existingCommit.tree.sha === expectedTree;
-        const attested = existingCommit.message === signedMessage(parent, existingCommit.tree.sha);
-        if (attested || (sameFiles && existingCommit.message === message)) return existing.sha;
-
-        // A renewed receipt can name a ref created with the previous catalog's JSON.
-        const oldHash = submissionBranchKey(job);
-        const themePath = galleryPaths(metadata.id)[1];
-        const expected = files.find((file) => file.path === themePath)?.content;
-        if (oldHash !== job.themeHash && typeof expected === 'string') {
-            const original = await readEquivalentTheme(
-                octokit,
-                repo,
-                existing.sha,
-                themePath,
-                expected,
-            );
-            if (original && hashJobInput(metadata, JSON.parse(original)) === oldHash) {
-                const historicalFiles = files.map((file) =>
-                    file.path === themePath ? {...file, content: original} : file,
-                );
-                const historicalProof = signedMessage(
-                    parent,
-                    existingCommit.tree.sha,
-                    historicalFiles,
-                    {
-                        ...job,
-                        themeHash: oldHash,
-                    },
-                );
-                if (existingCommit.message === historicalProof) return existing.sha;
-                if (existingCommit.message === message) {
-                    const entries = tree.map((entry) =>
-                        entry.path === themePath && typeof entry.content === 'string'
-                            ? {...entry, content: original}
-                            : entry,
-                    );
-                    if (
-                        (await createTree(baseTree, entries)).data.sha === existingCommit.tree.sha
-                    ) {
-                        return existing.sha;
-                    }
-                }
-            }
-        }
-        throw new Error('Submission branch has external changes; refusing to overwrite');
+        if (
+            existing.commit.tree.sha !== created.sha ||
+            existing.commit.parents.length !== 1 ||
+            existing.commit.parents[0].sha !== state.commitSha
+        )
+            throw new ExistingSubmissionConflict();
+        return existing.sha;
     }
 }
 
@@ -367,19 +225,7 @@ const neutralizeMentions = (text: string) => text.replace(/([@#])(?=\w)/g, '$1\u
 const escapeMarkdown = (text: string) =>
     neutralizeMentions(text).replace(/[\\`*_{}[\]()#+.!|<>~-]/g, '\\$&');
 
-function getPullRequestBody({
-    metadata,
-    login,
-    fork,
-    commitSha,
-}: {
-    metadata: ThemeMetadata;
-    login: string;
-    fork: ForkRef;
-    commitSha: string;
-}) {
-    const imageUrl = (mode: 'light' | 'dark') =>
-        `https://github.com/${fork.owner}/${fork.repo}/blob/${commitSha}/${PREVIEWS_DIR}/${metadata.id}-${mode}.png?raw=true`;
+function getPullRequestBody(metadata: ThemeMetadata, login: string) {
     const name = escapeMarkdown(metadata.name);
     const lines = [
         `Adds the **${name}** theme to the [theme gallery](https://gravity-ui.com/themes).`,
@@ -396,11 +242,7 @@ function getPullRequestBody({
         `Tags: ${metadata.tags.length ? metadata.tags.map((tag) => `\`${tag}\``).join(', ') : '-'}`,
         `Brand color: \`${metadata.brandColor}\``,
         '',
-        '| Light | Dark |',
-        '| --- | --- |',
-        `| ![${name}, light](${imageUrl('light')}) | ![${name}, dark](${imageUrl('dark')}) |`,
-        '',
-        'Card previews were generated by the pinned theme repository CI renderer.',
+        'CI adds the light and dark previews to this branch.',
     );
     return lines.join('\n');
 }
@@ -426,421 +268,78 @@ async function findPullRequest(octokit: Octokit, profile: GithubProfile, branch:
     return pr;
 }
 
-type SubmissionPr = NonNullable<Awaited<ReturnType<typeof findPullRequest>>>;
-
-type PrSnapshot = SubmissionPr | Awaited<ReturnType<Octokit['pulls']['get']>>['data'];
-
-function sameSubmissionHead(pr: PrSnapshot, latest: PrSnapshot, ownerId: number) {
-    return (
-        latest.user?.id === ownerId &&
-        latest.head.repo?.owner.id === ownerId &&
-        latest.head.repo.full_name === pr.head.repo?.full_name &&
-        latest.head.ref === pr.head.ref &&
-        latest.head.sha === pr.head.sha &&
-        latest.base.ref === UPSTREAM_BRANCH
-    );
-}
-
-// The files endpoint follows the live base. Read it again if main advanced mid-request.
-type PrFiles = Awaited<ReturnType<Octokit['pulls']['listFiles']>>['data'];
-
-async function readSubmissionDiff<T>(
-    octokit: Octokit,
-    pr: PrSnapshot,
-    ownerId: number,
-    expectedCount: number,
-    inspect: (files: PrFiles) => T | Promise<T>,
-) {
-    const params = {...upstream, pull_number: pr.number};
-    let snapshot = pr;
-    for (let attempt = 0; attempt < 2; attempt++) {
-        const {data: files} = await octokit.pulls.listFiles({
-            ...params,
-            per_page: expectedCount + 1,
-        });
-        const result = await inspect(files);
-        const {data: latest} = await octokit.pulls.get(params);
-        if (
-            !sameSubmissionHead(pr, latest, ownerId) ||
-            (pr.state === 'open' && latest.state !== 'open' && !latest.merged_at)
-        ) {
-            throw new ExistingSubmissionConflict(pr.html_url);
-        }
-        if (latest.base.sha === snapshot.base.sha) return {result, latest};
-        snapshot = latest;
-    }
-    throw new Error('Upstream changed while reading submission files');
-}
-
-function upstreamTarget() {
-    return `${upstream.owner}/${upstream.repo}:${UPSTREAM_BRANCH}`.toLowerCase();
-}
-
-function proofMarker(job: ThemeJob, headRepository: string, branch: string, sha: string) {
-    const head = `${headRepository.toLowerCase()}:${branch}`;
-    return `<!-- themer-pr-v1:${pullRequestProof(job, upstreamTarget(), head, sha)} -->`;
-}
-
-export function hasSubmissionProof(
-    job: ThemeJob,
-    pr: {body?: string | null; head: {repo: {full_name: string} | null; ref: string; sha: string}},
-) {
-    const repo = pr.head.repo?.full_name;
-    return Boolean(
-        repo && pr.body?.split('\n').includes(proofMarker(job, repo, pr.head.ref, pr.head.sha)),
-    );
-}
-
-// Compare historical source by the same normalization that prepared the current submission.
-async function readEquivalentTheme(
-    octokit: Octokit,
-    repo: Pick<ForkRef, 'owner' | 'repo'>,
-    ref: string,
-    path: string,
-    expected: string,
-    blobSha?: string,
-) {
-    const {data} = await octokit.repos.getContent({...repo, ref, path});
-    if (
-        Array.isArray(data) ||
-        data.type !== 'file' ||
-        (blobSha !== undefined && data.sha !== blobSha) ||
-        data.encoding !== 'base64'
-    ) {
-        return null;
-    }
-    const original = Buffer.from(data.content, 'base64').toString('utf8');
-    try {
-        const payload = JSON.parse(original);
-        if (
-            formatThemePayloadFile(payload) === original &&
-            formatThemePayloadFile(validateThemePayload(payload)) === expected
-        ) {
-            return original;
-        }
-    } catch {
-        // Invalid source cannot identify this submission.
-    }
-    return null;
-}
-
-async function compareGalleryFiles(
-    octokit: Octokit,
-    pr: SubmissionPr,
-    files: GalleryFile[],
-    data: PrFiles,
-) {
-    if (data.length !== files.length) return 'incomplete';
-    let changedPreview = false;
-    let matchedHistoricalSource = false;
-    for (const {path, content} of files) {
-        const entry = data.find((file) => file.filename === path && file.status === 'added');
-        if (!entry) return 'incomplete';
-        const bytes = typeof content === 'string' ? Buffer.from(content) : content;
-        const blob = createHash('sha1')
-            .update(`blob ${bytes.length}\0`)
-            .update(new Uint8Array(bytes))
-            .digest('hex');
-        if (entry.sha !== blob) {
-            if (typeof content === 'string') {
-                if (
-                    !path.endsWith('.theme.json') ||
-                    !pr.head.repo ||
-                    !(await readEquivalentTheme(
-                        octokit,
-                        {owner: pr.head.repo.owner.login, repo: pr.head.repo.name},
-                        pr.head.sha,
-                        path,
-                        content,
-                        entry.sha,
-                    ))
-                ) {
-                    return false;
-                }
-                matchedHistoricalSource = true;
-            } else {
-                changedPreview = true;
-            }
-        }
-    }
-    return {changedPreview, matchedHistoricalSource};
-}
-
-async function matchesGalleryFiles(
-    octokit: Octokit,
-    pr: SubmissionPr,
-    files: GalleryFile[],
-    job: ThemeJob,
-    historicalHash?: string,
-) {
-    const {result, latest} = await readSubmissionDiff(
-        octokit,
-        pr,
-        job.userId,
-        files.length,
-        (entries) => compareGalleryFiles(octokit, pr, files, entries),
-    );
-    if (result === 'incomplete' && historicalHash)
-        throw new ExistingSubmissionConflict(pr.html_url);
-    if (!result || result === 'incomplete') return false;
-    const {changedPreview, matchedHistoricalSource} = result;
-    if (changedPreview && !hasSubmissionProof(job, latest)) {
-        // Only the two verified source files establish equivalence across color formats.
-        // The historical proof still has to attest this exact fork, branch and head.
-        if (
-            !matchedHistoricalSource ||
-            !historicalHash ||
-            !hasSubmissionProof({...job, themeHash: historicalHash}, latest)
-        ) {
-            throw new ExistingSubmissionConflict(pr.html_url);
-        }
-    }
-    return true;
-}
-
-function historicalContentHash(suffix: string) {
-    return /^([a-f0-9]{64})(?:-after-[1-9]\d*)?$/.exec(suffix)?.[1];
-}
-
-function contentBranch(themeId: string, branchKey: string, previousPr: number) {
-    const branch = `theme/${themeId}-${branchKey}`;
-    return previousPr ? `${branch}-after-${previousPr}` : branch;
-}
-
-// Freeze the choice on the receipt: closing a PR cannot redirect a pending finalize to a new PR.
-export async function prepareSubmissionBranch(
+// A retry after a lost response must not create another PR or overwrite user edits.
+export async function createThemePullRequest(
     octokit: Octokit,
     profile: GithubProfile,
-    themeId: string,
-    themeHash: string,
-    priorJob?: ThemeJob,
+    state: UpstreamState,
+    input: ThemeInput,
 ) {
-    if (priorJob && submissionBranchKey(priorJob) !== themeHash) {
-        const branchKey = submissionBranchKey(priorJob);
-        const previousPr = priorJob.previousPr ?? 0;
-        const prior = await findPullRequest(
-            octokit,
-            profile,
-            contentBranch(themeId, branchKey, previousPr),
-        );
-        if (!prior || prior.state === 'open' || prior.merged_at) {
-            return {branchKey, previousPr, pr: prior};
-        }
+    const {metadata} = input;
+    const files = buildGalleryFiles(input);
+    const digest = createHash('sha256').update(JSON.stringify(files)).digest('hex');
+    const baseBranch = `theme/${metadata.id}-${digest}`;
+    let branch = baseBranch;
+    let previous = await findPullRequest(octokit, profile, branch);
+    while (previous?.state === 'closed' && !previous.merged_at) {
+        branch = `${baseBranch}-${previous.number}`;
+        previous = await findPullRequest(octokit, profile, branch);
     }
-    let previous = 0;
-    for (;;) {
-        const pr = await findPullRequest(
-            octokit,
-            profile,
-            contentBranch(themeId, themeHash, previous),
-        );
-        if (!pr || pr.state === 'open' || pr.merged_at) {
-            return {previousPr: previous, pr};
-        }
-        previous = pr.number;
-    }
-}
-
-// The signed PR head binds the validated input and both renderer PNGs. Also check the
-// current PR diff: the base or the author's branch could have changed since preparation.
-export async function readExistingSubmission(
-    octokit: Octokit,
-    job: ThemeJob,
-    existing: NonNullable<ThemeJob['existingPr']>,
-) {
-    const params = {...upstream, pull_number: existing.number};
-    const {data: pr} = await octokit.pulls.get(params);
-    const branch = contentBranch(existing.themeId, submissionBranchKey(job), job.previousPr ?? 0);
-    if (
-        pr.user?.id !== job.userId ||
-        pr.head.repo?.owner.id !== job.userId ||
-        pr.head.ref !== branch ||
-        pr.base.ref !== UPSTREAM_BRANCH
-    ) {
-        throw new Error('Submission pull request changed externally');
-    }
-    if ((pr.state !== 'open' && !pr.merged_at) || !hasSubmissionProof(job, pr)) {
-        throw new ExistingSubmissionConflict(pr.html_url);
-    }
-    const paths = galleryPaths(existing.themeId);
-    const {result, latest} = await readSubmissionDiff(
-        octokit,
-        pr,
-        job.userId,
-        paths.length,
-        (files) =>
-            files.length === paths.length &&
-            paths.every((path) =>
-                files.some((file) => file.filename === path && file.status === 'added'),
-            ),
-    );
-    if (
-        !result ||
-        (latest.state !== 'open' && !latest.merged_at) ||
-        !hasSubmissionProof(job, latest)
-    ) {
-        throw new ExistingSubmissionConflict(pr.html_url);
-    }
-    return {type: 'done' as const, pullRequestUrl: pr.html_url, pullRequestNumber: pr.number};
-}
-
-export async function resolveSubmission(
-    octokit: Octokit,
-    profile: GithubProfile,
-    themeId: string,
-    job: ThemeJob,
-    files: GalleryFile[],
-) {
-    const prefix = `theme/${themeId}-`;
-    // Old instances finalize pre-content receipts on job.id. Renewal also keeps that branch key.
-    const key = submissionBranchKey(job);
-    const branch = contentBranch(themeId, key, job.previousPr ?? 0);
-    const writeBranch = acceptsUuidFinalizer(job) ? contentBranch(themeId, job.id, 0) : branch;
-    let pr = await findPullRequest(octokit, profile, branch);
-    if (writeBranch !== branch) {
-        const uuidPr = await findPullRequest(octokit, profile, writeBranch);
-        if (uuidPr && pr) throw new ExistingSubmissionConflict(pr.html_url);
-        pr ??= uuidPr;
-    }
-    if (!pr && key !== job.themeHash) {
-        const shared = await findPullRequest(
-            octokit,
-            profile,
-            contentBranch(themeId, job.themeHash, 0),
-        );
-        if (shared?.state === 'open' || shared?.merged_at) {
-            pr = shared;
-        }
-    }
-    if (pr) {
-        if (
-            !(await matchesGalleryFiles(
-                octokit,
-                pr,
-                files,
-                job,
-                historicalContentHash(pr.head.ref.slice(prefix.length)),
-            ))
-        ) {
-            throw new ExistingSubmissionConflict(pr.html_url);
-        }
-        return {branch, pr};
-    }
-
-    return {
-        branch: writeBranch,
-        pr: await findLegacySubmission(octokit, profile, prefix, job, files),
-    };
-}
-
-async function findLegacySubmission(
-    octokit: Octokit,
-    profile: GithubProfile,
-    prefix: string,
-    job: ThemeJob,
-    files: GalleryFile[],
-) {
-    // A fresh submission must never adopt another receipt's closed, unmerged PR.
-    const since = Math.floor(job.createdAt / 1000) * 1000;
-    for (const state of ['open', 'closed'] as const) {
-        const pages = octokit.paginate.iterator(octokit.pulls.list, {
-            ...upstream,
-            base: UPSTREAM_BRANCH,
-            state,
-            sort: 'updated',
-            direction: 'desc',
-            per_page: 100,
-        });
-        for await (const {data} of pages) {
-            for (const candidate of data) {
-                if (state === 'closed' && Date.parse(candidate.updated_at) < since) {
-                    return null;
-                }
-                if (
-                    (candidate.state !== 'open' &&
-                        !(candidate.merged_at && Date.parse(candidate.merged_at) >= since)) ||
-                    candidate.user?.id !== profile.id ||
-                    candidate.head.repo?.owner.id !== profile.id ||
-                    candidate.base.ref !== UPSTREAM_BRANCH ||
-                    !candidate.head.ref.startsWith(prefix)
-                ) {
-                    continue;
-                }
-                const suffix = candidate.head.ref.slice(prefix.length);
-                const hash = historicalContentHash(suffix);
-                if (hash === job.themeHash || (!hash && !/^[a-f0-9-]{36}$/.test(suffix))) {
-                    continue;
-                }
-                if (await matchesGalleryFiles(octokit, candidate, files, job, hash)) {
-                    return candidate;
-                }
-                // An edited historical hash branch no longer proves which submission it contains.
-                if (hash && !hasSubmissionProof({...job, themeHash: hash}, candidate)) {
-                    throw new ExistingSubmissionConflict(candidate.html_url);
-                }
-            }
-        }
-    }
-    return null;
-}
-
-export async function openPullRequest({
-    octokit,
-    fork,
-    metadata,
-    profile,
-    branch,
-    commitSha,
-    job,
-}: {
-    octokit: Octokit;
-    fork: ForkRef;
-    metadata: ThemeMetadata;
-    profile: GithubProfile;
-    branch: string;
-    commitSha: string;
-    job: ThemeJob;
-}) {
-    const head = `${fork.owner}:${branch}`;
     const reconcile = async () => {
         const pr = await findPullRequest(octokit, profile, branch);
-        if (!pr) {
-            return null;
-        }
+        if (!pr) return null;
+        const {data: changes} = await octokit.pulls.listFiles({
+            ...upstream,
+            pull_number: pr.number,
+            per_page: 5,
+        });
+        const expected = files.every(({path, content}) => {
+            const sha = createHash('sha1')
+                .update(`blob ${Buffer.byteLength(content)}\0${content}`)
+                .digest('hex');
+            return changes.some(
+                (file) => file.filename === path && file.sha === sha && file.status === 'added',
+            );
+        });
+        const previews = ['light', 'dark'].map((mode) => `previews/${metadata.id}-${mode}.png`);
         if (
-            pr.head.sha !== commitSha ||
-            pr.head.repo?.full_name.toLowerCase() !== `${fork.owner}/${fork.repo}`.toLowerCase()
-        ) {
-            throw new Error('Submission pull request changed externally');
-        }
-        return {url: pr.html_url, number: pr.number};
+            pr.state !== 'open' ||
+            !expected ||
+            changes.some(
+                (file) =>
+                    !files.some((f) => f.path === file.filename) &&
+                    !previews.includes(file.filename),
+            )
+        )
+            throw new ExistingSubmissionConflict(pr.html_url);
+        return {pullRequestUrl: pr.html_url, pullRequestNumber: pr.number};
     };
-    const existing = await reconcile();
-    if (existing) {
-        return existing;
+    if (previous) {
+        const result = await reconcile();
+        if (result) return result;
     }
+    const fork = await prepareFork(octokit, profile);
+    const commitSha = await commitGalleryFiles(octokit, fork, branch, state, input);
+    const {data: ref} = await octokit.git.getRef({
+        owner: fork.owner,
+        repo: fork.repo,
+        ref: `heads/${branch}`,
+    });
+    if (ref.object.sha !== commitSha) throw new ExistingSubmissionConflict();
     try {
         const {data} = await octokit.pulls.create({
             ...upstream,
             base: UPSTREAM_BRANCH,
-            head,
+            head: `${fork.owner}:${branch}`,
             title: getPullRequestTitle(metadata),
-            body: [
-                getPullRequestBody({metadata, login: profile.login, fork, commitSha}),
-                proofMarker(job, `${fork.owner}/${fork.repo}`, branch, commitSha),
-            ].join('\n\n'),
+            body: getPullRequestBody(metadata, profile.login),
             maintainer_can_modify: true,
         });
-        if (data.head.sha !== commitSha) {
-            throw new Error('Submission pull request changed externally');
-        }
-        return {url: data.html_url, number: data.number};
+        if (data.head.sha !== commitSha) throw new ExistingSubmissionConflict(data.html_url);
+        return {pullRequestUrl: data.html_url, pullRequestNumber: data.number};
     } catch (error) {
-        // Includes accepted writes whose HTTP response was lost and concurrent creators.
         const recovered = await reconcile();
-        if (recovered) {
-            return recovered;
-        }
+        if (recovered) return recovered;
         throw error;
     }
 }

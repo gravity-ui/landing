@@ -1,6 +1,6 @@
 import {generateCSS} from '@gravity-ui/themes/css';
 import {SubmissionValidationError, normalizeThemePayload} from '@gravity-ui/themes/validation';
-import {DEFAULT_THEME, generateJSON, isThemizedValueWithReference} from '@gravity-ui/uikit-themer';
+import {generateJSON, isThemizedValueWithReference} from '@gravity-ui/uikit-themer';
 import type {JsonTheme} from '@gravity-ui/uikit-themer';
 import chroma from 'chroma-js';
 import {compressToEncodedURIComponent} from 'lz-string';
@@ -124,13 +124,11 @@ export function exportThemeForDialog({themeState, format = 'css'}: ExportThemeFo
 }
 
 export function createStorybookThemeLink(themeState: ThemeCreatorState) {
-    const theme = generateJSON({theme: themeState.gravityTheme, libraries: ['illustrations']});
-    const defaultTheme = generateJSON({theme: DEFAULT_THEME, libraries: ['illustrations']});
-    const themeDiff = Object.fromEntries(
-        Object.entries(theme).filter(
-            ([variable, value]) => JSON.stringify(value) !== JSON.stringify(defaultTheme[variable]),
-        ),
-    ) as JsonTheme;
+    const themeDiff = generateJSON({
+        theme: themeState.gravityTheme,
+        libraries: ['illustrations'],
+        ignoreDefaultValues: true,
+    });
     const url = new URL(UIKIT_STORYBOOK_LINK);
 
     const hashParams = new URLSearchParams();

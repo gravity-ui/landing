@@ -42,7 +42,7 @@ interface PreviewLayoutProps {
     scrollableContent?: boolean;
     noPadding?: boolean;
     initialTheme?: Theme;
-    hideThemeToggle?: boolean;
+    galleryPreview?: boolean;
 }
 
 export const PreviewLayout = ({
@@ -54,13 +54,13 @@ export const PreviewLayout = ({
     scrollableContent,
     noPadding,
     initialTheme = 'dark',
-    hideThemeToggle = false,
+    galleryPreview = false,
 }: PreviewLayoutProps) => {
     const {forcedMode, hideToggle: contextHideToggle} = usePreviewModeContext();
     const [localTheme, setLocalTheme] = useState<Theme>(initialTheme);
     const theme: Theme = forcedMode ?? localTheme;
     const setTheme = setLocalTheme;
-    const isToggleHidden = hideThemeToggle || contextHideToggle;
+    const isToggleHidden = galleryPreview || contextHideToggle;
     const [justify, setJustify] = useState<CSSProperties['justifyContent']>('flex-start');
     const [isCompact, setCompact] = useState<boolean>(true);
     const containerRef = React.useRef<HTMLDivElement>(null);
@@ -134,7 +134,7 @@ export const PreviewLayout = ({
                         </ActionBar.Group>
                     </ActionBar.Section>
                 </ActionBar>
-                <Flex justifyContent={justify} className={b('content')}>
+                <Flex justifyContent={justify} className={b('content', {gallery: galleryPreview})}>
                     {children({justify})}
                 </Flex>
             </Fragment>

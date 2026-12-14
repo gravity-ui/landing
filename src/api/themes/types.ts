@@ -16,17 +16,8 @@ export type SubmissionFieldErrors = Omit<BaseSubmissionFieldErrors, 'name'> & {
 };
 
 export type SubmissionErrorCode =
-    | 'receipt-expired'
-    | 'receipt-invalid'
-    | 'dispatch-unconfirmed'
-    // The client-supplied run id is malformed or not this job's run: drop it and search again.
-    | 'run-invalid'
-    | 'workflow-input-too-large'
     | 'name-taken'
-    | 'rate-limit'
-    | 'submissions-busy'
     | 'github'
-    | 'preview'
     | 'invalid'
     | 'invalid-metadata'
     | 'fork-outdated'
@@ -35,20 +26,10 @@ export type SubmissionErrorCode =
 export interface SubmissionFailure {
     code: SubmissionErrorCode;
     forkUrl?: string;
-    retryWithNewReceipt?: true;
     existingPullRequestUrl?: string;
     fields?: SubmissionFieldErrors;
 }
 
-export type SubmissionEvent =
-    // runId is set once the workflow run is found; later status and finalize calls send it back.
-    | {type: 'step'; index: number; count: number; runId?: number}
-    | {type: 'done'; pullRequestUrl: string; pullRequestNumber: number}
-    | ({type: 'error'; terminal?: boolean} & SubmissionFailure);
-
 export const SUBMIT_RETURN_PARAM = 'submitTheme';
 // Added to the return path when GitHub let the user in but the token exchange failed.
 export const SIGN_IN_FAILED_PARAM = 'signInFailed';
-
-export const SUBMISSION_STEP = {sending: 0, waiting: 1, rendering: 2, pullRequest: 3} as const;
-export const SUBMISSION_STEP_COUNT = 5;

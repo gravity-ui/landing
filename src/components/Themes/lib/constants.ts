@@ -195,11 +195,10 @@ export const DEFAULT_ADVANCED_COLORS: AdvanceColors = {
             getDefaultAdvancedColorValue('base-misc-heavy-hover'),
         ],
         'always-light': [
-            getDefaultAdvancedColorValue('base-light'),
-            getDefaultAdvancedColorValue('base-light-hover'),
-            getDefaultAdvancedColorValue('base-light-simple-hover'),
-            getDefaultAdvancedColorValue('base-light-disabled'),
-            getDefaultAdvancedColorValue('base-light-accent-disabled'),
+            getDefaultAdvancedColorValue('base-contrast-light'),
+            getDefaultAdvancedColorValue('base-contrast-light-hover'),
+            getDefaultAdvancedColorValue('base-contrast-light-simple-hover'),
+            getDefaultAdvancedColorValue('base-contrast-light-accent-disabled'),
         ],
         floats: [
             getDefaultAdvancedColorValue('base-float'),

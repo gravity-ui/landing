@@ -125,6 +125,15 @@ $desktopSampleWidth: 1080px;
                 min-width: $desktopSampleWidth;
             }
         }
+        // The catalog renderer always uses a 740px viewport.
+        &_gallery {
+            padding: var(--g-spacing-6);
+            overflow: hidden;
+
+            > * {
+                min-width: 0;
+            }
+        }
     }
 
     $root: &;

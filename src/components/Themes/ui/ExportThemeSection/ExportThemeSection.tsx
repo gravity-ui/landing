@@ -34,17 +34,19 @@ export const ExportThemeSection = () => {
                     <Icon data={ArrowUpFromSquare} />
                     {t('btn_export_theme')}
                 </Button>
-                <Button
-                    view="outlined-action"
-                    size="xl"
-                    className={b('export-button')}
-                    href={pullRequestUrl ?? undefined}
-                    target={pullRequestUrl ? '_blank' : undefined}
-                    onClick={pullRequestUrl ? undefined : actions?.openSubmit}
-                >
-                    <Icon data={isTouch ? LogoGithub : githubIcon} size={20} />
-                    {t(pullRequestUrl ? 'btn_view_theme_pr' : 'btn_submit_theme')}
-                </Button>
+                {actions && (
+                    <Button
+                        view="outlined-action"
+                        size="xl"
+                        className={b('export-button')}
+                        href={pullRequestUrl ?? undefined}
+                        target={pullRequestUrl ? '_blank' : undefined}
+                        onClick={pullRequestUrl ? undefined : actions?.openSubmit}
+                    >
+                        <Icon data={isTouch ? LogoGithub : githubIcon} size={20} />
+                        {t(pullRequestUrl ? 'btn_view_theme_pr' : 'btn_submit_theme')}
+                    </Button>
+                )}
                 {pullRequestUrl && (
                     <Button size="xl" className={b('export-button')} onClick={actions?.createTheme}>
                         {t('submit_theme_create_new_btn')}

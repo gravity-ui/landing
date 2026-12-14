@@ -9,7 +9,6 @@ export const UPSTREAM_OWNER = process.env.THEMES_REPOSITORY?.split('/')[0] ?? ''
 export const UPSTREAM_REPO = process.env.THEMES_REPOSITORY?.split('/')[1] ?? '';
 export const UPSTREAM_BRANCH = 'main';
 export const GALLERY_DIR = 'themes';
-export const PREVIEWS_DIR = 'previews';
 
 export const OAUTH_SCOPE = 'public_repo';
 export const SESSION_COOKIE = 'themes_session';
@@ -25,12 +24,7 @@ export function isThemeSubmissionConfigured() {
     return Boolean(
         process.env.GITHUB_OAUTH_CLIENT_ID &&
             process.env.GITHUB_OAUTH_CLIENT_SECRET &&
-            process.env.THEMES_SESSION_SECRET,
+            process.env.THEMES_SESSION_SECRET &&
+            /^[\w.-]+\/[\w.-]+$/.test(process.env.THEMES_REPOSITORY ?? ''),
     );
 }
-
-export const DISPATCH_WINDOW_MS = 2 * 60 * 1000;
-export const DISPATCH_RECONCILIATION_MS = 10 * 60 * 1000;
-
-// Upper bound of the renderer artifact: both the archive and its unpacked result.json.
-export const MAX_ARTIFACT_BYTES = 8 * 1024 * 1024;

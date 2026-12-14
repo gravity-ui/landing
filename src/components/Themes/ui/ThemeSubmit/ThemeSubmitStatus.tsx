@@ -1,9 +1,8 @@
 import {ArrowUpRightFromSquare, CircleCheck, CodePullRequest} from '@gravity-ui/icons';
-import {Alert, Button, Flex, Icon, Link, Progress, Text} from '@gravity-ui/uikit';
+import {Alert, Flex, Icon, Link, Text} from '@gravity-ui/uikit';
 import {useTranslation} from 'next-i18next';
 import React from 'react';
 
-import {SUBMISSION_STEP} from '../../../../api/themes/types';
 import {block} from '../../../../utils/block';
 
 import {ERROR_KEYS} from './submissionErrors';
@@ -43,16 +42,12 @@ interface SuccessContentProps {
     name: string;
     pullRequestUrl: string;
     pullRequestNumber: number;
-    savedWithDraft: boolean;
-    onRetrySave?: () => void;
 }
 
 export const SuccessContent: React.FC<SuccessContentProps> = ({
     name,
     pullRequestUrl,
     pullRequestNumber,
-    savedWithDraft,
-    onRetrySave,
 }) => {
     const {t} = useTranslation('themes');
     const repository = pullRequestUrl.match(/github\.com\/([^/]+\/[^/]+)\/pull\//)?.[1];
@@ -81,57 +76,7 @@ export const SuccessContent: React.FC<SuccessContentProps> = ({
                 </Flex>
                 <Icon data={ArrowUpRightFromSquare} size={16} />
             </Link>
-            {onRetrySave && (
-                <Alert
-                    theme="warning"
-                    title={t(
-                        savedWithDraft
-                            ? 'submit_theme_link_draft_title'
-                            : 'submit_theme_link_unsaved_title',
-                    )}
-                    message={t(
-                        savedWithDraft
-                            ? 'submit_theme_link_draft_message'
-                            : 'submit_theme_link_unsaved_message',
-                    )}
-                    actions={<Button onClick={onRetrySave}>{t('submit_theme_retry_save')}</Button>}
-                />
-            )}
             <Text color="secondary">{t('submit_theme_success_body')}</Text>
-        </React.Fragment>
-    );
-};
-
-// Same control as the Interactive "Progress" card on the main page.
-// Step indexes come from the submission job: 0 sending, 1 waiting for CI, 2 rendering, 3+ PR.
-const PROGRESS_TITLE_KEYS: Record<number, string> = {
-    [SUBMISSION_STEP.sending]: 'submit_theme_progress_sending',
-    [SUBMISSION_STEP.waiting]: 'submit_theme_progress_starting',
-    [SUBMISSION_STEP.rendering]: 'submit_theme_progress_previews',
-};
-
-export const ProgressWait: React.FC<{step: number; value: number}> = ({step, value}) => {
-    const {t} = useTranslation('themes');
-    const title = t(PROGRESS_TITLE_KEYS[step] ?? 'submit_theme_progress_pull_request');
-    const rendering = step === SUBMISSION_STEP.waiting || step === SUBMISSION_STEP.rendering;
-
-    return (
-        <React.Fragment>
-            <div role="status">
-                <Heading
-                    title={title}
-                    description={rendering ? t('submit_theme_progress_previews_hint') : undefined}
-                />
-            </div>
-            <div
-                role="progressbar"
-                aria-label={title}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={value}
-            >
-                <Progress value={value} size="s" className={b('progress')} />
-            </div>
         </React.Fragment>
     );
 };

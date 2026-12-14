@@ -42,12 +42,9 @@ interface ThemeSubmitFormProps {
     errorCode: SubmissionErrorCode | null;
     forkUrl?: string;
     existingPullRequestUrl?: string;
-    resumedSubmission?: {name: string; url: string};
     hasCustomFont: boolean;
     fieldErrors: SubmissionFieldErrors;
-    isRenderedVersionStale: boolean;
     onChange: (patch: Partial<SubmissionDraft>) => void;
-    onStartOver: () => void;
 }
 
 export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
@@ -56,12 +53,9 @@ export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
     errorCode,
     forkUrl,
     existingPullRequestUrl,
-    resumedSubmission,
     hasCustomFont,
     fieldErrors,
-    isRenderedVersionStale,
     onChange,
-    onStartOver,
 }) => {
     const {t} = useTranslation('themes');
     const error = errorCode ? ERROR_KEYS[errorCode] : null;
@@ -92,23 +86,6 @@ export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
 
     return (
         <React.Fragment>
-            {resumedSubmission && (
-                <Alert
-                    theme="success"
-                    title={t('submit_theme_success_title')}
-                    message={t('submit_theme_pr_title', {name: resumedSubmission.name})}
-                    actions={
-                        <Button
-                            href={resumedSubmission.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            {t('submit_theme_open_pr_btn')}
-                            <Icon data={ArrowUpRightFromSquare} size={14} />
-                        </Button>
-                    }
-                />
-            )}
             {error && (
                 <Alert
                     theme="danger"
@@ -132,18 +109,6 @@ export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
                                 <Icon data={ArrowUpRightFromSquare} size={14} />
                             </Button>
                         ) : undefined
-                    }
-                />
-            )}
-            {isRenderedVersionStale && (
-                <Alert
-                    theme="warning"
-                    title={t('submit_theme_rendered_version_title')}
-                    message={t('submit_theme_rendered_version_message')}
-                    actions={
-                        <Button view="normal" onClick={onStartOver}>
-                            {t('submit_theme_start_over_btn')}
-                        </Button>
                     }
                 />
             )}

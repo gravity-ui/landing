@@ -1,4 +1,3 @@
-import {normalizeThemePayload} from '@gravity-ui/themes/validation';
 import {v5 as uuidv5} from 'uuid';
 
 import {SIGN_IN_FAILED_PARAM, SUBMIT_RETURN_PARAM} from '../../../api/themes/types';
@@ -8,7 +7,8 @@ import type {ThemeCreatorState} from './types';
 // A tab restores its own editor and form together. The shared draft supports a later
 // visit, while the full editor state preserves custom fonts and unsaved changes.
 const STATE_KEY = 'gravity-landing:theme-submit:state';
-const PULL_REQUEST_KEY = 'gravity-landing:theme-submit:pull-request';
+
+const RESULT_KEY = 'gravity-landing:theme-submit:result';
 const REOPEN_KEY = 'gravity-landing:theme-submit:reopen';
 const SIGN_IN_FAILED_KEY = 'gravity-landing:theme-submit:sign-in-failed';
 
@@ -44,170 +44,81 @@ export function saveSubmitReturn(state: ThemeCreatorState): boolean {
     }
 }
 
+export const isPullRequestUrl = (url: unknown): url is string =>
+    typeof url === 'string' &&
+    /^https:\/\/github\.com\/[\w-]+\/(?!\.{1,2}\/)[\w.-]+\/pull\/[1-9]\d*$/.test(url);
+
+export interface SubmittedTheme {
+    url: string;
+    theme: string;
+    userId: number;
+}
+
+export function saveSubmittedTheme(result: SubmittedTheme | null) {
+    try {
+        const store = storage();
+        store?.removeItem(RESULT_KEY);
+        if (result) store?.setItem(RESULT_KEY, JSON.stringify(result));
+    } catch {
+        // Keep the result in memory when this tab cannot persist it.
+    }
+}
+
+// A tab can sign in or out while another tab has the form open.
+export function refreshOnFocus(refresh: (signal: AbortSignal) => Promise<void>) {
+    const controller = new AbortController();
+    let pending = false;
+    let last = 0;
+    const run = async () => {
+        if (pending || Date.now() - last < 5000) return;
+        pending = true;
+        last = Date.now();
+        try {
+            await refresh(controller.signal);
+        } finally {
+            pending = false;
+        }
+    };
+    run();
+    window.addEventListener('focus', run);
+    return () => {
+        controller.abort();
+        window.removeEventListener('focus', run);
+    };
+}
+
+export async function restoreSubmittedTheme(signal: AbortSignal): Promise<SubmittedTheme | null> {
+    try {
+        const raw = storage()?.getItem(RESULT_KEY);
+        if (!raw) return null;
+        const result = JSON.parse(raw);
+        if (
+            !isPullRequestUrl(result.url) ||
+            typeof result.theme !== 'string' ||
+            !Number.isSafeInteger(result.userId)
+        )
+            return null;
+        const response = await fetch('/api/themes/auth/me', {signal});
+        if (!response.ok || (await response.json()).id !== result.userId) return null;
+        return storage()?.getItem(RESULT_KEY) === raw ? result : null;
+    } catch {
+        return null;
+    }
+}
+
 export function clearSubmitReturn() {
+    saveSubmittedTheme(null);
     clearSubmitDraft();
     const store = storage();
     try {
-        store?.removeItem(PULL_REQUEST_KEY);
         store?.setItem(STATE_KEY, JSON.stringify({state: null, draft: null}));
     } catch {
         store?.removeItem(STATE_KEY);
     }
 }
 
-export const isPullRequestUrl = (url: unknown): url is string =>
-    typeof url === 'string' &&
-    /^https:\/\/github\.com\/[\w-]+\/(?!\.{1,2}\/)[\w.-]+\/pull\/[1-9]\d*$/.test(url);
-
 const isRecord = (value: unknown): value is Record<string, unknown> =>
     Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-
-interface StoredResult {
-    url: string;
-    jobId?: string;
-}
-
-export function sharedThemeResultKey(key: string, value: string) {
-    return `${key}:${uuidv5(value, uuidv5.URL)}`;
-}
-
-export function saveSubmittedPullRequest(key: string, result: StoredResult) {
-    try {
-        const store = storage();
-        if (!store) return false;
-        store.setItem(PULL_REQUEST_KEY, JSON.stringify({key, ...result}));
-        return true;
-    } catch {
-        return false;
-    }
-}
-
-export function saveSharedSubmissionResult(key: string, result: StoredResult) {
-    try {
-        window.localStorage.setItem(key, JSON.stringify(result));
-        return true;
-    } catch {
-        return false;
-    }
-}
-
-export function loadSharedResult(key: string) {
-    try {
-        return parseResult(window.localStorage.getItem(key));
-    } catch {
-        return null;
-    }
-}
-
-function parseResult(raw: string | null): StoredResult | null {
-    if (!raw) return null;
-    const value = JSON.parse(raw);
-    return isRecord(value) && typeof value.url === 'string' && isPullRequestUrl(value.url)
-        ? {url: value.url, jobId: typeof value.jobId === 'string' ? value.jobId : undefined}
-        : null;
-}
-
-function loadLegacyTabResult(accountResultKey: string, value: unknown, fingerprint: string) {
-    if (!isRecord(value) || !isPullRequestUrl(value.url) || typeof value.theme !== 'string')
-        return null;
-    const shared = window.localStorage.getItem(sharedThemeResultKey(accountResultKey, value.theme));
-    if (shared !== value.url) return null;
-    // Previous exports could contain stale literals alongside their color references.
-    const previous = normalizeThemePayload(JSON.parse(value.theme));
-    const current = normalizeThemePayload(JSON.parse(fingerprint).theme);
-    return JSON.stringify(previous) === JSON.stringify(current) ? {url: value.url} : null;
-}
-
-function loadUniqueThemeResult(themeKey: string): StoredResult | null {
-    const shared = window.localStorage;
-    const url = shared.getItem(themeKey);
-    let unique: StoredResult | null = isPullRequestUrl(url) ? {url} : null;
-    for (let i = 0; i < shared.length; i++) {
-        const key = shared.key(i);
-        if (!key?.startsWith(themeKey + ':')) continue;
-        const result = loadSharedResult(key);
-        if (!result) continue;
-        if (unique && result.url !== unique.url) return null;
-        unique = result;
-    }
-    return unique;
-}
-
-export function loadSubmissionResult(
-    accountResultKey: string,
-    themeKey: string,
-    draftKey: string | null,
-    fingerprint: string | null,
-    allowUnselected = true,
-): StoredResult | null {
-    let selected = draftKey;
-    try {
-        // Prefer this tab's selection when several drafts used the same theme.
-        selected ??= storage()?.getItem(accountResultKey) ?? null;
-        const raw = storage()?.getItem(PULL_REQUEST_KEY) ?? null;
-        const tabRecord = raw && JSON.parse(raw);
-        const tabKey = tabRecord?.key;
-        if (!selected && !tabKey && fingerprint) {
-            const result = loadLegacyTabResult(accountResultKey, tabRecord, fingerprint);
-            if (result) return result;
-        }
-        if (
-            typeof tabKey === 'string' &&
-            tabKey.startsWith(themeKey + ':') &&
-            (!selected || tabKey === selected)
-        ) {
-            const result = parseResult(raw);
-            if (result) return result;
-        }
-    } catch {
-        // The account-scoped shared record can still be read.
-    }
-    try {
-        if (selected?.startsWith(themeKey + ':')) {
-            const result = loadSharedResult(selected);
-            if (result) return result;
-            // A legacy job may complete while its originating tab is closed.
-            const receiptKey = storage()?.getItem(selected);
-            if (receiptKey?.startsWith(accountResultKey + ':receipt:')) {
-                const completed = loadSharedResult(receiptKey);
-                if (
-                    completed?.jobId &&
-                    receiptKey === `${accountResultKey}:receipt:${completed.jobId}`
-                )
-                    return completed;
-            }
-        }
-        // Old account records with a full fingerprint still identify the exact draft.
-        const raw = window.localStorage.getItem(accountResultKey);
-        if (raw && fingerprint && JSON.parse(raw)?.fingerprint === fingerprint)
-            return parseResult(raw);
-        if (!draftKey && allowUnselected && !selected?.startsWith(themeKey + ':')) {
-            return loadUniqueThemeResult(themeKey);
-        }
-    } catch {
-        // An unreadable or ambiguous legacy result cannot identify this submission.
-    }
-    return null;
-}
-
-export function selectCompletedSubmission(
-    accountResultKey: string,
-    themeKey: string,
-    draftKey: string,
-    record: StoredResult,
-) {
-    const canRestore = () => {
-        const selected = loadSubmissionResult(accountResultKey, themeKey, null, null, false);
-        return selected?.url === record.url && selected.jobId === record.jobId;
-    };
-    if (canRestore()) return true;
-    try {
-        storage()?.setItem(accountResultKey, draftKey);
-        return canRestore();
-    } catch {
-        return false;
-    }
-}
 
 // Checks the parts of a parked state the Themer reads without guards. Every
 // font of the theme must have its settings, or the font picker breaks.
@@ -269,8 +180,8 @@ function parseSnapshot(raw: string | null): SubmitSnapshot | null {
     try {
         const value: unknown = JSON.parse(raw);
         if (!isRecord(value)) return null;
-        const state = parseParkedState('state' in value ? value.state : value);
-        const draft = parseDraft('draft' in value ? value.draft : value);
+        const state = parseParkedState(value.state);
+        const draft = parseDraft(value.draft);
         const sharedSnapshotHash =
             !state && typeof value.sharedSnapshotHash === 'string'
                 ? value.sharedSnapshotHash
@@ -296,7 +207,11 @@ export function restoreSubmitReturn({
     let parked = null;
     try {
         parked = parseSnapshot(store?.getItem(STATE_KEY) ?? null);
-        if (reopen) store?.setItem(REOPEN_KEY, '1');
+        if (reopen) {
+            // Keep the draft baseline so returning cannot overwrite a newer draft in another tab.
+            if (!parked?.draft) store?.removeItem(STATE_KEY);
+            store?.setItem(REOPEN_KEY, '1');
+        }
         if (reopen && signInFailed) store?.setItem(SIGN_IN_FAILED_KEY, '1');
         if (parked?.draft && !parked.sharedSnapshotHash) return parked;
         const sharedRaw = window.localStorage.getItem(DRAFT_KEY);

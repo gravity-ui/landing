@@ -21,12 +21,12 @@ import type {ThemePreviewMode} from '../../gallery';
 import {useThemeCreator} from '../../hooks';
 import type {SubmissionDraft} from '../../lib/submissionValidation';
 import {isBuiltInFontFamily} from '../../lib/typography/utils';
-import {TAG_LABEL_KEYS} from '../ThemeCard/ThemeCard';
+import {ThemeCard} from '../ThemeCard/ThemeCard';
 
 import {ThemeCardLivePreview} from './ThemeCardLivePreview';
 import './ThemeSubmit.scss';
 import {ThemeSubmitForm} from './ThemeSubmitForm';
-import {ProgressWait, SignInContent, SuccessContent} from './ThemeSubmitStatus';
+import {SignInContent, SuccessContent} from './ThemeSubmitStatus';
 import type {SubmissionErrorCode, ThemeSubmitProps} from './types';
 import {useThemeSubmission} from './useThemeSubmission';
 
@@ -41,77 +41,93 @@ const INITIAL_DRAFT: SubmissionDraft = {
 
 const OAUTH_RETURN_MIN_MS = 800;
 
-export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
-    isOpen,
-    isOAuthReturn = false,
-    onOAuthReturnDone,
-    onClose,
-    onCreateTheme,
-    draft: savedDraft,
-    onUpdateDraft,
-    onDiscardDraft,
-    onSubmitted,
-}) => {
+function SubmissionPreview({
+    draft,
+    user,
+    size,
+}: {
+    draft: SubmissionDraft;
+    user: ReturnType<typeof useThemeSubmission>['user'];
+    size: 'l' | 'xl';
+}) {
     const {t, i18n} = useTranslation('themes');
-    const titleId = React.useId();
     const [previewLanguage, setPreviewLanguage] = React.useState(() =>
         i18n.language.startsWith('ru') ? 'ru' : 'en',
     );
     const [previewMode, setPreviewMode] = React.useState<ThemePreviewMode>('dark');
-    const breakpoint = useWindowBreakpoint();
-    const isDesktop = breakpoint >= BREAKPOINTS.sm;
-
-    const draft = savedDraft ?? INITIAL_DRAFT;
-    const {
-        user,
-        isUserLoading,
-        state,
-        fieldErrors,
-        resumedSubmission,
-        isJobDispatched,
-        isRenderedVersionStale,
-        signIn,
-        signOut,
-        logoutStatus,
-        retrySave,
-        submit,
-        reset,
-    } = useThemeSubmission(isOpen, draft, onSubmitted, Boolean(savedDraft));
-    const {gravityTheme} = useThemeCreator();
-
-    const updateDraft = (patch: Partial<SubmissionDraft>) => onUpdateDraft({...draft, ...patch});
-
-    // The gallery stores only the theme JSON, so the loading link of a custom
-    // font would be lost and the published theme would fall back to the default font.
-    const hasCustomFont = Object.entries(gravityTheme.typography.fontFamilies).some(
-        ([fontType, options]) => !isBuiltInFontFamily(fontType, options?.mainFont),
-    );
-    const canSubmit = !Object.keys(fieldErrors).length && !hasCustomFont;
-    const controlSize = isDesktop ? 'l' : 'xl';
-    const author = user?.login
-        ? `@${user.login}`
-        : t('submit_theme_author_placeholder', {lng: previewLanguage});
     const previewName = draft.name.trim();
-    const russianDescription = previewLanguage === 'ru' ? draft.descriptionRu.trim() : '';
-    const description = russianDescription || draft.descriptionEn.trim();
-    const descriptionLanguage = russianDescription ? 'ru' : 'en';
+    const author =
+        user?.name?.trim() ||
+        user?.login ||
+        t('submit_theme_author_placeholder', {lng: previewLanguage});
+    return (
+        <div className={b('preview')}>
+            <div className={b('preview-toolbar')}>
+                <Text variant="subheader-1">{t('submit_theme_preview')}</Text>
+                <div className={b('preview-controls')}>
+                    <SegmentedRadioGroup
+                        size={size}
+                        value={previewLanguage}
+                        onUpdate={setPreviewLanguage}
+                        aria-label={t('submit_theme_preview_language')}
+                        options={[
+                            {value: 'en', content: 'EN'},
+                            {value: 'ru', content: 'RU'},
+                        ]}
+                    />
+                    <SegmentedRadioGroup
+                        size={size}
+                        value={previewMode}
+                        onUpdate={(mode) => setPreviewMode(mode === 'light' ? 'light' : 'dark')}
+                        aria-label={t('submit_theme_preview_mode')}
+                    >
+                        <SegmentedRadioGroup.Option
+                            value="dark"
+                            controlProps={{
+                                'aria-label': t('gallery_card_show_dark_aria'),
+                            }}
+                        >
+                            <Icon data={Moon} size={16} />
+                        </SegmentedRadioGroup.Option>
+                        <SegmentedRadioGroup.Option
+                            value="light"
+                            controlProps={{
+                                'aria-label': t('gallery_card_show_light_aria'),
+                            }}
+                        >
+                            <Icon data={Sun} size={16} />
+                        </SegmentedRadioGroup.Option>
+                    </SegmentedRadioGroup>
+                </div>
+            </div>
+            <ThemeCard
+                mode={previewMode}
+                language={previewLanguage}
+                metadata={{
+                    name: previewName || t('submit_theme_name_label', {lng: previewLanguage}),
+                    author: {name: author},
+                    description: {
+                        en: draft.descriptionEn,
+                        ru: draft.descriptionRu.trim() || draft.descriptionEn,
+                    },
+                    tags: draft.tags,
+                }}
+                renderPreview={(mode) => <ThemeCardLivePreview mode={mode} />}
+            />
+        </div>
+    );
+}
 
-    const handleDone = () => {
-        if (state.status !== 'success') {
-            return;
-        }
-        if (!state.unsavedBinding) onDiscardDraft();
-        reset();
-        onClose();
-    };
-
+function ReturningModal({
+    onClose,
+    onOAuthReturnDone,
+    isUserLoading,
+}: Pick<ThemeSubmitProps, 'onClose' | 'onOAuthReturnDone'> & {isUserLoading: boolean}) {
+    const {t} = useTranslation('themes');
+    const titleId = React.useId();
     const [returnProgress, setReturnProgress] = React.useState(48);
-    const showReturningModal = isOpen && isOAuthReturn;
 
     React.useEffect(() => {
-        if (!showReturningModal) {
-            return undefined;
-        }
         setReturnProgress(48);
         if (isUserLoading) {
             return undefined;
@@ -124,53 +140,105 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
             window.clearTimeout(fillTimer);
             window.clearTimeout(doneTimer);
         };
-    }, [showReturningModal, isUserLoading, onOAuthReturnDone]);
+    }, [isUserLoading, onOAuthReturnDone]);
+
+    const returningTitle = t('submit_theme_returning_title');
+    return (
+        <Modal
+            open
+            onOpenChange={(open) => {
+                if (!open) {
+                    onOAuthReturnDone?.();
+                    onClose();
+                }
+            }}
+            aria-labelledby={titleId}
+            contentClassName={b('modal', {returning: true})}
+            disableHeightTransition
+        >
+            <div className={b('returning')} role="status">
+                <div className={b('returning-brand')}>
+                    <Icon data={githubIcon} size={16} />
+                    <Text variant="body-2" color="secondary">
+                        {t('submit_theme_returning_provider')}
+                    </Text>
+                </div>
+                <Text as="h2" id={titleId} variant="header-1" className={b('returning-title')}>
+                    {returningTitle}
+                </Text>
+                <div
+                    role="progressbar"
+                    aria-label={returningTitle}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-valuenow={returnProgress}
+                >
+                    <Progress
+                        value={returnProgress}
+                        size="xs"
+                        theme="warning"
+                        className={b('returning-progress')}
+                    />
+                </div>
+            </div>
+        </Modal>
+    );
+}
+
+export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
+    isOAuthReturn = false,
+    onOAuthReturnDone,
+    onClose,
+    onCreateTheme,
+    draft: savedDraft,
+    onUpdateDraft,
+    onDiscardDraft,
+    onSubmitted,
+}) => {
+    const {t} = useTranslation('themes');
+    const titleId = React.useId();
+    const breakpoint = useWindowBreakpoint();
+    const isDesktop = breakpoint >= BREAKPOINTS.sm;
+
+    const draft = savedDraft ?? INITIAL_DRAFT;
+    const {user, isUserLoading, state, fieldErrors, signIn, signOut, logoutStatus, submit, reset} =
+        useThemeSubmission(draft, onSubmitted);
+    const {gravityTheme} = useThemeCreator();
+
+    const updateDraft = (patch: Partial<SubmissionDraft>) => {
+        reset();
+        onUpdateDraft({...draft, ...patch});
+    };
+
+    // The gallery stores only the theme JSON, so the loading link of a custom
+    // font would be lost and the published theme would fall back to the default font.
+    const hasCustomFont = Object.entries(gravityTheme.typography.fontFamilies).some(
+        ([fontType, options]) => !isBuiltInFontFamily(fontType, options?.mainFont),
+    );
+    const canSubmit = !Object.keys(fieldErrors).length && !hasCustomFont;
+    const controlSize = isDesktop ? 'l' : 'xl';
+    const handleDone = () => {
+        if (state.status !== 'success') {
+            return;
+        }
+        onDiscardDraft();
+        reset();
+        onClose();
+    };
 
     const closeDialog = state.status === 'success' ? handleDone : onClose;
 
-    if (showReturningModal) {
-        const returningTitle = t('submit_theme_returning_title');
+    if (isOAuthReturn) {
         return (
-            <Modal
-                open={isOpen}
-                onOpenChange={(open) => {
-                    if (!open) {
-                        onOAuthReturnDone?.();
-                        onClose();
-                    }
-                }}
-                aria-labelledby={titleId}
-                contentClassName={b('modal', {returning: true})}
-                disableHeightTransition
-            >
-                <div className={b('returning')} role="status">
-                    <div className={b('returning-brand')}>
-                        <Icon data={githubIcon} size={16} />
-                        <Text variant="body-2" color="secondary">
-                            {t('submit_theme_returning_provider')}
-                        </Text>
-                    </div>
-                    <Text as="h2" id={titleId} variant="header-1" className={b('returning-title')}>
-                        {returningTitle}
-                    </Text>
-                    <div
-                        role="progressbar"
-                        aria-label={returningTitle}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={returnProgress}
-                    >
-                        <Progress
-                            value={returnProgress}
-                            size="xs"
-                            theme="warning"
-                            className={b('returning-progress')}
-                        />
-                    </div>
-                </div>
-            </Modal>
+            <ReturningModal
+                onClose={onClose}
+                onOAuthReturnDone={onOAuthReturnDone}
+                isUserLoading={isUserLoading}
+            />
         );
     }
+    const failure = state.status === 'error' ? state : undefined;
+    const errorCode: SubmissionErrorCode | null = failure?.code ?? null;
     let main: React.ReactNode;
     let buttons: React.ReactNode;
 
@@ -181,7 +249,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
             </Flex>
         );
     } else if (!user) {
-        main = <SignInContent errorCode={state.status === 'error' ? state.code : null} />;
+        main = <SignInContent errorCode={errorCode} />;
         buttons = (
             <Button view="action" size="xl" onClick={signIn}>
                 <Icon data={githubIcon} size={20} />
@@ -189,12 +257,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
             </Button>
         );
     } else if (state.status === 'submitting') {
-        main = (
-            <ProgressWait
-                step={state.stepIndex}
-                value={state.stepCount ? ((state.stepIndex + 1) / state.stepCount) * 100 : 0}
-            />
-        );
+        main = <div role="status">{t('submit_theme_progress_pull_request')}</div>;
         buttons = (
             <Button view="action" size="xl" loading disabled>
                 {t('submit_theme_submit_btn')}
@@ -203,70 +266,49 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
     } else if (state.status === 'success') {
         main = (
             <SuccessContent
-                name={state.job.input.metadata.name}
+                name={draft.name}
                 pullRequestUrl={state.pullRequestUrl}
                 pullRequestNumber={state.pullRequestNumber}
-                savedWithDraft={state.savedWithDraft}
-                onRetrySave={state.unsavedBinding ? retrySave : undefined}
             />
         );
         buttons = (
-            <React.Fragment>
-                {!state.unsavedBinding && (
-                    <Button
-                        size="xl"
-                        onClick={() => {
-                            onDiscardDraft();
-                            reset();
-                            onCreateTheme();
-                        }}
-                    >
-                        {t('submit_theme_create_new_btn')}
-                    </Button>
-                )}
-                <Button view="action" size="xl" onClick={handleDone}>
-                    {t(
-                        state.unsavedBinding && !state.savedWithDraft
-                            ? 'submit_theme_close'
-                            : 'submit_theme_done_btn',
-                    )}
+            <>
+                <Button
+                    size="xl"
+                    onClick={() => {
+                        reset();
+                        onCreateTheme();
+                    }}
+                >
+                    {t('submit_theme_create_new_btn')}
                 </Button>
-            </React.Fragment>
+                <Button view="action" size="xl" onClick={handleDone}>
+                    {t('submit_theme_done_btn')}
+                </Button>
+            </>
         );
     } else {
-        const errorCode: SubmissionErrorCode | null = state.status === 'error' ? state.code : null;
-        const resumePrevious = state.status === 'error' && Boolean(state.resumeReceipt);
-        let buttonLabel = t(errorCode ? 'submit_theme_retry_btn' : 'submit_theme_submit_btn');
-        if (resumePrevious) buttonLabel = t('submit_theme_resume_previous');
+        const buttonLabel = t(errorCode ? 'submit_theme_retry_btn' : 'submit_theme_submit_btn');
         main = (
             <ThemeSubmitForm
                 size={controlSize}
                 draft={draft}
-                resumedSubmission={resumedSubmission}
                 errorCode={errorCode}
-                forkUrl={state.status === 'error' ? state.forkUrl : undefined}
-                existingPullRequestUrl={
-                    state.status === 'error' ? state.existingPullRequestUrl : undefined
-                }
+                forkUrl={failure?.forkUrl}
+                existingPullRequestUrl={failure?.existingPullRequestUrl}
                 hasCustomFont={hasCustomFont}
                 fieldErrors={{
                     ...fieldErrors,
-                    ...(state.status === 'error' ? state.fields : undefined),
+                    ...failure?.fields,
                 }}
-                isRenderedVersionStale={isRenderedVersionStale}
                 onChange={updateDraft}
-                onStartOver={reset}
             />
         );
         buttons = (
             <Button
                 view="action"
                 size="xl"
-                // Retry of a dispatched job only resumes the rendered version, whatever the draft is now.
-                disabled={
-                    logoutStatus === 'pending' ||
-                    (!isJobDispatched && !resumePrevious && !canSubmit)
-                }
+                disabled={logoutStatus === 'pending' || !canSubmit}
                 onClick={submit}
             >
                 {buttonLabel}
@@ -274,11 +316,11 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
         );
     }
 
-    const showAccount = user && state.status !== 'success' && state.status !== 'submitting';
+    const showAccount = user && !['success', 'submitting'].includes(state.status);
 
     return (
         <Modal
-            open={isOpen}
+            open
             onOpenChange={(open) => {
                 if (!open) closeDialog();
             }}
@@ -305,84 +347,9 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                     className={b('body')}
                     key={state.status === 'success' ? 'success' : 'submission'}
                 >
-                    <div className={b('preview')}>
-                        <div className={b('preview-toolbar')}>
-                            <Text variant="subheader-1">{t('submit_theme_preview')}</Text>
-                            <div className={b('preview-controls')}>
-                                <SegmentedRadioGroup
-                                    size={controlSize}
-                                    value={previewLanguage}
-                                    onUpdate={setPreviewLanguage}
-                                    aria-label={t('submit_theme_preview_language')}
-                                    options={[
-                                        {value: 'en', content: 'EN'},
-                                        {value: 'ru', content: 'RU'},
-                                    ]}
-                                />
-                                <SegmentedRadioGroup
-                                    size={controlSize}
-                                    value={previewMode}
-                                    onUpdate={(mode) =>
-                                        setPreviewMode(mode === 'light' ? 'light' : 'dark')
-                                    }
-                                    aria-label={t('submit_theme_preview_mode')}
-                                >
-                                    <SegmentedRadioGroup.Option
-                                        value="dark"
-                                        controlProps={{
-                                            'aria-label': t('gallery_card_show_dark_aria'),
-                                        }}
-                                    >
-                                        <Icon data={Moon} size={16} />
-                                    </SegmentedRadioGroup.Option>
-                                    <SegmentedRadioGroup.Option
-                                        value="light"
-                                        controlProps={{
-                                            'aria-label': t('gallery_card_show_light_aria'),
-                                        }}
-                                    >
-                                        <Icon data={Sun} size={16} />
-                                    </SegmentedRadioGroup.Option>
-                                </SegmentedRadioGroup>
-                            </div>
-                        </div>
-                        <div className={b('preview-card')}>
-                            <div className={b('preview-image')}>
-                                {isOpen && (
-                                    <ThemeCardLivePreview
-                                        mode={previewMode}
-                                        language={previewLanguage}
-                                    />
-                                )}
-                            </div>
-                            <div className={b('preview-details')} lang={previewLanguage}>
-                                <div className={b('preview-name', {empty: !previewName})}>
-                                    {previewName ||
-                                        t('submit_theme_name_label', {lng: previewLanguage})}
-                                </div>
-                                <div className={b('preview-author')}>{author}</div>
-                                {description && (
-                                    <p
-                                        className={b('preview-description')}
-                                        lang={descriptionLanguage}
-                                    >
-                                        {description}
-                                    </p>
-                                )}
-                                {draft.tags.length > 0 && (
-                                    <Flex gap={2} wrap className={b('preview-tags')}>
-                                        {draft.tags.map((tag) => (
-                                            <span key={tag} className={b('preview-tag')}>
-                                                {t(TAG_LABEL_KEYS[tag], {lng: previewLanguage})}
-                                            </span>
-                                        ))}
-                                    </Flex>
-                                )}
-                            </div>
-                        </div>
-                    </div>
+                    <SubmissionPreview draft={draft} user={user} size={controlSize} />
                     <div className={b('main')}>
-                        {logoutStatus === 'error' && user && (
+                        {logoutStatus === 'error' && (
                             <Alert theme="danger" title={t('submit_theme_logout_error')} />
                         )}
                         {main}
@@ -393,7 +360,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                         {showAccount && (
                             <div className={b('account')}>
                                 <Icon data={githubIcon} size={16} />
-                                <Text>{author}</Text>
+                                <Text>@{user.login}</Text>
                                 <Button
                                     view="flat-secondary"
                                     size={controlSize}

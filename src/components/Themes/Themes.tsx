@@ -14,11 +14,11 @@ import {
 } from '@gravity-ui/uikit';
 import {parseJSON} from '@gravity-ui/uikit-themer';
 import {useTranslation} from 'next-i18next';
+import dynamic from 'next/dynamic';
 import {useRouter} from 'next/router';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {ThemeExport} from 'src/components/Themes/ui/ThemeExport/ThemeExport';
 
-import githubIcon from '../../assets/icons/github.svg';
 import {CONTENT_WRAPPER_ID} from '../../constants';
 import {useWindowBreakpoint} from '../../hooks/useWindowBreakpoint';
 import {block, getContentScrollElement, sendAnalyticsEvent} from '../../utils';
@@ -46,9 +46,13 @@ import {exportTheme} from './lib/themeCreatorExport';
 import {
     SIGN_IN_FAILED_PARAM,
     SUBMIT_RETURN_PARAM,
+    type SubmittedTheme,
     clearSubmitDraft,
+    refreshOnFocus,
     restoreSubmitReturn,
+    restoreSubmittedTheme,
     saveSubmitDraft,
+    saveSubmittedTheme,
     submitReturnCleanupPath,
     takeSubmitReopen,
 } from './lib/themeCreatorPersistence';
@@ -64,9 +68,7 @@ import {ThemeCreatorContextProvider} from './ui/ThemeCreatorContextProvider';
 import {ThemeGalleryDrawer} from './ui/ThemeGalleryDrawer';
 import {ThemeImport} from './ui/ThemeImport/ThemeImport';
 import {ThemePlaygroundBar} from './ui/ThemePlaygroundBar/ThemePlaygroundBar';
-import {ThemeSubmit} from './ui/ThemeSubmit';
 import {ThemeSubmitContext} from './ui/ThemeSubmit/ThemeSubmitContext';
-import type {SubmittedTheme} from './ui/ThemeSubmit/types';
 import {TypographyTab} from './ui/TypographyTab/TypographyTab';
 
 const b = block('themes');
@@ -95,7 +97,9 @@ type PendingApply =
     | {type: 'preset'; preset: BrandPreset; index: number}
     | {type: 'theme'; id: string; mode: ThemePreviewMode};
 
-const ThemesContent = () => {
+const ThemeSubmit = dynamic(() => import('./ui/ThemeSubmit').then((module) => module.ThemeSubmit));
+type ThemesProps = {submissionEnabled: boolean};
+const ThemesContent = ({submissionEnabled}: ThemesProps) => {
     const {t, i18n} = useTranslation('themes');
 
     const breakpoint = useWindowBreakpoint();
@@ -117,6 +121,17 @@ const ThemesContent = () => {
     const [isImportDialogVisible, setIsImportDialogVisible] = useState(false);
     const [isSubmitDialogVisible, setIsSubmitDialogVisible] = useState(false);
     const [submittedTheme, setSubmittedTheme] = useState<SubmittedTheme | null>(null);
+    const handleSubmitted = useCallback((result: SubmittedTheme | null) => {
+        setSubmittedTheme(result);
+        saveSubmittedTheme(result);
+    }, []);
+    useEffect(() => {
+        if (!submissionEnabled || isSubmitDialogVisible) return undefined;
+        return refreshOnFocus(async (signal) => {
+            const result = await restoreSubmittedTheme(signal);
+            if (!signal.aborted) setSubmittedTheme(result);
+        });
+    }, [submissionEnabled, isSubmitDialogVisible]);
     const pullRequestUrl =
         submittedTheme &&
         submittedTheme.theme === exportTheme({themeState: themeCreator, format: 'json'})
@@ -260,6 +275,10 @@ const ThemesContent = () => {
         setForcedPreviewMode(null);
     }, [importTheme, resetBoundDraft]);
 
+    const createTheme = () => {
+        handleStartFromScratch();
+        openSubmitDialog();
+    };
     const handleImportFromModal = useCallback(() => {
         setCommunityModalOpen(false);
         setIsImportDialogVisible(true);
@@ -434,7 +453,14 @@ const ThemesContent = () => {
     }, [router, restoreState, themeCreator]);
 
     useEffect(() => {
-        if (restoreComplete && draft) saveSubmitDraft(draft, themeCreator);
+        if (!restoreComplete || !draft) return undefined;
+        const save = () => saveSubmitDraft(draft, themeCreator);
+        const timer = window.setTimeout(save, 300);
+        window.addEventListener('pagehide', save);
+        return () => {
+            window.clearTimeout(timer);
+            window.removeEventListener('pagehide', save);
+        };
     }, [draft, restoreComplete, themeCreator]);
 
     useEffect(() => {
@@ -499,23 +525,6 @@ const ThemesContent = () => {
 
     const renderThemeActionsButtons = () => (
         <Flex className={b('theme-action-buttons')} direction="row" gap={2} wrap>
-            <Button
-                className={b('theme-action-btn')}
-                view="outlined-action"
-                size="xl"
-                href={pullRequestUrl ?? undefined}
-                target={pullRequestUrl ? '_blank' : undefined}
-                onClick={pullRequestUrl ? undefined : openSubmitDialog}
-            >
-                <Icon data={githubIcon} size={20} />
-                {t(
-                    pullRequestUrl
-                        ? 'btn_view_theme_pr'
-                        : compactActions
-                        ? 'btn_submit_theme_short'
-                        : 'btn_submit_theme',
-                )}
-            </Button>
             <Button
                 className={b('theme-action-btn')}
                 view="outlined-action"
@@ -591,11 +600,15 @@ const ThemesContent = () => {
                 </div>
 
                 <ThemeSubmitContext.Provider
-                    value={{
-                        openSubmit: openSubmitDialog,
-                        pullRequestUrl,
-                        createTheme: handleStartFromScratch,
-                    }}
+                    value={
+                        submissionEnabled
+                            ? {
+                                  openSubmit: openSubmitDialog,
+                                  pullRequestUrl,
+                                  createTheme,
+                              }
+                            : null
+                    }
                 >
                     <Grid className={b('grid')}>
                         <div className={b('grid__content')}>{tabContent}</div>
@@ -603,17 +616,16 @@ const ThemesContent = () => {
                 </ThemeSubmitContext.Provider>
             </div>
 
-            {restoreComplete && (
+            {submissionEnabled && restoreComplete && isSubmitDialogVisible && (
                 <ThemeSubmit
-                    isOpen={isSubmitDialogVisible}
                     isOAuthReturn={isOAuthReturn}
                     onOAuthReturnDone={handleOAuthReturnDone}
                     onClose={closeSubmitDialog}
                     draft={draft}
                     onUpdateDraft={setDraft}
                     onDiscardDraft={discardDraft}
-                    onSubmitted={setSubmittedTheme}
-                    onCreateTheme={handleStartFromScratch}
+                    onSubmitted={handleSubmitted}
+                    onCreateTheme={createTheme}
                 />
             )}
             <ThemeExport isOpen={isExportDialogVisible} onClose={closeExportDialog} />
@@ -657,13 +669,13 @@ const ThemesContent = () => {
     );
 };
 
-export const Themes = () => {
+export const Themes = ({submissionEnabled}: ThemesProps) => {
     const [toaster] = useState(() => new Toaster());
 
     return (
         <ToasterProvider toaster={toaster}>
             <ThemeCreatorContextProvider initialTheme={DEFAULT_THEME}>
-                <ThemesContent />
+                <ThemesContent submissionEnabled={submissionEnabled} />
             </ThemeCreatorContextProvider>
             <ToasterComponent />
         </ToasterProvider>

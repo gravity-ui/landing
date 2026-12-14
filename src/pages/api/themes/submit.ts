@@ -12,7 +12,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         return;
     }
     try {
-        res.status(202).json(await submitTheme(session.token, req.body));
+        res.status(201).json(await submitTheme(session.token, req.body));
     } catch (error) {
         const failure = submissionError(error);
         res.status(400).json({ok: false, ...failure});

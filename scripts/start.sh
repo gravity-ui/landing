@@ -33,6 +33,7 @@ export TRANSFORMERS_CACHE_DIR=/app/.model-cache
 export GITHUB_OAUTH_CLIENT_ID
 export GITHUB_OAUTH_CLIENT_SECRET
 export THEMES_SESSION_SECRET
+export THEMES_REPOSITORY
 
 echo "Starting server..."
 exec node server.js
