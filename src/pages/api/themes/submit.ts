@@ -15,6 +15,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         res.status(201).json(await submitTheme(session.token, req.body));
     } catch (error) {
         const failure = submissionError(error);
-        res.status(400).json({ok: false, ...failure});
+        let status = 400;
+        if (failure.code === 'session-expired') {
+            status = 401;
+        } else if (failure.code === 'github') {
+            status = 502;
+        }
+        res.status(status).json({ok: false, ...failure});
     }
 }

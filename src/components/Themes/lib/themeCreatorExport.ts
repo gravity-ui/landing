@@ -87,8 +87,11 @@ export function exportTheme({
     customRootClassName,
 }: ExportThemeParams) {
     if (format === 'json') {
+        // Strip explicit `undefined` keys (e.g. `ref: undefined` from parseJSON)
+        // so exports stay identical before and after storage round-trips.
+        const serializableTheme = JSON.parse(JSON.stringify(themeState.gravityTheme));
         const json = generateJSON({
-            theme: themeState.gravityTheme,
+            theme: serializableTheme,
             ignoreDefaultValues,
             forPreview,
             libraries: ['illustrations'],

@@ -268,6 +268,30 @@ async function findPullRequest(octokit: Octokit, profile: GithubProfile, branch:
     return pr;
 }
 
+async function findOpenThemePullRequest(octokit: Octokit, profile: GithubProfile, themeId: string) {
+    const open = await octokit.paginate(octokit.pulls.list, {
+        ...upstream,
+        base: UPSTREAM_BRANCH,
+        state: 'open',
+        per_page: 100,
+    });
+    const branchPrefix = `theme/${themeId}-`;
+    const metaPath = `themes/${themeId}.meta.json`;
+    for (const pr of open) {
+        if (pr.user?.id !== profile.id) continue;
+        if (pr.head.ref.startsWith(branchPrefix)) return pr;
+        const {data: files} = await octokit.pulls.listFiles({
+            ...upstream,
+            pull_number: pr.number,
+            per_page: 10,
+        });
+        if (files.some((file) => file.filename === metaPath && file.status === 'added')) {
+            return pr;
+        }
+    }
+    return null;
+}
+
 // A retry after a lost response must not create another PR or overwrite user edits.
 export async function createThemePullRequest(
     octokit: Octokit,
@@ -317,6 +341,10 @@ export async function createThemePullRequest(
     if (previous) {
         const result = await reconcile();
         if (result) return result;
+    }
+    const openForTheme = await findOpenThemePullRequest(octokit, profile, metadata.id);
+    if (openForTheme) {
+        throw new ExistingSubmissionConflict(openForTheme.html_url);
     }
     const fork = await prepareFork(octokit, profile);
     const commitSha = await commitGalleryFiles(octokit, fork, branch, state, input);
