@@ -38,7 +38,7 @@ import './Themes.scss';
 import type {ThemePreviewMode} from './gallery';
 import {THEME_TAGS, type ThemeTag, loadThemePayload} from './gallery';
 import {useThemeCreator, useThemeCreatorMethods} from './hooks';
-import {DEFAULT_THEME} from './lib/constants';
+import {BRAND_COLORS_PRESETS, DEFAULT_THEME} from './lib/constants';
 import type {BrandPreset} from './lib/constants';
 import {normalizeImportedTheme} from './lib/normalizeImportedTheme';
 import type {SubmissionDraft} from './lib/submissionValidation';
@@ -287,26 +287,34 @@ const ThemesContent = ({submissionEnabled}: ThemesProps) => {
         setIsImportDialogVisible(true);
     }, []);
 
+    const hasDraftContent = Boolean(
+        draft &&
+            (draft.name.trim() ||
+                draft.descriptionEn.trim() ||
+                draft.descriptionRu.trim() ||
+                draft.tags.length > 0),
+    );
+
     const handleSelectPreset = useCallback(
         (preset: BrandPreset, index: number) => {
-            if (themeCreator.changesExist) {
+            if (themeCreator.changesExist || hasDraftContent) {
                 setPendingApply({type: 'preset', preset, index});
             } else {
                 performApplyPreset(preset, index);
             }
         },
-        [themeCreator.changesExist, performApplyPreset],
+        [themeCreator.changesExist, hasDraftContent, performApplyPreset],
     );
 
     const handleApplyTheme = useCallback(
         (id: string, mode: ThemePreviewMode) => {
-            if (themeCreator.changesExist) {
+            if (themeCreator.changesExist || hasDraftContent) {
                 setPendingApply({type: 'theme', id, mode});
             } else {
                 performApplyTheme(id, mode);
             }
         },
-        [themeCreator.changesExist, performApplyTheme],
+        [themeCreator.changesExist, hasDraftContent, performApplyTheme],
     );
 
     const confirmPendingApply = useCallback(() => {
@@ -446,7 +454,13 @@ const ThemesContent = ({submissionEnabled}: ThemesProps) => {
             restoreState(parkedState);
             applyGenerationRef.current += 1;
             setActiveThemeId(null);
-            setActivePresetIndex(null);
+            const brand = parkedState.gravityTheme.baseColors.brand;
+            const matchedPreset = BRAND_COLORS_PRESETS.findIndex(
+                (preset) =>
+                    brand?.light.value === preset.brandColor &&
+                    brand?.dark.value === preset.brandColor,
+            );
+            setActivePresetIndex(matchedPreset >= 0 ? matchedPreset : null);
             setForcedPreviewMode(null);
         }
         if (returningFromOAuth) {
