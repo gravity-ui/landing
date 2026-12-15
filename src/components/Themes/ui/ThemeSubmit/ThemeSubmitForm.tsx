@@ -199,7 +199,7 @@ export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
                                     })
                                 }
                             >
-                                {selected && <Icon data={Check} size={14} />}
+                                {selected && <Icon data={Check} size={10} />}
                                 {t(TAG_LABEL_KEYS[tag])}
                             </Button>
                         );

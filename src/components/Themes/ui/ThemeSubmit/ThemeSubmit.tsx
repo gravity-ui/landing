@@ -1,4 +1,4 @@
-import {Moon, Sun, Xmark} from '@gravity-ui/icons';
+import {LogoGithub, Moon, Sun, Xmark} from '@gravity-ui/icons';
 import {BREAKPOINTS} from '@gravity-ui/page-constructor';
 import {
     Alert,
@@ -101,6 +101,7 @@ function SubmissionPreview({
                 </div>
             </div>
             <ThemeCard
+                expanded
                 mode={previewMode}
                 language={previewLanguage}
                 metadata={{
@@ -359,7 +360,7 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                     <footer className={b('footer', {account: Boolean(showAccount)})}>
                         {showAccount && (
                             <div className={b('account')}>
-                                <Icon data={githubIcon} size={16} />
+                                <Icon data={LogoGithub} size={16} />
                                 <Text>@{user.login}</Text>
                                 <Button
                                     view="flat-secondary"

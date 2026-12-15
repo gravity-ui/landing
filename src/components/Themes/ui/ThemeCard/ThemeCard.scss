@@ -30,6 +30,61 @@ $scrimColor: rgb(34 29 34 / 75%);
         cursor: default;
     }
 
+    &_expanded {
+        gap: 0;
+        overflow: hidden;
+        border-radius: 12px;
+        background: var(--submit-preview-surface, var(--g-color-base-generic-ultralight));
+        box-shadow: inset 0 0 0 1px var(--g-color-line-generic);
+
+        #{$block}__preview-area {
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        #{$block}__preview-stack:hover #{$block}__preview-area {
+            filter: none;
+            border-color: transparent;
+            clip-path: none;
+        }
+
+        #{$block}__meta {
+            box-sizing: border-box;
+            min-height: 135.65px;
+            padding: 16px;
+        }
+
+        #{$block}__name-block {
+            width: 100%;
+        }
+
+        #{$block}__name {
+            color: var(--submit-preview-text, var(--g-color-text-primary));
+            font-weight: 700;
+            font-size: 19px;
+            line-height: 24px;
+            letter-spacing: -0.35px;
+        }
+
+        #{$block}__author {
+            color: var(--submit-preview-author, var(--g-color-text-secondary));
+        }
+
+        #{$block}__tags_static {
+            justify-content: flex-start;
+            margin-top: 12px;
+        }
+    }
+
+    &__static-description {
+        margin-top: 6px;
+        color: var(--submit-preview-description, var(--g-color-text-secondary));
+        font-size: 13px;
+        line-height: 18.85px;
+        overflow-wrap: anywhere;
+    }
+
     &__preview-stack {
         position: relative;
         height: 248px;

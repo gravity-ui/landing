@@ -164,7 +164,7 @@ $block: '.#{variables.$ns}theme-submit';
     &__tag {
         --g-button-border-radius: 8px;
         --g-button-font-size: 13px;
-        --g-button-padding: 10px;
+        --g-button-padding: 8px;
     }
 
     &__tag_selected {
@@ -305,6 +305,10 @@ $block: '.#{variables.$ns}theme-submit';
 
 .g-root_theme_dark #{$block}__modal {
     --g-color-base-modal: #241d29;
+    --submit-preview-surface: #1c1820;
+    --submit-preview-text: #f4eff6;
+    --submit-preview-author: #b5a9bc;
+    --submit-preview-description: #cfc6d1;
     --submit-tag-selected: rgb(255 190 92 / 20%);
     --submit-tag-text: #ffd28d;
 }
