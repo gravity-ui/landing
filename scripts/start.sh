@@ -28,7 +28,7 @@ export OPENAI_PROMPT_ID
 export TRANSFORMERS_CACHE_DIR=/app/.model-cache
 
 # Theme gallery submissions (src/api/themes) have their own GitHub App with write access to
-# the gallery repository only: the client id and secret sign visitors in, the app id and the
+# the gallery repository only: the client id and secret sign visitors in, the client id and the
 # private key create their branches. It is not the read-only app above (GITHUB_APP_ID).
 # The feature is optional: if a value cannot be read, the server starts anyway and
 # reports theme submission as not configured.
@@ -44,14 +44,12 @@ GITHUB_OAUTH_CLIENT_ID=$(read_themes_secret GITHUB_OAUTH_CLIENT_ID)
 GITHUB_OAUTH_CLIENT_SECRET=$(read_themes_secret GITHUB_OAUTH_CLIENT_SECRET)
 THEMES_SESSION_SECRET=$(read_themes_secret THEMES_SESSION_SECRET)
 THEMES_REPOSITORY=$(read_themes_secret THEMES_REPOSITORY)
-THEMES_GITHUB_APP_ID=$(read_themes_secret THEMES_GITHUB_APP_ID)
 THEMES_GITHUB_APP_PRIVATE_KEY=$(read_themes_secret THEMES_GITHUB_APP_PRIVATE_KEY)
 
 export GITHUB_OAUTH_CLIENT_ID
 export GITHUB_OAUTH_CLIENT_SECRET
 export THEMES_SESSION_SECRET
 export THEMES_REPOSITORY
-export THEMES_GITHUB_APP_ID
 export THEMES_GITHUB_APP_PRIVATE_KEY
 
 echo "Starting server..."

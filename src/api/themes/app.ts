@@ -33,13 +33,15 @@ function getInstallationId(auth: {appId: string; privateKey: string}) {
     return installationId;
 }
 
-// The GitHub App that owns theme submissions: it signs visitors in (GITHUB_OAUTH_CLIENT_ID is
-// its client id) and, as an installation in the gallery repository, creates their branches.
-// It needs write access to contents and pull requests of that repository only. The app that
-// the rest of Landing reads GitHub with (GITHUB_APP_ID) has no write access and is not used.
+// The GitHub App that owns theme submissions: it signs visitors in and, as an installation in
+// the gallery repository, creates their branches. One client id serves both: GitHub recommends
+// it over the app id as the issuer of the app's tokens, so the two cannot point to different
+// apps. The app needs write access to contents and pull requests of that repository only. The
+// app that the rest of Landing reads GitHub with (GITHUB_APP_ID) has no write access and is
+// not used.
 export async function createAppOctokit() {
     const auth = {
-        appId: process.env.THEMES_GITHUB_APP_ID ?? '',
+        appId: process.env.GITHUB_OAUTH_CLIENT_ID ?? '',
         privateKey: readPrivateKey(),
     };
     return new Octokit({
