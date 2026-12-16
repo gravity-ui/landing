@@ -5,10 +5,15 @@ import {UPSTREAM_OWNER, UPSTREAM_REPO} from './config';
 
 const USER_AGENT = 'gravity-ui-landing-themes';
 
+// The key of the app whose client id is GITHUB_OAUTH_CLIENT_ID. When that is the app Landing
+// already reads GitHub with, its key (GITHUB_APP_PRIVATE_KEY) is reused and no other is needed.
+const getPrivateKeySource = () =>
+    process.env.THEMES_GITHUB_APP_PRIVATE_KEY || process.env.GITHUB_APP_PRIVATE_KEY || '';
+
 // A key is stored either as PEM (possibly with escaped line breaks in a one-line env value)
 // or as base64 of the PEM.
 function readPrivateKey() {
-    const value = process.env.THEMES_GITHUB_APP_PRIVATE_KEY ?? '';
+    const value = getPrivateKeySource();
     if (value.includes('-----BEGIN')) {
         return value.replace(/\\n/g, '\n');
     }

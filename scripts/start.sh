@@ -44,7 +44,9 @@ GITHUB_OAUTH_CLIENT_ID=$(read_themes_secret GITHUB_OAUTH_CLIENT_ID)
 GITHUB_OAUTH_CLIENT_SECRET=$(read_themes_secret GITHUB_OAUTH_CLIENT_SECRET)
 THEMES_SESSION_SECRET=$(read_themes_secret THEMES_SESSION_SECRET)
 THEMES_REPOSITORY=$(read_themes_secret THEMES_REPOSITORY)
-THEMES_GITHUB_APP_PRIVATE_KEY=$(read_themes_secret THEMES_GITHUB_APP_PRIVATE_KEY)
+# Optional: without it the key of the app above (GITHUB_APP_PRIVATE_KEY) is used, which is
+# right when visitors sign in with that same app.
+THEMES_GITHUB_APP_PRIVATE_KEY=$(yc lockbox payload get --id $THEMES_SECRET_ID --key THEMES_GITHUB_APP_PRIVATE_KEY 2>/dev/null || true)
 
 export GITHUB_OAUTH_CLIENT_ID
 export GITHUB_OAUTH_CLIENT_SECRET
