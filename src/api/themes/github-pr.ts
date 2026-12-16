@@ -9,6 +9,7 @@ import {buildGalleryFiles} from './gallery-files';
 import type {GithubProfile} from './oauth';
 import {getErrorStatus} from './oauth';
 import type {ThemeInput} from './types';
+
 interface UpstreamState {
     commitSha: string;
     treeSha: string;
@@ -16,13 +17,11 @@ interface UpstreamState {
 
 const upstream = {owner: UPSTREAM_OWNER, repo: UPSTREAM_REPO};
 
-const FORK_READY_TIMEOUT_MS = 10000;
-const FORK_POLL_INTERVAL_MS = 2000;
+// CI and the preview bot of the gallery repository recognize submissions by this prefix.
+const SUBMISSION_BRANCH_PREFIX = 'theme/';
 
 // Git's well-known empty tree: a gallery without any commits with files yet.
 const EMPTY_TREE_SHA = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function readUpstreamState(octokit: Octokit): Promise<UpstreamState> {
     if (!upstream.owner || !upstream.repo) {
@@ -58,71 +57,6 @@ export async function isThemeNameTaken(
     return data.tree.some((entry) => entry.path !== undefined && takenPaths.includes(entry.path));
 }
 
-export interface ForkRef {
-    owner: string;
-    repo: string;
-    defaultBranch: string;
-}
-
-// Forks the upstream into the user's account (or reuses the fork) and syncs it.
-export async function prepareFork(octokit: Octokit, profile: GithubProfile): Promise<ForkRef> {
-    const {data} = await octokit.repos.createFork({...upstream, default_branch_only: true});
-    if (
-        data.owner.id !== profile.id ||
-        data.owner.login.toLowerCase() !== profile.login.toLowerCase()
-    ) {
-        throw new Error('Fork ownership mismatch');
-    }
-    const fork = {owner: data.owner.login, repo: data.name, defaultBranch: data.default_branch};
-
-    // Forking is asynchronous on GitHub's side: wait until the branch exists.
-    const deadline = Date.now() + FORK_READY_TIMEOUT_MS;
-    for (;;) {
-        try {
-            await octokit.git.getRef({
-                owner: fork.owner,
-                repo: fork.repo,
-                ref: `heads/${fork.defaultBranch}`,
-            });
-            break;
-        } catch (error) {
-            const status = getErrorStatus(error);
-            if ((status !== 404 && status !== 409) || Date.now() > deadline) {
-                throw error;
-            }
-            await wait(FORK_POLL_INTERVAL_MS);
-        }
-    }
-
-    // Brings upstream objects into the fork. A diverged fork cannot be fast
-    // forwarded; the theme branch is based on upstream anyway, so go on.
-    await octokit.repos
-        .mergeUpstream({owner: fork.owner, repo: fork.repo, branch: fork.defaultBranch})
-        .catch(() => undefined);
-
-    return fork;
-}
-
-// The fork lags behind upstream changes that the user's token cannot bring in
-// (GitHub requires the `workflow` scope for them); the user syncs the fork on GitHub.
-export class ForkOutdatedError extends Error {
-    readonly forkUrl: string;
-
-    constructor(fork: ForkRef) {
-        super('Fork is behind upstream');
-        this.name = 'ForkOutdatedError';
-        this.forkUrl = `https://github.com/${fork.owner}/${fork.repo}`;
-    }
-}
-
-async function isForkBehind(octokit: Octokit, fork: ForkRef) {
-    const {data} = await octokit.repos.compareCommitsWithBasehead({
-        ...upstream,
-        basehead: `${UPSTREAM_BRANCH}...${fork.owner}:${fork.repo}:${fork.defaultBranch}`,
-    });
-    return data.behind_by > 0;
-}
-
 // Built from the sanitized id, not the free-form name: a name like `[skip ci]`
 // in the head commit message would make GitHub skip the PR workflows.
 function getCommitMessage(metadata: ThemeMetadata) {
@@ -154,66 +88,69 @@ export class ExistingSubmissionConflict extends Error {
     }
 }
 
-async function readBranchCommit(
-    octokit: Octokit,
-    repo: Pick<ForkRef, 'owner' | 'repo'>,
-    branch: string,
-) {
+async function readBranchCommit(octokit: Octokit, branch: string) {
     const ref = await octokit.git
-        .getRef({...repo, ref: `heads/${branch}`})
+        .getRef({...upstream, ref: `heads/${branch}`})
         .catch((error: unknown) => {
             if (getErrorStatus(error) === 404) return null;
             throw error;
         });
     if (!ref) return null;
     const sha = ref.data.object.sha;
-    const {data: commit} = await octokit.git.getCommit({...repo, commit_sha: sha});
+    const {data: commit} = await octokit.git.getCommit({...upstream, commit_sha: sha});
     return {sha, commit};
 }
+
+// The app commits for the visitor. GitHub links this address to the account, and the id in
+// it tells whose submission a branch is: the visitor cannot change a commit of the app.
+const getAuthorEmail = (profile: GithubProfile) =>
+    `${profile.id}+${profile.login}@users.noreply.github.com`;
+
+const isAuthoredBy = (email: string | undefined, profile: GithubProfile) =>
+    email?.startsWith(`${profile.id}+`) === true && email.endsWith('@users.noreply.github.com');
 
 // A conflict, server error or lost response can leave the ref at the winning commit.
 function canReconcileRef(status: number | undefined) {
     return status === undefined || status === 409 || status === 422 || status >= 500;
 }
 
+// Commits the two theme files to a new branch of the gallery repository as the app.
 async function commitGalleryFiles(
-    octokit: Octokit,
-    fork: ForkRef,
+    app: Octokit,
+    profile: GithubProfile,
     branch: string,
     state: UpstreamState,
     input: ThemeInput,
 ) {
-    const repo = {owner: fork.owner, repo: fork.repo};
     const tree = buildGalleryFiles(input).map((file) => ({
         ...file,
         mode: '100644' as const,
         type: 'blob' as const,
     }));
-    const {data: created} = await octokit.git.createTree({
-        ...repo,
+    const {data: created} = await app.git.createTree({
+        ...upstream,
         ...(state.treeSha === EMPTY_TREE_SHA ? {} : {base_tree: state.treeSha}),
         tree,
     });
-    const {data: commit} = await octokit.git.createCommit({
-        ...repo,
+    const {data: commit} = await app.git.createCommit({
+        ...upstream,
         message: getCommitMessage(input.metadata),
         tree: created.sha,
         parents: [state.commitSha],
+        author: {name: profile.name || profile.login, email: getAuthorEmail(profile)},
     });
     try {
-        await octokit.git.createRef({...repo, ref: `refs/heads/${branch}`, sha: commit.sha});
+        await app.git.createRef({...upstream, ref: `refs/heads/${branch}`, sha: commit.sha});
         return commit.sha;
     } catch (error) {
-        const status = getErrorStatus(error);
-        if (status === 404 && (await isForkBehind(octokit, fork)))
-            throw new ForkOutdatedError(fork);
-        if (!canReconcileRef(status)) throw error;
-        const existing = await readBranchCommit(octokit, repo, branch);
+        if (!canReconcileRef(getErrorStatus(error))) throw error;
+        const existing = await readBranchCommit(app, branch);
         if (!existing) throw error;
         if (
             existing.commit.tree.sha !== created.sha ||
             existing.commit.parents.length !== 1 ||
-            existing.commit.parents[0].sha !== state.commitSha
+            existing.commit.parents[0].sha !== state.commitSha ||
+            !isAuthoredBy(existing.commit.author?.email, profile)
         )
             throw new ExistingSubmissionConflict();
         return existing.sha;
@@ -247,40 +184,43 @@ function getPullRequestBody(metadata: ThemeMetadata, login: string) {
     return lines.join('\n');
 }
 
-async function findPullRequest(octokit: Octokit, profile: GithubProfile, branch: string) {
-    const existing = await octokit.paginate(octokit.pulls.list, {
+// Submission branches live in the gallery repository itself, so the head owner is upstream.
+async function findPullRequest(app: Octokit, branch: string) {
+    const existing = await app.paginate(app.pulls.list, {
         ...upstream,
-        head: `${profile.login}:${branch}`,
+        head: `${upstream.owner}:${branch}`,
         base: UPSTREAM_BRANCH,
         state: 'all',
         per_page: 100,
     });
     const matches = existing.filter(
-        (pr) => pr.head.ref === branch && pr.base.ref === UPSTREAM_BRANCH,
+        (pr) =>
+            pr.head.ref === branch &&
+            pr.base.ref === UPSTREAM_BRANCH &&
+            pr.head.repo?.full_name.toLowerCase() ===
+                `${upstream.owner}/${upstream.repo}`.toLowerCase(),
     );
     if (matches.length > 1) {
         throw new Error('Multiple submission pull requests');
     }
-    const pr = matches[0];
-    if (pr && (pr.user?.id !== profile.id || pr.head.repo?.owner.id !== profile.id)) {
-        throw new Error('Submission pull request ownership mismatch');
-    }
-    return pr;
+    return matches[0];
 }
 
-async function findOpenThemePullRequest(octokit: Octokit, profile: GithubProfile, themeId: string) {
-    const open = await octokit.paginate(octokit.pulls.list, {
+// An open PR that already adds this theme, whoever submitted it.
+async function findOpenThemePullRequest(app: Octokit, themeId: string) {
+    const open = await app.paginate(app.pulls.list, {
         ...upstream,
         base: UPSTREAM_BRANCH,
         state: 'open',
         per_page: 100,
     });
-    const branchPrefix = `theme/${themeId}-`;
-    const metaPath = `themes/${themeId}.meta.json`;
+    const branchPrefix = `${SUBMISSION_BRANCH_PREFIX}${themeId}-`;
+    const metaPath = `${GALLERY_DIR}/${themeId}.meta.json`;
     for (const pr of open) {
-        if (pr.user?.id !== profile.id) continue;
         if (pr.head.ref.startsWith(branchPrefix)) return pr;
-        const {data: files} = await octokit.pulls.listFiles({
+        // Other submission branches carry their theme id in the name.
+        if (pr.head.ref.startsWith(SUBMISSION_BRANCH_PREFIX)) continue;
+        const {data: files} = await app.pulls.listFiles({
             ...upstream,
             pull_number: pr.number,
             per_page: 10,
@@ -292,9 +232,22 @@ async function findOpenThemePullRequest(octokit: Octokit, profile: GithubProfile
     return null;
 }
 
-// A retry after a lost response must not create another PR or overwrite user edits.
+// GitHub answers so when the visitor's token may not open the PR itself or has just expired.
+const isForbidden = (error: unknown) => {
+    const status = getErrorStatus(error);
+    return status === 401 || status === 403 || status === 404;
+};
+
+export interface SubmissionClients {
+    /** Installation of the GitHub App in the gallery repository: branches and commits. */
+    app: Octokit;
+    /** The signed-in visitor: opens the PR, so it is theirs. */
+    user: Octokit;
+}
+
+// A retry after a lost response must not create another PR.
 export async function createThemePullRequest(
-    octokit: Octokit,
+    {app, user}: SubmissionClients,
     profile: GithubProfile,
     state: UpstreamState,
     input: ThemeInput,
@@ -302,17 +255,17 @@ export async function createThemePullRequest(
     const {metadata} = input;
     const files = buildGalleryFiles(input);
     const digest = createHash('sha256').update(JSON.stringify(files)).digest('hex');
-    const baseBranch = `theme/${metadata.id}-${digest}`;
+    const baseBranch = `${SUBMISSION_BRANCH_PREFIX}${metadata.id}-${digest}`;
     let branch = baseBranch;
-    let previous = await findPullRequest(octokit, profile, branch);
+    let previous = await findPullRequest(app, branch);
     while (previous?.state === 'closed' && !previous.merged_at) {
         branch = `${baseBranch}-${previous.number}`;
-        previous = await findPullRequest(octokit, profile, branch);
+        previous = await findPullRequest(app, branch);
     }
     const reconcile = async () => {
-        const pr = await findPullRequest(octokit, profile, branch);
+        const pr = await findPullRequest(app, branch);
         if (!pr) return null;
-        const {data: changes} = await octokit.pulls.listFiles({
+        const {data: changes} = await app.pulls.listFiles({
             ...upstream,
             pull_number: pr.number,
             per_page: 5,
@@ -326,9 +279,16 @@ export async function createThemePullRequest(
             );
         });
         const previews = ['light', 'dark'].map((mode) => `previews/${metadata.id}-${mode}.png`);
+        // Another visitor may have submitted the very same files: that PR is not ours.
+        const {data: commits} = await app.pulls.listCommits({
+            ...upstream,
+            pull_number: pr.number,
+            per_page: 1,
+        });
         if (
             pr.state !== 'open' ||
             !expected ||
+            !isAuthoredBy(commits[0]?.commit.author?.email, profile) ||
             changes.some(
                 (file) =>
                     !files.some((f) => f.path === file.filename) &&
@@ -342,26 +302,23 @@ export async function createThemePullRequest(
         const result = await reconcile();
         if (result) return result;
     }
-    const openForTheme = await findOpenThemePullRequest(octokit, profile, metadata.id);
+    const openForTheme = await findOpenThemePullRequest(app, metadata.id);
     if (openForTheme) {
         throw new ExistingSubmissionConflict(openForTheme.html_url);
     }
-    const fork = await prepareFork(octokit, profile);
-    const commitSha = await commitGalleryFiles(octokit, fork, branch, state, input);
-    const {data: ref} = await octokit.git.getRef({
-        owner: fork.owner,
-        repo: fork.repo,
-        ref: `heads/${branch}`,
-    });
-    if (ref.object.sha !== commitSha) throw new ExistingSubmissionConflict();
+    const commitSha = await commitGalleryFiles(app, profile, branch, state, input);
+    const pullRequest = {
+        ...upstream,
+        base: UPSTREAM_BRANCH,
+        head: branch,
+        title: getPullRequestTitle(metadata),
+        body: getPullRequestBody(metadata, profile.login),
+    };
     try {
-        const {data} = await octokit.pulls.create({
-            ...upstream,
-            base: UPSTREAM_BRANCH,
-            head: `${fork.owner}:${branch}`,
-            title: getPullRequestTitle(metadata),
-            body: getPullRequestBody(metadata, profile.login),
-            maintainer_can_modify: true,
+        const {data} = await user.pulls.create(pullRequest).catch((error: unknown) => {
+            // The PR is still attributed to the visitor by the commit author and the body.
+            if (isForbidden(error)) return app.pulls.create(pullRequest);
+            throw error;
         });
         if (data.head.sha !== commitSha) throw new ExistingSubmissionConflict(data.html_url);
         return {pullRequestUrl: data.html_url, pullRequestNumber: data.number};

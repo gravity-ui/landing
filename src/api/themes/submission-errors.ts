@@ -1,6 +1,6 @@
 import {SubmissionMetadataError, SubmissionValidationError} from '@gravity-ui/themes/validation';
 
-import {ExistingSubmissionConflict, ForkOutdatedError} from './github-pr';
+import {ExistingSubmissionConflict} from './github-pr';
 import {UserSessionExpiredError} from './oauth';
 import {ThemeNameTakenError} from './submit';
 import type {SubmissionFailure} from './types';
@@ -27,9 +27,6 @@ export function submissionError(error: unknown): SubmissionFailure {
             fields: {name: 'name-taken'},
             existingPullRequestUrl: error.pullRequestUrl,
         };
-    }
-    if (error instanceof ForkOutdatedError) {
-        return {code: 'fork-outdated', forkUrl: error.forkUrl};
     }
     if (error instanceof ThemeNameTakenError) {
         return {code: 'name-taken'};

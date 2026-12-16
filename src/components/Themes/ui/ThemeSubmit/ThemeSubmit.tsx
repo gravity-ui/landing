@@ -295,7 +295,6 @@ export const ThemeSubmit: React.FC<ThemeSubmitProps> = ({
                 size={controlSize}
                 draft={draft}
                 errorCode={errorCode}
-                forkUrl={failure?.forkUrl}
                 existingPullRequestUrl={failure?.existingPullRequestUrl}
                 hasCustomFont={hasCustomFont}
                 fieldErrors={{

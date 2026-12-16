@@ -1,6 +1,6 @@
 import {Octokit} from '@octokit/rest';
 
-import {DEFAULT_RETURN_PATH, OAUTH_SCOPE} from './config';
+import {DEFAULT_RETURN_PATH} from './config';
 
 const USER_AGENT = 'gravity-ui-landing-themes';
 
@@ -18,11 +18,12 @@ export function getCallbackUrl(origin: string) {
     return `${origin}/api/themes/auth/callback`;
 }
 
+// The client id belongs to a GitHub App: its user tokens have no scopes, and the visitor is
+// not asked for access to their repositories.
 export function buildAuthorizeUrl({origin, state}: {origin: string; state: string}) {
     const url = new URL('https://github.com/login/oauth/authorize');
     url.searchParams.set('client_id', process.env.GITHUB_OAUTH_CLIENT_ID ?? '');
     url.searchParams.set('redirect_uri', getCallbackUrl(origin));
-    url.searchParams.set('scope', OAUTH_SCOPE);
     url.searchParams.set('state', state);
     url.searchParams.set('allow_signup', 'true');
     return url.toString();

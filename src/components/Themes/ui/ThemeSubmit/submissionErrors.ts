@@ -26,10 +26,6 @@ export const ERROR_KEYS: Record<SubmissionErrorCode, {title: string; message: st
         title: 'submit_theme_error_sign_in_title',
         message: 'submit_theme_error_sign_in_message',
     },
-    'fork-outdated': {
-        title: 'submit_theme_error_fork_outdated_title',
-        message: 'submit_theme_error_fork_outdated_message',
-    },
     'session-expired': {
         title: 'submit_theme_error_session_expired_title',
         message: 'submit_theme_error_session_expired_message',
