@@ -30,7 +30,7 @@ export async function submitTheme(token: string, body: unknown) {
     if (profile.id !== userId) throw new UserSessionExpiredError();
     const payload = validateThemePayload(theme);
     const metadata = buildThemeMetadata({...meta, brandColor: themeBrandColor(payload)}, profile);
-    const app = createAppOctokit();
+    const app = await createAppOctokit();
     const upstream = await readUpstreamState(app);
     if (await isThemeNameTaken(app, upstream, metadata)) throw new ThemeNameTakenError();
     return await createThemePullRequest({app, user}, profile, upstream, {metadata, payload});

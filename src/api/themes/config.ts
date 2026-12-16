@@ -23,9 +23,7 @@ export function isThemeSubmissionConfigured() {
     return Boolean(
         process.env.GITHUB_OAUTH_CLIENT_ID &&
             process.env.GITHUB_OAUTH_CLIENT_SECRET &&
-            process.env.GITHUB_APP_ID &&
-            process.env.GITHUB_APP_INSTALLATION_ID &&
-            process.env.GITHUB_APP_PRIVATE_KEY &&
+            (process.env.THEMES_GITHUB_APP_PRIVATE_KEY || process.env.GITHUB_APP_PRIVATE_KEY) &&
             process.env.THEMES_SESSION_SECRET &&
             /^[\w.-]+\/[\w.-]+$/.test(process.env.THEMES_REPOSITORY ?? ''),
     );

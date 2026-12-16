@@ -27,8 +27,9 @@ export OPENAI_BASE_URL
 export OPENAI_PROMPT_ID
 export TRANSFORMERS_CACHE_DIR=/app/.model-cache
 
-# Theme gallery submissions (src/api/themes). The client id and secret belong to the
-# GitHub App above (GITHUB_APP_ID): it signs visitors in and commits their themes.
+# Theme gallery submissions (src/api/themes) have their own GitHub App with write access to
+# the gallery repository only: the client id and secret sign visitors in, the client id and the
+# private key create their branches. It is not the read-only app above (GITHUB_APP_ID).
 # The feature is optional: if a value cannot be read, the server starts anyway and
 # reports theme submission as not configured.
 THEMES_SECRET_ID="e6q5klbssbr1gkrba1ju"
@@ -43,11 +44,15 @@ GITHUB_OAUTH_CLIENT_ID=$(read_themes_secret GITHUB_OAUTH_CLIENT_ID)
 GITHUB_OAUTH_CLIENT_SECRET=$(read_themes_secret GITHUB_OAUTH_CLIENT_SECRET)
 THEMES_SESSION_SECRET=$(read_themes_secret THEMES_SESSION_SECRET)
 THEMES_REPOSITORY=$(read_themes_secret THEMES_REPOSITORY)
+# Optional: without it the key of the app above (GITHUB_APP_PRIVATE_KEY) is used, which is
+# right when visitors sign in with that same app.
+THEMES_GITHUB_APP_PRIVATE_KEY=$(yc lockbox payload get --id $THEMES_SECRET_ID --key THEMES_GITHUB_APP_PRIVATE_KEY 2>/dev/null || true)
 
 export GITHUB_OAUTH_CLIENT_ID
 export GITHUB_OAUTH_CLIENT_SECRET
 export THEMES_SESSION_SECRET
 export THEMES_REPOSITORY
+export THEMES_GITHUB_APP_PRIVATE_KEY
 
 echo "Starting server..."
 exec node server.js
