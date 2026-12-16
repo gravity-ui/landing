@@ -28,8 +28,21 @@ export OPENAI_PROMPT_ID
 export TRANSFORMERS_CACHE_DIR=/app/.model-cache
 
 # Theme gallery submissions (GitHub OAuth App, src/api/themes).
-# TODO: the Lockbox secret and keys for these values are not defined yet, so
-# they are passed through from the container environment as is.
+# The feature is optional: if a value cannot be read, the server starts anyway and
+# reports theme submission as not configured.
+THEMES_SECRET_ID="e6q5klbssbr1gkrba1ju"
+
+read_themes_secret() {
+    yc lockbox payload get --id $THEMES_SECRET_ID --key "$1" || {
+        echo "Warning: cannot read '$1' from Lockbox, theme submission stays disabled" >&2
+    }
+}
+
+GITHUB_OAUTH_CLIENT_ID=$(read_themes_secret GITHUB_OAUTH_CLIENT_ID)
+GITHUB_OAUTH_CLIENT_SECRET=$(read_themes_secret GITHUB_OAUTH_CLIENT_SECRET)
+THEMES_SESSION_SECRET=$(read_themes_secret THEMES_SESSION_SECRET)
+THEMES_REPOSITORY=$(read_themes_secret THEMES_REPOSITORY)
+
 export GITHUB_OAUTH_CLIENT_ID
 export GITHUB_OAUTH_CLIENT_SECRET
 export THEMES_SESSION_SECRET
