@@ -6,6 +6,7 @@ import {useOnLeavePageConfirmation} from '../../../hooks/useOnLeavePageConfirmat
 import {BrandPreset} from '../lib/constants';
 import {ThemeCreatorContext, ThemeCreatorMethodsContext} from '../lib/themeCreatorContext';
 import type {ThemeCreatorMethodsContextType} from '../lib/themeCreatorContext';
+import {clearSubmitReturn, submitReturnCleanupPath} from '../lib/themeCreatorPersistence';
 import type {
     AddColorToThemeParams,
     AddFontFamilyTypeParams,
@@ -38,6 +39,9 @@ import {
     updateFontFamilyTypeTitleInTheme,
 } from '../lib/themeCreatorUtils';
 import type {AdvancedColorType, ColorsSettingsType, ThemeCreatorState} from '../lib/types';
+
+const isSubmitReturnCleanup = (url: string) =>
+    url === submitReturnCleanupPath(window.location.href);
 
 type ThemeCreatorAction =
     | {
@@ -104,6 +108,10 @@ type ThemeCreatorAction =
           payload: GravityTheme;
       }
     | {
+          type: 'restore';
+          payload: ThemeCreatorState;
+      }
+    | {
           type: 'openMainSettings';
       }
     | {
@@ -119,6 +127,28 @@ type ThemeCreatorAction =
           payload: ColorsSettingsType;
       };
 
+const applyUiAction = (
+    newState: ThemeCreatorState,
+    action: ThemeCreatorAction,
+): ThemeCreatorState | null => {
+    switch (action.type) {
+        case 'openMainSettings':
+            return {...newState, showMainSettings: true};
+        case 'setAdvancedMode':
+            return {...newState, advancedModeEnabled: action.payload};
+        case 'setAdvancedColorType':
+            return {...newState, advancedColorType: action.payload};
+        case 'setColorsSettingsType':
+            return {...newState, colorsSettingsType: action.payload};
+        case 'reinitialize':
+            return initThemeCreator(action.payload);
+        case 'restore':
+            return action.payload;
+        default:
+            return null;
+    }
+};
+
 const themeCreatorReducer = (
     prevState: ThemeCreatorState,
     action: ThemeCreatorAction,
@@ -127,6 +157,11 @@ const themeCreatorReducer = (
         ...prevState,
         changesExist: true,
     };
+
+    const uiState = applyUiAction(newState, action);
+    if (uiState) {
+        return uiState;
+    }
 
     switch (action.type) {
         case 'addColor':
@@ -162,28 +197,6 @@ const themeCreatorReducer = (
             return updateAdvancedTypographySettingsInTheme(newState, action.payload);
         case 'updateAdvancedTypography':
             return updateAdvancedTypographyInTheme(newState);
-        case 'openMainSettings':
-            return {
-                ...newState,
-                showMainSettings: true,
-            };
-        case 'setAdvancedMode':
-            return {
-                ...newState,
-                advancedModeEnabled: action.payload,
-            };
-        case 'setAdvancedColorType':
-            return {
-                ...newState,
-                advancedColorType: action.payload,
-            };
-        case 'reinitialize':
-            return initThemeCreator(action.payload);
-        case 'setColorsSettingsType':
-            return {
-                ...newState,
-                colorsSettingsType: action.payload,
-            };
         default:
             return prevState;
     }
@@ -208,6 +221,7 @@ export const ThemeCreatorContextProvider: React.FC<ThemeCreatorProps> = ({
     React.useEffect(() => {
         if (prevInitialTheme.current !== initialTheme) {
             prevInitialTheme.current = initialTheme;
+            clearSubmitReturn();
             dispatchThemeCreator({
                 type: 'reinitialize',
                 payload: initialTheme,
@@ -272,6 +286,7 @@ export const ThemeCreatorContextProvider: React.FC<ThemeCreatorProps> = ({
 
     const applyBrandPreset = React.useCallback<ThemeCreatorMethodsContextType['applyBrandPreset']>(
         (payload) => {
+            clearSubmitReturn();
             dispatchThemeCreator({
                 type: 'applyBrandPreset',
                 payload,
@@ -373,9 +388,17 @@ export const ThemeCreatorContextProvider: React.FC<ThemeCreatorProps> = ({
     }, []);
 
     const importTheme = React.useCallback((gravityTheme: GravityTheme) => {
+        clearSubmitReturn();
         dispatchThemeCreator({
             type: 'reinitialize',
             payload: gravityTheme,
+        });
+    }, []);
+
+    const restoreState = React.useCallback((state: ThemeCreatorState) => {
+        dispatchThemeCreator({
+            type: 'restore',
+            payload: state,
         });
     }, []);
 
@@ -409,6 +432,7 @@ export const ThemeCreatorContextProvider: React.FC<ThemeCreatorProps> = ({
             setAdvancedMode,
             setAdvancedColorType,
             importTheme,
+            restoreState,
             setColorsSettingsType,
         }),
         [
@@ -430,11 +454,12 @@ export const ThemeCreatorContextProvider: React.FC<ThemeCreatorProps> = ({
             setAdvancedMode,
             setAdvancedColorType,
             importTheme,
+            restoreState,
             setColorsSettingsType,
         ],
     );
 
-    useOnLeavePageConfirmation(themeCreator.changesExist);
+    useOnLeavePageConfirmation(themeCreator.changesExist, isSubmitReturnCleanup);
 
     return (
         <ThemeCreatorContext.Provider value={themeCreator}>

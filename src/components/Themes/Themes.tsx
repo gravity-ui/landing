@@ -14,13 +14,14 @@ import {
 } from '@gravity-ui/uikit';
 import {parseJSON} from '@gravity-ui/uikit-themer';
 import {useTranslation} from 'next-i18next';
+import dynamic from 'next/dynamic';
+import {useRouter} from 'next/router';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {ThemeExport} from 'src/components/Themes/ui/ThemeExport/ThemeExport';
 
 import {CONTENT_WRAPPER_ID} from '../../constants';
 import {useWindowBreakpoint} from '../../hooks/useWindowBreakpoint';
 import {block, getContentScrollElement, sendAnalyticsEvent} from '../../utils';
-import {CustomScrollbar} from '../CustomScrollbar';
 import {TagItem, Tags} from '../Tags/Tags';
 
 import './Themes.scss';
@@ -35,11 +36,26 @@ import './Themes.scss';
 // arriving at /themes from another page left the UI samples (AsideHeader in
 // particular) completely unstyled until a hard reload.
 import type {ThemePreviewMode} from './gallery';
-import {loadThemePayload} from './gallery';
+import {THEME_TAGS, type ThemeTag, loadThemePayload} from './gallery';
 import {useThemeCreator, useThemeCreatorMethods} from './hooks';
-import {DEFAULT_THEME} from './lib/constants';
+import {BRAND_COLORS_PRESETS, DEFAULT_THEME} from './lib/constants';
 import type {BrandPreset} from './lib/constants';
 import {normalizeImportedTheme} from './lib/normalizeImportedTheme';
+import type {SubmissionDraft} from './lib/submissionValidation';
+import {exportTheme} from './lib/themeCreatorExport';
+import {
+    SIGN_IN_FAILED_PARAM,
+    SUBMIT_RETURN_PARAM,
+    type SubmittedTheme,
+    clearSubmitDraft,
+    refreshOnFocus,
+    restoreSubmitReturn,
+    restoreSubmittedTheme,
+    saveSubmitDraft,
+    saveSubmittedTheme,
+    submitReturnCleanupPath,
+    takeSubmitReopen,
+} from './lib/themeCreatorPersistence';
 import {BorderRadiusTab} from './ui/BorderRadiusTab/BorderRadiusTab';
 import {parseRgbStringToHex} from './ui/ColorPickerInput/utils';
 import {ColorsTab} from './ui/ColorsTab/ColorsTab';
@@ -52,6 +68,7 @@ import {ThemeCreatorContextProvider} from './ui/ThemeCreatorContextProvider';
 import {ThemeGalleryDrawer} from './ui/ThemeGalleryDrawer';
 import {ThemeImport} from './ui/ThemeImport/ThemeImport';
 import {ThemePlaygroundBar} from './ui/ThemePlaygroundBar/ThemePlaygroundBar';
+import {ThemeSubmitContext} from './ui/ThemeSubmit/ThemeSubmitContext';
 import {TypographyTab} from './ui/TypographyTab/TypographyTab';
 
 const b = block('themes');
@@ -80,14 +97,17 @@ type PendingApply =
     | {type: 'preset'; preset: BrandPreset; index: number}
     | {type: 'theme'; id: string; mode: ThemePreviewMode};
 
-const ThemesContent = () => {
+const ThemeSubmit = dynamic(() => import('./ui/ThemeSubmit').then((module) => module.ThemeSubmit));
+type ThemesProps = {submissionEnabled: boolean};
+const ThemesContent = ({submissionEnabled}: ThemesProps) => {
     const {t, i18n} = useTranslation('themes');
 
     const breakpoint = useWindowBreakpoint();
     const isMobile = breakpoint < BREAKPOINTS.sm;
+    const compactActions = breakpoint < BREAKPOINTS.md;
 
     const themeCreator = useThemeCreator();
-    const {importTheme, applyBrandPreset} = useThemeCreatorMethods();
+    const {importTheme, restoreState, applyBrandPreset} = useThemeCreatorMethods();
     const {add: addToast} = useToaster();
 
     const stickyBarRef = useRef<HTMLDivElement>(null);
@@ -99,6 +119,27 @@ const ThemesContent = () => {
 
     const [isExportDialogVisible, setIsExportDialogVisible] = useState(false);
     const [isImportDialogVisible, setIsImportDialogVisible] = useState(false);
+    const [isSubmitDialogVisible, setIsSubmitDialogVisible] = useState(false);
+    const [submittedTheme, setSubmittedTheme] = useState<SubmittedTheme | null>(null);
+    const handleSubmitted = useCallback((result: SubmittedTheme | null) => {
+        setSubmittedTheme(result);
+        saveSubmittedTheme(result);
+    }, []);
+    useEffect(() => {
+        if (!submissionEnabled || isSubmitDialogVisible) return undefined;
+        return refreshOnFocus(async (signal) => {
+            const result = await restoreSubmittedTheme(signal);
+            if (!signal.aborted && result !== undefined) setSubmittedTheme(result);
+        });
+    }, [submissionEnabled, isSubmitDialogVisible]);
+    const pullRequestUrl = useMemo(
+        () =>
+            submittedTheme &&
+            submittedTheme.theme === exportTheme({themeState: themeCreator, format: 'json'})
+                ? submittedTheme.url
+                : null,
+        [submittedTheme, themeCreator],
+    );
     const [galleryDrawerOpen, setGalleryDrawerOpen] = useState(false);
     const [communityModalOpen, setCommunityModalOpen] = useState(false);
     const [activeThemeId, setActiveThemeId] = useState<string | null>(null);
@@ -110,22 +151,35 @@ const ThemesContent = () => {
     const [isStickyBarVisible, setStickyBarVisible] = useState(false);
     const [forcedPreviewMode, setForcedPreviewMode] = useState<ThemePreviewMode | null>(null);
 
+    const [draft, setDraft] = useState<SubmissionDraft | null>(null);
+    const discardDraft = () => {
+        clearSubmitDraft({state: themeCreator, draft});
+        setDraft(null);
+    };
+    const resetBoundDraft = useCallback(() => {
+        setDraft(null);
+    }, []);
+
     const openExportDialog = useCallback(() => setIsExportDialogVisible(true), []);
     const closeExportDialog = useCallback(() => setIsExportDialogVisible(false), []);
     const openImportDialog = useCallback(() => setIsImportDialogVisible(true), []);
     const closeImportDialog = useCallback(() => setIsImportDialogVisible(false), []);
+    const openSubmitDialog = useCallback(() => setIsSubmitDialogVisible(true), []);
+    const closeSubmitDialog = useCallback(() => setIsSubmitDialogVisible(false), []);
     // A hand-pasted theme replaces whatever the gallery/playground had applied,
     // so drop their selection — otherwise the previously applied card keeps its
     // orange frame and the UI misreports the current theme. Bumping the
     // generation also drops a gallery load still in flight so it can't land on
     // top of the freshly imported theme.
     const handleImportSuccess = useCallback(() => {
+        resetBoundDraft();
+        setSubmittedTheme(null);
         sendAnalyticsEvent('theme_import');
         applyGenerationRef.current += 1;
         setActiveThemeId(null);
         setActivePresetIndex(null);
         setForcedPreviewMode(null);
-    }, []);
+    }, [resetBoundDraft]);
 
     const showThemeImportedToast = useCallback(() => {
         addToast({
@@ -151,6 +205,17 @@ const ThemesContent = () => {
         (preset: BrandPreset, index: number) => {
             // Invalidate any in-flight theme load so it can't overwrite this preset.
             applyGenerationRef.current += 1;
+            const brand = themeCreator.gravityTheme.baseColors.brand;
+            if (
+                index === activePresetIndex &&
+                !themeCreator.changesExist &&
+                brand.light.value === preset.brandColor &&
+                brand.dark.value === preset.brandColor
+            ) {
+                return;
+            }
+            resetBoundDraft();
+            setSubmittedTheme(null);
             applyBrandPreset(preset);
             sendAnalyticsEvent('theme_preset_select', parseRgbStringToHex(preset.brandColor));
             setActivePresetIndex(index);
@@ -160,7 +225,7 @@ const ThemesContent = () => {
             // nothing was imported — the "Theme imported" toast only belongs
             // to applying a gallery theme.
         },
-        [applyBrandPreset],
+        [activePresetIndex, applyBrandPreset, resetBoundDraft, themeCreator],
     );
 
     const performApplyTheme = useCallback(
@@ -172,7 +237,9 @@ const ThemesContent = () => {
                 if (generation !== applyGenerationRef.current) {
                     return;
                 }
-                const gravityTheme = normalizeImportedTheme(parseJSON(payload));
+                const gravityTheme = normalizeImportedTheme(parseJSON(payload), payload);
+                resetBoundDraft();
+                setSubmittedTheme(null);
                 importTheme(gravityTheme);
                 sendAnalyticsEvent('theme_apply', id);
                 setActiveThemeId(id);
@@ -196,10 +263,12 @@ const ThemesContent = () => {
                 showThemeApplyErrorToast();
             }
         },
-        [importTheme, showThemeImportedToast, showThemeApplyErrorToast, isMobile],
+        [importTheme, showThemeImportedToast, showThemeApplyErrorToast, isMobile, resetBoundDraft],
     );
 
     const handleStartFromScratch = useCallback(() => {
+        resetBoundDraft();
+        setSubmittedTheme(null);
         sendAnalyticsEvent('theme_start_scratch');
         applyGenerationRef.current += 1;
         setCommunityModalOpen(false);
@@ -207,33 +276,45 @@ const ThemesContent = () => {
         setActiveThemeId(null);
         setActivePresetIndex(null);
         setForcedPreviewMode(null);
-    }, [importTheme]);
+    }, [importTheme, resetBoundDraft]);
 
+    const createTheme = () => {
+        handleStartFromScratch();
+        openSubmitDialog();
+    };
     const handleImportFromModal = useCallback(() => {
         setCommunityModalOpen(false);
         setIsImportDialogVisible(true);
     }, []);
 
+    const hasDraftContent = Boolean(
+        draft &&
+            (draft.name.trim() ||
+                draft.descriptionEn.trim() ||
+                draft.descriptionRu.trim() ||
+                draft.tags.length > 0),
+    );
+
     const handleSelectPreset = useCallback(
         (preset: BrandPreset, index: number) => {
-            if (themeCreator.changesExist) {
+            if (themeCreator.changesExist || hasDraftContent) {
                 setPendingApply({type: 'preset', preset, index});
             } else {
                 performApplyPreset(preset, index);
             }
         },
-        [themeCreator.changesExist, performApplyPreset],
+        [themeCreator.changesExist, hasDraftContent, performApplyPreset],
     );
 
     const handleApplyTheme = useCallback(
         (id: string, mode: ThemePreviewMode) => {
-            if (themeCreator.changesExist) {
+            if (themeCreator.changesExist || hasDraftContent) {
                 setPendingApply({type: 'theme', id, mode});
             } else {
                 performApplyTheme(id, mode);
             }
         },
-        [themeCreator.changesExist, performApplyTheme],
+        [themeCreator.changesExist, hasDraftContent, performApplyTheme],
     );
 
     const confirmPendingApply = useCallback(() => {
@@ -340,6 +421,81 @@ const ThemesContent = () => {
 
     const [activeTab, setActiveTab] = useState<ThemeTab>(ThemeTab.Preview);
 
+    // Restore a persisted editor revision after OAuth, reload or a later visit.
+    // A plain visit does not reopen the submit dialog.
+    const router = useRouter();
+    const parkedStateRestored = useRef(false);
+    const [restoreComplete, setRestoreComplete] = useState(false);
+    const [isOAuthReturn, setIsOAuthReturn] = useState(false);
+    const handleOAuthReturnDone = useCallback(() => setIsOAuthReturn(false), []);
+    useEffect(() => {
+        if (!router.isReady || parkedStateRestored.current) {
+            return;
+        }
+        parkedStateRestored.current = true;
+        const returningFromOAuth = router.query[SUBMIT_RETURN_PARAM] === '1';
+        if (returningFromOAuth) {
+            setIsOAuthReturn(true);
+        }
+        const snapshot = restoreSubmitReturn({
+            signInFailed: router.query[SIGN_IN_FAILED_PARAM] === '1',
+            reopen: returningFromOAuth,
+        });
+        if (snapshot?.draft) {
+            setDraft({
+                ...snapshot.draft,
+                tags: snapshot.draft.tags.filter((tag): tag is ThemeTag =>
+                    THEME_TAGS.includes(tag as ThemeTag),
+                ),
+            });
+        }
+        const parkedState = snapshot?.state;
+        if (parkedState) {
+            restoreState(parkedState);
+            applyGenerationRef.current += 1;
+            setActiveThemeId(null);
+            const brand = parkedState.gravityTheme.baseColors.brand;
+            const matchedPreset = BRAND_COLORS_PRESETS.findIndex(
+                (preset) =>
+                    brand?.light.value === preset.brandColor &&
+                    brand?.dark.value === preset.brandColor,
+            );
+            setActivePresetIndex(matchedPreset >= 0 ? matchedPreset : null);
+            setForcedPreviewMode(null);
+        }
+        if (returningFromOAuth) {
+            setActiveTab(ThemeTab.Colors);
+        }
+        setRestoreComplete(true);
+    }, [router, restoreState, themeCreator]);
+
+    useEffect(() => {
+        if (!restoreComplete || !draft) return undefined;
+        const save = () => saveSubmitDraft(draft, themeCreator);
+        const timer = window.setTimeout(save, 300);
+        window.addEventListener('pagehide', save);
+        return () => {
+            window.clearTimeout(timer);
+            window.removeEventListener('pagehide', save);
+        };
+    }, [draft, restoreComplete, themeCreator]);
+
+    useEffect(() => {
+        if (restoreComplete && takeSubmitReopen()) {
+            openSubmitDialog();
+        }
+    }, [restoreComplete, openSubmitDialog]);
+
+    useEffect(() => {
+        if (!restoreComplete || router.query[SUBMIT_RETURN_PARAM] !== '1') {
+            return;
+        }
+        const path = submitReturnCleanupPath(router.asPath);
+        if (path) {
+            router.replace(path, undefined, {shallow: true});
+        }
+    }, [router, restoreComplete]);
+
     // PreviewTab's UI samples are not SSR-safe (see the import comment), so the
     // subtree is skipped on the server pass and mounted once hydration is done.
     //
@@ -384,31 +540,26 @@ const ThemesContent = () => {
         tabContent = <TabComponent />;
     }
 
-    // Plain render helper, not a component: declaring a component inside the
-    // render body makes its identity depend on the memo and remounts both
-    // buttons whenever the deps change.
     const renderThemeActionsButtons = () => (
-        <CustomScrollbar axis="horizontal">
-            <Flex direction="row" gap={2}>
-                <Button
-                    className={b('theme-action-btn')}
-                    view="outlined-action"
-                    size="xl"
-                    onClick={openImportDialog}
-                >
-                    <Text>{t('btn_import_theme')}</Text>
-                </Button>
-                <Button
-                    className={b('theme-action-btn')}
-                    view="action"
-                    size="xl"
-                    onClick={openExportDialog}
-                >
-                    <Icon data={ArrowUpFromSquare} />
-                    <Text>{t('btn_export_theme')}</Text>
-                </Button>
-            </Flex>
-        </CustomScrollbar>
+        <Flex className={b('theme-action-buttons')} direction="row" gap={2} wrap>
+            <Button
+                className={b('theme-action-btn')}
+                view="outlined-action"
+                size="xl"
+                onClick={openImportDialog}
+            >
+                {t(compactActions ? 'btn_import_theme_short' : 'btn_import_theme')}
+            </Button>
+            <Button
+                className={b('theme-action-btn')}
+                view="action"
+                size="xl"
+                onClick={openExportDialog}
+            >
+                <Icon data={ArrowUpFromSquare} />
+                {t(compactActions ? 'btn_export_theme_short' : 'btn_export_theme')}
+            </Button>
+        </Flex>
     );
 
     const renderHeaderRow = () => (
@@ -465,11 +616,35 @@ const ThemesContent = () => {
                     <GalleryHintPopover anchorRef={firstSwatchRef} />
                 </div>
 
-                <Grid className={b('grid')}>
-                    <div className={b('grid__content')}>{tabContent}</div>
-                </Grid>
+                <ThemeSubmitContext.Provider
+                    value={
+                        submissionEnabled
+                            ? {
+                                  openSubmit: openSubmitDialog,
+                                  pullRequestUrl,
+                                  createTheme,
+                              }
+                            : null
+                    }
+                >
+                    <Grid className={b('grid')}>
+                        <div className={b('grid__content')}>{tabContent}</div>
+                    </Grid>
+                </ThemeSubmitContext.Provider>
             </div>
 
+            {submissionEnabled && restoreComplete && isSubmitDialogVisible && (
+                <ThemeSubmit
+                    isOAuthReturn={isOAuthReturn}
+                    onOAuthReturnDone={handleOAuthReturnDone}
+                    onClose={closeSubmitDialog}
+                    draft={draft}
+                    onUpdateDraft={setDraft}
+                    onDiscardDraft={discardDraft}
+                    onSubmitted={handleSubmitted}
+                    onCreateTheme={createTheme}
+                />
+            )}
             <ThemeExport isOpen={isExportDialogVisible} onClose={closeExportDialog} />
             <ThemeImport
                 isOpen={isImportDialogVisible}
@@ -511,13 +686,13 @@ const ThemesContent = () => {
     );
 };
 
-export const Themes = () => {
+export const Themes = ({submissionEnabled}: ThemesProps) => {
     const [toaster] = useState(() => new Toaster());
 
     return (
         <ToasterProvider toaster={toaster}>
             <ThemeCreatorContextProvider initialTheme={DEFAULT_THEME}>
-                <ThemesContent />
+                <ThemesContent submissionEnabled={submissionEnabled} />
             </ThemeCreatorContextProvider>
             <ToasterComponent />
         </ToasterProvider>

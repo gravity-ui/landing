@@ -13,12 +13,11 @@ export const useExtraColors = () => {
     const {gravityTheme} = useThemeCreator();
 
     return useMemo(() => {
-        return Object.entries(gravityTheme.baseColors)
-            .filter(([key]) => isManuallyCreatedPaletteToken(key))
-            .reduce<BaseColors>((acc, [key, value]) => {
-                acc[key] = value;
-                return acc;
-            }, {});
+        return Object.fromEntries(
+            Object.entries(gravityTheme.baseColors).filter(([key]) =>
+                isManuallyCreatedPaletteToken(key),
+            ),
+        ) as BaseColors;
     }, [gravityTheme]);
 };
 

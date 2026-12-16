@@ -27,6 +27,7 @@ import lowerCase from 'lodash/lowerCase';
 
 import {
     BrandPreset,
+    DEFAULT_BRAND_COLORS,
     DEFAULT_NEW_COLOR_TITLE,
     DEFAULT_PALETTE_TOKENS,
     RADIUS_PRESETS,
@@ -192,27 +193,50 @@ export function renameColorInTheme(
     themeState: ThemeCreatorState,
     {oldTitle, newTitle}: RenameColorInThemeParams,
 ): ThemeCreatorState {
-    const newThemeState = {...themeState};
     const oldToken = createColorToken(oldTitle);
     const newToken = createColorToken(newTitle);
-
-    if (newThemeState.paletteTokens[oldToken]) {
-        newThemeState.paletteTokens[newToken] = {
-            ...newThemeState.paletteTokens[oldToken],
-            title: newTitle,
-        };
-        newThemeState.gravityTheme.baseColors[newToken] = {
-            ...newThemeState.gravityTheme.baseColors[oldToken],
-        };
-        newThemeState.gravityTheme.privateColors[newToken] =
-            newThemeState.gravityTheme.privateColors[oldToken];
+    if (
+        !newToken ||
+        !Object.hasOwn(themeState.paletteTokens, oldToken) ||
+        Object.hasOwn(themeState.paletteTokens, newToken)
+    ) {
+        return themeState;
     }
 
-    delete newThemeState.gravityTheme.baseColors[oldToken];
-    delete newThemeState.gravityTheme.privateColors[oldToken];
-    delete newThemeState.paletteTokens[oldToken];
+    const {paletteTokens, gravityTheme} = cloneDeep(themeState);
+    const {baseColors, privateColors, utilityColors, libraries} = gravityTheme;
+    paletteTokens[newToken] = {...paletteTokens[oldToken], title: newTitle};
+    baseColors[newToken] = baseColors[oldToken];
+    privateColors[newToken] = privateColors[oldToken];
+    delete paletteTokens[oldToken];
+    delete baseColors[oldToken];
+    delete privateColors[oldToken];
 
-    return newThemeState;
+    for (const mode of ['light', 'dark'] as const) {
+        const references = new Map<string, string>();
+        for (const shade of Object.keys(privateColors[newToken][mode]) as AnyPrivateColorToken[]) {
+            const oldVariable = createPrivateColorCssVariable(oldToken, shade);
+            const newVariable = createPrivateColorCssVariable(newToken, shade);
+            const newRef = createInternalPrivateColorReference(newToken, shade);
+            references.set(createInternalPrivateColorReference(oldToken, shade), newRef);
+            references.set(oldVariable, newRef);
+            references.set(`var(${oldVariable})`, `var(${newVariable})`);
+        }
+        const colors = [
+            ...Object.values(baseColors).map((color) => color[mode]),
+            ...Object.values(privateColors).flatMap((palette) => Object.values(palette[mode])),
+            ...Object.values(utilityColors).map((color) => color[mode]),
+            ...Object.values(libraries?.illustrations ?? {}).map((color) => color[mode]),
+        ];
+        for (const color of colors) {
+            if (color.ref) {
+                color.ref = references.get(color.ref) ?? color.ref;
+            }
+            color.value = references.get(color.value) ?? color.value;
+        }
+    }
+
+    return {...themeState, gravityTheme, paletteTokens};
 }
 
 export type ThemeColorOption = {
@@ -355,15 +379,20 @@ export function getThemePalette(theme: ThemeCreatorState): Palette {
 
 export function initThemeCreator(inputTheme: GravityTheme): ThemeCreatorState {
     const gravityTheme = cloneDeep(inputTheme);
-    gravityTheme.privateColors = {
-        ...gravityTheme.privateColors,
-        ...generatePrivateColorsForBaseColors(
-            {
-                brand: gravityTheme.baseColors.brand,
-            },
-            gravityTheme.utilityColors['base-background'].light.value,
-            gravityTheme.utilityColors['base-background'].dark.value,
-        ),
+    const base = gravityTheme.baseColors.brand;
+    gravityTheme.baseColors.brand = {
+        light: base?.light.value ? base.light : {value: DEFAULT_BRAND_COLORS[0]},
+        dark: base?.dark.value ? base.dark : {value: DEFAULT_BRAND_COLORS[0]},
+    };
+    const {brand} = generatePrivateColorsForBaseColors(
+        {brand: gravityTheme.baseColors.brand},
+        gravityTheme.utilityColors['base-background'].light.value,
+        gravityTheme.utilityColors['base-background'].dark.value,
+    );
+    const imported = gravityTheme.privateColors.brand;
+    gravityTheme.privateColors.brand = {
+        light: {...brand.light, ...imported?.light},
+        dark: {...brand.dark, ...imported?.dark},
     };
 
     const paletteTokens = createPalleteTokens(gravityTheme);

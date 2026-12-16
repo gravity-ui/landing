@@ -43,7 +43,7 @@ export const ColorSelectPopupContent = ({
             const utilityTokenName = parseInternalUtilityColorReference(value as UtilityColor);
             const groupName = semanticGroups?.find((item) =>
                 item.groups.some((group) =>
-                    group.items.some((item) => item.name === utilityTokenName),
+                    group.items.some((entry) => entry.name === utilityTokenName),
                 ),
             );
 

@@ -1,32 +1,18 @@
 import {Xmark} from '@gravity-ui/icons';
 import {BREAKPOINTS} from '@gravity-ui/page-constructor';
-import {Button, Drawer, Icon, Text} from '@gravity-ui/uikit';
+import {Button, Drawer, Flex, Icon, Loader, Text} from '@gravity-ui/uikit';
 import {useTranslation} from 'next-i18next';
 import React from 'react';
 
+import {useMatchMedia} from '../../../../hooks/useMatchMedia';
 import {useWindowBreakpoint} from '../../../../hooks/useWindowBreakpoint';
 import {block, getContentScrollElement} from '../../../../utils';
 import type {ThemePreviewMode} from '../../gallery';
-import {featuredThemes} from '../../gallery';
+import {useFeaturedThemes} from '../../gallery';
+import {GalleryLoadError} from '../GalleryLoadError/GalleryLoadError';
 import {ThemeCard} from '../ThemeCard/ThemeCard';
 
 import './ThemeGalleryDrawer.scss';
-
-const useMatchMedia = (query: string): boolean => {
-    const subscribe = React.useCallback(
-        (callback: () => void) => {
-            const mql = window.matchMedia(query);
-            mql.addEventListener('change', callback);
-            return () => mql.removeEventListener('change', callback);
-        },
-        [query],
-    );
-    return React.useSyncExternalStore(
-        subscribe,
-        () => window.matchMedia(query).matches,
-        () => false,
-    );
-};
 
 const b = block('theme-gallery-drawer');
 
@@ -61,6 +47,7 @@ export const ThemeGalleryDrawer: React.FC<ThemeGalleryDrawerProps> = ({
     onOpenAllThemes,
 }) => {
     const {t} = useTranslation('themes');
+    const {themes: featuredThemes, loading, error, retry} = useFeaturedThemes(open);
     const breakpoint = useWindowBreakpoint();
     // page-constructor's hook returns at most xl=1185 (its BREAKPOINTS map
     // tops out there), so we can't ask it about >= xxl. Track the xxl
@@ -75,7 +62,12 @@ export const ThemeGalleryDrawer: React.FC<ThemeGalleryDrawerProps> = ({
     const title = t('gallery_drawer_title');
     const description = t('gallery_drawer_description');
     const placement = isDesktop ? 'right' : 'bottom';
-    const variant = isDesktop ? 'desktop' : isTablet ? 'tablet' : 'mobile';
+    let variant: 'desktop' | 'tablet' | 'mobile' = 'mobile';
+    if (isDesktop) {
+        variant = 'desktop';
+    } else if (isTablet) {
+        variant = 'tablet';
+    }
     // Mobile height is overridden via CSS (`calc(100dvh - 64px)`) so this value is unused there.
     const size = isDesktop ? DESKTOP_DRAWER_WIDTH_PX : TABLET_DRAWER_HEIGHT_PX;
 
@@ -109,6 +101,21 @@ export const ThemeGalleryDrawer: React.FC<ThemeGalleryDrawerProps> = ({
             delete document.documentElement.dataset[DRAWER_OPEN_ATTR];
         };
     }, [open, isDesktop]);
+
+    let status: React.ReactNode = null;
+    if (loading) {
+        status = (
+            <Flex alignItems="center" justifyContent="center" className={b('status')}>
+                <Loader size="m" />
+            </Flex>
+        );
+    } else if (error) {
+        status = (
+            <Flex alignItems="center" justifyContent="center" className={b('status')}>
+                <GalleryLoadError onRetry={retry} />
+            </Flex>
+        );
+    }
 
     const handleOpenChange = (next: boolean) => {
         if (!next) {
@@ -156,12 +163,14 @@ export const ThemeGalleryDrawer: React.FC<ThemeGalleryDrawerProps> = ({
                         <ThemeCard
                             key={theme.id}
                             metadata={theme}
+                            active={open}
                             selected={theme.id === activeThemeId}
                             onApply={onApplyTheme}
                             className={b('card')}
                         />
                     ))}
                 </div>
+                {status}
                 {/* Figma 3325:119973 / 3325:124927 places the "All Gallery
                     Themes" CTA as the last card-sized slot at the end of the
                     tablet drawer's horizontal scroll; desktop renders it under

@@ -136,12 +136,10 @@ export const AdvanceTypographySettings = () => {
                                                         ].replace('px', '')}
                                                         size="xl"
                                                         onUpdate={(fontSize) => {
-                                                            const calculatedFontSize =
-                                                                Number(fontSize) < 0
-                                                                    ? 0
-                                                                    : Number(fontSize) > 50
-                                                                    ? 50
-                                                                    : Number(fontSize);
+                                                            const calculatedFontSize = Math.min(
+                                                                50,
+                                                                Math.max(0, Number(fontSize)),
+                                                            );
 
                                                             updateAdvancedTypographySettings({
                                                                 key: group as TextGroup,
@@ -162,12 +160,10 @@ export const AdvanceTypographySettings = () => {
                                                         size="xl"
                                                         className={b('setting-input')}
                                                         onUpdate={(lineHeight) => {
-                                                            const calculatedLineHeight =
-                                                                Number(lineHeight) < 0
-                                                                    ? 0
-                                                                    : Number(lineHeight) > 50
-                                                                    ? 50
-                                                                    : Number(lineHeight);
+                                                            const calculatedLineHeight = Math.min(
+                                                                50,
+                                                                Math.max(0, Number(lineHeight)),
+                                                            );
 
                                                             updateAdvancedTypographySettings({
                                                                 key: group as TextGroup,
