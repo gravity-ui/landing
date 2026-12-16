@@ -20,12 +20,10 @@ export type SubmissionErrorCode =
     | 'github'
     | 'invalid'
     | 'invalid-metadata'
-    | 'fork-outdated'
     | 'session-expired';
 
 export interface SubmissionFailure {
     code: SubmissionErrorCode;
-    forkUrl?: string;
     existingPullRequestUrl?: string;
     fields?: SubmissionFieldErrors;
 }

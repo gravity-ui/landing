@@ -27,7 +27,8 @@ export OPENAI_BASE_URL
 export OPENAI_PROMPT_ID
 export TRANSFORMERS_CACHE_DIR=/app/.model-cache
 
-# Theme gallery submissions (GitHub OAuth App, src/api/themes).
+# Theme gallery submissions (src/api/themes). The client id and secret belong to the
+# GitHub App above (GITHUB_APP_ID): it signs visitors in and commits their themes.
 # The feature is optional: if a value cannot be read, the server starts anyway and
 # reports theme submission as not configured.
 THEMES_SECRET_ID="e6q5klbssbr1gkrba1ju"

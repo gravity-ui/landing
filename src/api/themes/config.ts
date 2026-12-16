@@ -10,7 +10,6 @@ export const UPSTREAM_REPO = process.env.THEMES_REPOSITORY?.split('/')[1] ?? '';
 export const UPSTREAM_BRANCH = 'main';
 export const GALLERY_DIR = 'themes';
 
-export const OAUTH_SCOPE = 'public_repo';
 export const SESSION_COOKIE = 'themes_session';
 export const SESSION_COOKIE_PATH = '/api/themes';
 export const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
@@ -24,6 +23,9 @@ export function isThemeSubmissionConfigured() {
     return Boolean(
         process.env.GITHUB_OAUTH_CLIENT_ID &&
             process.env.GITHUB_OAUTH_CLIENT_SECRET &&
+            process.env.GITHUB_APP_ID &&
+            process.env.GITHUB_APP_INSTALLATION_ID &&
+            process.env.GITHUB_APP_PRIVATE_KEY &&
             process.env.THEMES_SESSION_SECRET &&
             /^[\w.-]+\/[\w.-]+$/.test(process.env.THEMES_REPOSITORY ?? ''),
     );

@@ -40,7 +40,6 @@ interface ThemeSubmitFormProps {
     size: 'l' | 'xl';
     draft: SubmissionDraft;
     errorCode: SubmissionErrorCode | null;
-    forkUrl?: string;
     existingPullRequestUrl?: string;
     hasCustomFont: boolean;
     fieldErrors: SubmissionFieldErrors;
@@ -51,7 +50,6 @@ export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
     size,
     draft,
     errorCode,
-    forkUrl,
     existingPullRequestUrl,
     hasCustomFont,
     fieldErrors,
@@ -59,7 +57,6 @@ export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
 }) => {
     const {t} = useTranslation('themes');
     const error = errorCode ? ERROR_KEYS[errorCode] : null;
-    const actionUrl = existingPullRequestUrl ?? forkUrl;
     const fieldId = React.useId();
     // Keep older draft selections removable while limiting new selections to the current choices.
     const tagOptions = [
@@ -94,18 +91,14 @@ export const ThemeSubmitForm: React.FC<ThemeSubmitFormProps> = ({
                         existingPullRequestUrl ? 'submit_theme_conflict_message' : error.message,
                     )}
                     actions={
-                        actionUrl ? (
+                        existingPullRequestUrl ? (
                             <Button
                                 view="normal"
-                                href={actionUrl}
+                                href={existingPullRequestUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >
-                                {t(
-                                    existingPullRequestUrl
-                                        ? 'submit_theme_open_pr_btn'
-                                        : 'submit_theme_open_fork_btn',
-                                )}
+                                {t('submit_theme_open_pr_btn')}
                                 <Icon data={ArrowUpRightFromSquare} size={14} />
                             </Button>
                         ) : undefined

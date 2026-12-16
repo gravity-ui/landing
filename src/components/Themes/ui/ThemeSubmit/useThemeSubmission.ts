@@ -31,7 +31,6 @@ type State =
           | {
                 code: 'sign-in' | 'storage';
                 fields?: never;
-                forkUrl?: never;
                 existingPullRequestUrl?: never;
             }
       ));
@@ -200,7 +199,6 @@ export function useThemeSubmission(
                         status: 'error',
                         code: result.code ?? 'github',
                         fields: result.fields,
-                        forkUrl: result.forkUrl,
                         existingPullRequestUrl: result.existingPullRequestUrl,
                     },
                 });
