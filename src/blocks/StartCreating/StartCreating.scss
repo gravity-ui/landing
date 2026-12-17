@@ -1,5 +1,6 @@
 @use '~@gravity-ui/page-constructor/styles/styles.scss' as pcStyles;
 @use '~@gravity-ui/page-constructor/styles/variables.scss' as pcVariables;
+@use '~@gravity-ui/uikit/styles/mixins.scss' as uikitMixins;
 @use '../../variables.scss';
 
 $block: '.#{variables.$ns}start-creating';
@@ -111,26 +112,15 @@ $block: '.#{variables.$ns}start-creating';
         gap: 16px;
     }
 
-    &__step-number {
-        flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 44px;
-        height: 44px;
-        border: 1.5px solid rgba(255, 190, 92, 0.5);
-        border-radius: 50%;
-        color: var(--g-color-base-special);
-        font-size: 15px;
-        font-weight: var(--g-text-accent-font-weight);
-        line-height: 20px;
-    }
-
     &__step-title {
         margin: 0;
         font-size: 24px;
         font-weight: var(--g-text-accent-font-weight);
         line-height: 32px;
+
+        @media (max-width: map-get(pcVariables.$gridBreakpoints, 'md') - 1) {
+            @include uikitMixins.text-header-1();
+        }
     }
 
     &__step-description {
@@ -184,57 +174,81 @@ $block: '.#{variables.$ns}start-creating';
     }
 
     &__example {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        padding: 20px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        // The XL TextArea adds 11px of top padding, for a total of 20px above the text.
+        padding: 9px 20px 20px;
         background: rgba(255, 255, 255, 0.05);
         border: 1px solid rgba(255, 255, 255, 0.2);
         border-radius: 12px;
     }
 
-    &__example-header {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding-block-end: 12px;
-        border-block-end: 1px solid var(--g-color-line-generic);
-    }
-
-    &__example-counter {
-        margin-inline-start: auto;
-        font-size: 13px;
-        line-height: 18px;
-        color: var(--g-color-text-secondary);
-    }
-
-    &__example-texts {
-        display: grid;
-    }
-
-    &__example-text {
+    &__example-content {
         grid-area: 1 / 1;
-        margin: 0;
-        font-size: 15px;
-        line-height: 20px;
+        display: flex;
+        flex-direction: column;
 
         &_hidden {
             visibility: hidden;
         }
     }
 
-    &__example-label {
-        align-self: flex-start;
+    &__example-overlay {
+        grid-area: 1 / 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    &__example-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+    }
+
+    &__example-credit {
+        @include uikitMixins.text-body-1();
+
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        padding: 5px 12px;
-        padding-inline-start: 8px;
-        border: 1px solid rgba(255, 190, 92, 0.5);
-        border-radius: 6px;
+        align-self: flex-end;
+        gap: 6px;
+        color: #fff;
+    }
+
+    &__example-credit-logo {
+        height: 18px;
+        aspect-ratio: 151 / 32;
+        background: url('../../assets/logo.svg') center / contain no-repeat;
+    }
+
+    &__example-action {
+        --g-button-border-radius: 10px;
+    }
+
+    &__example-error {
+        @include uikitMixins.text-body-1();
+
+        margin: 8px 0 0;
+        color: var(--g-color-text-danger);
+    }
+
+    &__example-navigation {
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-inline-start: auto;
+    }
+
+    &__example-counter {
         font-size: 13px;
         line-height: 18px;
-        color: var(--g-color-base-special);
+        color: var(--g-color-text-secondary);
     }
 
     &__manual {

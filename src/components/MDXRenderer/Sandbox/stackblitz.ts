@@ -3,9 +3,35 @@ import prettierConfig from '@gravity-ui/prettier-config';
 import sdk from '@stackblitz/sdk';
 import rootPackageJson from 'package.json';
 
-import {scope, uikit8Scope} from './constants';
+import {scopePackages, uikit8ScopePackages} from './scope-packages';
 
 const {dependencies, devDependencies} = rootPackageJson;
+
+export const playgroundDependencyVersions: Record<
+    'uikit7' | 'uikit8',
+    Readonly<Record<string, string>>
+> = {
+    uikit7: {
+        '@gravity-ui/charts': dependencies['@gravity-ui/charts'],
+    },
+    uikit8: {
+        '@gravity-ui/aikit': '^3',
+        '@gravity-ui/blog-constructor': '^12',
+        '@gravity-ui/chartkit': '^9',
+        '@gravity-ui/charts': '^2',
+        '@gravity-ui/components': '^5',
+        '@gravity-ui/dashkit': '^11',
+        '@gravity-ui/date-components': '^5',
+        '@gravity-ui/date-utils': dependencies['@gravity-ui/date-utils'],
+        '@gravity-ui/dialog-fields': '^7',
+        '@gravity-ui/dynamic-forms': '^6',
+        '@gravity-ui/graph': '^1',
+        '@gravity-ui/illustrations': '^3',
+        '@gravity-ui/navigation': '^8',
+        '@gravity-ui/page-constructor': '^9',
+        '@gravity-ui/table': '^2',
+    },
+};
 
 const packageJsonBase = {
     name: 'gravity-ui-live-editor',
@@ -135,30 +161,48 @@ const uikit8Peers: Record<string, Record<string, string>> = {
     },
 };
 
-function openStackblitz(source: string, uikit8 = false) {
+type ProjectOptions = {
+    source: string;
+    uikit8?: boolean;
+    extraStyles?: string;
+    includePlaygroundDependencies?: boolean;
+};
+
+export function getProjectFiles({
+    source,
+    uikit8 = false,
+    extraStyles,
+    includePlaygroundDependencies = false,
+}: ProjectOptions) {
     const packageJson = {
         ...packageJsonBase,
         dependencies: {
             ...packageJsonBase.dependencies,
-            ...getExtraDependencies(source, uikit8),
+            ...getExtraDependencies({source, uikit8, includePlaygroundDependencies}),
             ...(uikit8 && {'@gravity-ui/uikit': uikit8Version}),
         },
     };
 
+    return {
+        'src/main.tsx': getMain(uikit8 ? 'Provider' : 'ThemeProvider').trim(),
+        'src/styles.css': [styles.trim(), extraStyles?.trim()].filter(Boolean).join('\n\n'),
+        'package.json': JSON.stringify(packageJson, null, 4),
+        'tsconfig.json': JSON.stringify(tsconfig, null, 4),
+        '.prettierrc': JSON.stringify(prettierrc, null, 4),
+        'index.html': indexHtml.trim(),
+        'vite.config.ts': viteConfig.trim(),
+    };
+}
+
+function openStackblitz(options: ProjectOptions) {
     sdk.openProject(
         {
             title: 'Gravity UI live editor',
             description: 'Generated from landing live editor',
             template: 'node',
             files: {
-                'package.json': JSON.stringify(packageJson, null, 4),
-                'tsconfig.json': JSON.stringify(tsconfig, null, 4),
-                '.prettierrc': JSON.stringify(prettierrc, null, 4),
-                'index.html': indexHtml.trim(),
-                'src/main.tsx': getMain(uikit8 ? 'Provider' : 'ThemeProvider').trim(),
-                'src/App.tsx': source.trim(),
-                'src/styles.css': styles.trim(),
-                'vite.config.ts': viteConfig.trim(),
+                ...getProjectFiles(options),
+                'src/App.tsx': options.source.trim(),
             },
         },
         {
@@ -168,9 +212,20 @@ function openStackblitz(source: string, uikit8 = false) {
     );
 }
 
-function getExtraDependencies(source: string, uikit8: boolean): Record<string, string> {
+function getExtraDependencies({
+    source,
+    uikit8,
+    includePlaygroundDependencies,
+}: {
+    source: string;
+    uikit8: boolean;
+    includePlaygroundDependencies: boolean;
+}): Record<string, string> {
     const extra: Record<string, string> = {};
-
+    const playgroundVersions = playgroundDependencyVersions[uikit8 ? 'uikit8' : 'uikit7'];
+    const scopePackageNames = Object.values(
+        uikit8 ? {...scopePackages, ...uikit8ScopePackages} : scopePackages,
+    );
     for (const specifier of collectImportSpecifiers(source)) {
         if (uikit8) {
             Object.assign(extra, uikit8Peers[specifier]);
@@ -181,7 +236,11 @@ function getExtraDependencies(source: string, uikit8: boolean): Record<string, s
             continue;
         }
 
-        const scopePackageNames = Object.keys((uikit8 ? uikit8Scope : scope).import);
+        if (includePlaygroundDependencies && Object.hasOwn(playgroundVersions, packageName)) {
+            extra[packageName] = playgroundVersions[packageName];
+            continue;
+        }
+
         const inScope = scopePackageNames.some(
             (s) => specifier === s || specifier.startsWith(`${s}/`),
         );

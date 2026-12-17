@@ -146,7 +146,7 @@
     "pretypecheck": "npm run prepare-metadata",
     "prelint": "npm run prepare-metadata",
     "test": "npm run test:unit",
-    "test:unit": "node --test scripts/component-catalog/*.test.mjs",
+    "test:unit": "node --test scripts/component-catalog/*.test.mjs src/utils/*.test.mjs",
     "lint:js": "eslint --ext .js,.jsx,.ts,.tsx .",
     "lint:styles": "stylelint '{styles,src}/**/*.scss'",
     "lint:prettier": "prettier --check '**/*.md'",

@@ -52,7 +52,7 @@ export const Sandbox = ({code: initialCode, uikit8}: SandboxProps) => {
     };
 
     const handleStackblitzOpen = () => {
-        openStackblitz(code, uikit8);
+        openStackblitz({source: code, uikit8});
     };
 
     return (
