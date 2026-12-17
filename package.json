@@ -76,6 +76,7 @@
     "sharp": "^0.34.5",
     "swiper": "^10.2.0",
     "typescript": "^5.1.6",
+    "undici": "^7.30.5",
     "unified": "^10.1.2",
     "unist-util-visit": "^4.1.2",
     "url": "^0.11.0",
