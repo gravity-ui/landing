@@ -1,0 +1,168 @@
+> Generated for `@gravity-ui/markdown-editor@16.0.0`
+
+# @gravity-ui/markdown-editor documentation
+
+Documentation for the **16.0.0** version of `@gravity-ui/markdown-editor`.
+Your training data may be outdated — these files are the source of truth.
+
+Paths are relative to this file (`node_modules/@gravity-ui/markdown-editor/build/docs/`).
+
+## For AI agents
+
+A dual-mode Markdown editor for React that combines a WYSIWYG mode (ProseMirror) and a raw markup mode (CodeMirror), with support for basic Markdown and YFM.
+
+### When to use
+
+- Editing Markdown/YFM content with a switchable visual (WYSIWYG) and source (markup) view.
+- You need an extensible editor: custom marks, nodes, toolbar items, and extensions (HTML, LaTeX, Mermaid, GPT) via the ProseMirror/CodeMirror engines.
+- Rendering the editor UI: create the instance with `useMarkdownEditor` and render it with `MarkdownEditorView`.
+
+### When not to use
+
+- Read-only rendering of Markdown to HTML with no editing — transform it with [`@diplodoc/transform`](https://github.com/diplodoc-platform/transform) and render the output instead.
+- Plain multiline text input — use `TextArea` from [`@gravity-ui/uikit`](https://github.com/gravity-ui/uikit).
+- Rich-text that is not Markdown/YFM — this editor is Markdown-first.
+
+### Common pitfalls
+
+- **It is a hook plus a view, not one component.** Create the instance with `useMarkdownEditor(...)` and pass it to `<MarkdownEditorView editor={editor} />`; there is no single `<MarkdownEditor>` you render directly.
+- **Read the value via the instance, not a controlled `value` prop.** Call `editor.getValue()` (e.g. on the `submit` event) to serialize to Markdown; the editor manages its own state.
+- **Peer dependencies are required.** Your project must provide `@diplodoc/transform`, `@gravity-ui/uikit`, `@gravity-ui/components`, `react`, and `react-dom` — check the `peerDependencies` in `package.json`.
+- **Styles and i18n come from uikit.** Configure styles and the application language in UIKit.
+
+## Install
+
+```shell
+npm install @gravity-ui/markdown-editor
+```
+
+## Peer dependencies
+
+Install these in the host project at a compatible version:
+
+| Package | Version range |
+| --- | --- |
+| `react` | `^18.0.0 || ^19.0.0` |
+| `lowlight` | `^3.0.0` |
+| `react-dom` | `^18.0.0 || ^19.0.0` |
+| `markdown-it` | `^15.0.3` |
+| `highlight.js` | `^11.8.0` |
+| `react-window` | `^1.8.11` |
+| `@gravity-ui/uikit` | `^8.4.0` |
+| `@hello-pangea/dnd` | `^18.0.1` |
+| `@diplodoc/transform` | `^5.0.1` |
+| `@gravity-ui/components` | `^5.1.0` |
+| `@diplodoc/cut-extension` | `^2.0.1` |
+| `@tanstack/react-virtual` | `^3.13.12` |
+| `@diplodoc/file-extension` | `^1.0.1` |
+| `@diplodoc/tabs-extension` | `^4.0.0` |
+| `@diplodoc/color-extension` | `^2.0.0` |
+| `@diplodoc/notes-extension` | `^1.0.0` |
+| `react-virtualized-auto-sizer` | `^1.0.26` |
+
+### Required dependencies
+
+Please note that to start using the package, your project must also have the following installed: `@diplodoc/transform`, `@diplodoc/color-extension@^2.0.0`, `@diplodoc/notes-extension@^1.0.0`, `react`, `react-dom`, `@gravity-ui/uikit`, `@gravity-ui/components`, `@hello-pangea/dnd`, `@tanstack/react-virtual`, `react-virtualized-auto-sizer`, `react-window` and some others. Check out the `peerDependencies` section of `package.json` for accurate information.
+
+## Usage
+
+The markdown editor is supplied as a React hook to create an instance of editor and a component for rendering the view.\
+To set up styling and theme see [UIKit docs](https://github.com/gravity-ui/uikit?tab=readme-ov-file#styles).
+
+```tsx
+import React from 'react';
+import {useMarkdownEditor, MarkdownEditorView} from '@gravity-ui/markdown-editor';
+
+function Editor({onSubmit}) {
+  const editor = useMarkdownEditor({allowHTML: false});
+
+  React.useEffect(() => {
+    function submitHandler() {
+      // Serialize current content to markdown markup
+      const value = editor.getValue();
+      onSubmit(value);
+    }
+
+    editor.on('submit', submitHandler);
+    return () => {
+      editor.off('submit', submitHandler);
+    };
+  }, [onSubmit]);
+
+  return <MarkdownEditorView stickyToolbar autofocus editor={editor} />;
+}
+```
+
+Read more:
+
+- Migration to v16 — breaking changes and how to update your application
+- [How to connect the editor in the Create React App](https://gravity-ui.github.io/markdown-editor/getting-started/create-react-app.html)
+- [How to add preview for markup mode](https://gravity-ui.github.io/markdown-editor/getting-started/preview.html)
+- [How to add HTML extension](https://gravity-ui.github.io/markdown-editor/extensions/html-block.html)
+- [How to add Latex extension](https://gravity-ui.github.io/markdown-editor/extensions/latex-extension.html)
+- [How to add Mermaid extension](https://gravity-ui.github.io/markdown-editor/extensions/mermaid-extension.html)
+- [How to write extension](https://gravity-ui.github.io/markdown-editor/develop/extension-creation.html)
+- [How to add GPT extension](https://gravity-ui.github.io/markdown-editor/extensions/gpt.html)
+- [How to add text binding extension in markdown](https://gravity-ui.github.io/markdown-editor/develop/extension-with-popup.html)
+
+### Development
+
+1. Install Nodejs environment, version is specified in `.nvmrc` file. We recommend using [NVM](https://github.com/nvm-sh/nvm) or a similar tool.
+2. Install [pnpm](https://pnpm.io/installation), version is specified in `package.json` in "packageManager" property.
+3. Install dependencies: `pnpm i`
+4. Run storybook dev-server: `pnpm start`
+
+### i18n
+
+Editor commands and plugins use the application language configured in UIKit. Toolbar labels and slash menu search share this language. Let the UIKit provider inherit `lang` and `fallbackLang`, or pass the same values to the provider and to `configure`.
+
+```ts
+import {configure} from '@gravity-ui/uikit';
+
+configure({lang: 'ru', fallbackLang: 'en'});
+```
+
+Use the editor namespace when registering an extension dictionary.
+
+```ts
+import {NAMESPACE} from '@gravity-ui/markdown-editor/common';
+import {addComponentKeysets} from '@gravity-ui/uikit/i18n';
+
+import en from './en.json';
+import ru from './ru.json';
+
+const KEYSET = `${NAMESPACE}diagram`;
+const t = addComponentKeysets({en, ru}, KEYSET);
+```
+
+In React components, the translator's `useTranslation()` hook uses the nearest provider's language.
+
+### Contributing
+
+- [Contributor Guidelines](https://gravity-ui.github.io/markdown-editor/contributing.html)
+
+## Guides
+
+- [Exporters](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/core-exporters.md) — WysiwygEditorOptions.exporters registers named exporter factories. Each factory receives the final schema and logger, after schema overrides and before plugins, actions, and views.
+- [guidelines-contributions](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/guidelines-contributions.md)
+- [how-to-add-editor-with-create-react-app](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-add-editor-with-create-react-app.md)
+- [how-to-add-editor-with-nextjs](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-add-editor-with-nextjs.md)
+- [how-to-add-preview](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-add-preview.md)
+- [how-to-add-text-binding-extension-in-markdown](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-add-text-binding-extension-in-markdown.md)
+- [how-to-connect-folding-heading-extension](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-connect-folding-heading-extension.md)
+- [how-to-connect-gpt-extensions](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-connect-gpt-extensions.md)
+- [how-to-connect-html-extension](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-connect-html-extension.md)
+- [how-to-connect-latex-extension](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-connect-latex-extension.md)
+- [how-to-connect-mermaid-extension](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-connect-mermaid-extension.md)
+- [how-to-connect-quote-link-extension](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-connect-quote-link-extension.md)
+- [how-to-create-extension](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-create-extension.md)
+- [how-to-customize-the-editor](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-customize-the-editor.md)
+- [how-to-customize-toolbars](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-customize-toolbars.md)
+- [how-to-use-table-cell-selection](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-use-table-cell-selection.md)
+- [Migration to v16](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/migration-to-v16.md) — English | Русский
+- [Visual Testing with Playwright](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/how-to-add-visual-test.md)
+- [Миграция на v16](https://unpkg.com/@gravity-ui/markdown-editor@16.0.0/build/docs/guides/migration-to-v16-ru.md) — English | Русский
+
+---
+
+> Docs for `@gravity-ui/markdown-editor@16.0.0`. Versioned at: `https://gravity-ui.com/llms/markdown-editor/16.0.0/llms.txt` (exact), `https://gravity-ui.com/llms/markdown-editor/16/llms.txt` (latest of major 16), `https://gravity-ui.com/llms/markdown-editor/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.
