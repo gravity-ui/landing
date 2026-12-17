@@ -24,7 +24,7 @@ function getProjectContextPrompt({
     userRequest: string;
 }): string {
     const formattedFiles = Object.entries(files)
-        .map(([path, content]) => `### ${path}\n\n${content}`)
+        .map(([path, content]) => `### ${path}\n\n\`\`\`\n${content}\n\`\`\``)
         .join('\n\n');
     const formattedAdditionalDependencies = JSON.stringify(additionalDependencies, null, 4);
 
@@ -38,7 +38,7 @@ ${formattedAdditionalDependencies}
 
 ## User request
 
-${userRequest}`;
+${JSON.stringify(userRequest)}`;
 }
 
 function getAgentOutputPreview(output: string): string {
