@@ -2,6 +2,7 @@ import {createAppAuth} from '@octokit/auth-app';
 import {Octokit} from '@octokit/rest';
 
 import {UPSTREAM_OWNER, UPSTREAM_REPO} from './config';
+import {fetchWithConnectRetry} from './github-fetch';
 
 const USER_AGENT = 'gravity-ui-landing-themes';
 
@@ -26,7 +27,12 @@ let installationId: Promise<number> | undefined;
 // its id out of the configuration, where it could point to another installation.
 function getInstallationId(auth: {appId: string; privateKey: string}) {
     if (!installationId) {
-        const app = new Octokit({authStrategy: createAppAuth, auth, userAgent: USER_AGENT});
+        const app = new Octokit({
+            authStrategy: createAppAuth,
+            auth,
+            userAgent: USER_AGENT,
+            request: {fetch: fetchWithConnectRetry, timeout: 15000},
+        });
         installationId = app.apps
             .getRepoInstallation({owner: UPSTREAM_OWNER, repo: UPSTREAM_REPO})
             .then(({data}) => data.id);
@@ -53,6 +59,6 @@ export async function createAppOctokit() {
         authStrategy: createAppAuth,
         auth: {...auth, installationId: await getInstallationId(auth)},
         userAgent: USER_AGENT,
-        request: {timeout: 15000},
+        request: {fetch: fetchWithConnectRetry, timeout: 15000},
     });
 }
