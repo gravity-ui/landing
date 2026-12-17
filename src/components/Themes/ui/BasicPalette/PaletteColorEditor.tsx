@@ -1,6 +1,5 @@
 import {TrashBin} from '@gravity-ui/icons';
 import {Button, Icon, Text, TextInput} from '@gravity-ui/uikit';
-import debounce from 'lodash/debounce';
 import {useTranslation} from 'next-i18next';
 import React from 'react';
 
@@ -34,20 +33,18 @@ export const PaletteColorEditor: React.FC<PaletteColorEditorProps> = ({
 
     const handleDelete = React.useCallback(() => onDelete(title), [onDelete, title]);
 
-    const updateTitle = React.useCallback(
-        (newTitle: string) => onUpdateTitle({oldTitle: title, newTitle}),
-        [title, onUpdateTitle],
-    );
+    const handleBlur = () => {
+        if (localTitle !== title) {
+            onUpdateTitle({oldTitle: title, newTitle: localTitle});
+            setLocalTitle(title);
+        }
+    };
 
-    const debouncedUpdateTitle = React.useMemo(() => debounce(updateTitle, 500), [updateTitle]);
-
-    const handleUpdateTitle = React.useCallback(
-        (newTitle: string) => {
-            setLocalTitle(newTitle);
-            debouncedUpdateTitle(newTitle);
-        },
-        [debouncedUpdateTitle],
-    );
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+        if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+            event.currentTarget.blur();
+        }
+    };
 
     if (!isCustom) {
         return (
@@ -66,7 +63,9 @@ export const PaletteColorEditor: React.FC<PaletteColorEditorProps> = ({
                 size="l"
                 view="normal"
                 value={localTitle}
-                onUpdate={handleUpdateTitle}
+                onUpdate={setLocalTitle}
+                onBlur={handleBlur}
+                onKeyDown={handleKeyDown}
                 startContent={
                     <Text variant="subheader-1" className={b('input-title')}>
                         {t('label_name')}:
@@ -77,7 +76,12 @@ export const PaletteColorEditor: React.FC<PaletteColorEditorProps> = ({
                 <Text className={b('title')} variant="subheader-2">
                     {t('label_new-color')}
                 </Text>
-                <Button size="l" onClick={handleDelete}>
+                <Button
+                    size="l"
+                    // Blurring the input would remount the row before the delete click.
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={handleDelete}
+                >
                     <Icon data={TrashBin} size={16} />
                 </Button>
             </div>
