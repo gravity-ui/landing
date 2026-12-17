@@ -34,7 +34,9 @@ ${formattedFiles}
 
 ## Additional dependencies installed automatically when imported in src/App.tsx
 
+\`\`\`
 ${formattedAdditionalDependencies}
+\`\`\`
 
 ## User request
 
