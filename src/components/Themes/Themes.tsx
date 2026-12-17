@@ -583,7 +583,17 @@ const ThemesContent = ({submissionEnabled}: ThemesProps) => {
     );
 
     return (
-        <>
+        <ThemeSubmitContext.Provider
+            value={
+                submissionEnabled
+                    ? {
+                          openSubmit: openSubmitDialog,
+                          pullRequestUrl,
+                          createTheme,
+                      }
+                    : null
+            }
+        >
             <div className={b('content-wrapper')}>
                 <div className={b('title')}>
                     <Text className={b('title__text')}>{t('title')}</Text>
@@ -616,21 +626,9 @@ const ThemesContent = ({submissionEnabled}: ThemesProps) => {
                     <GalleryHintPopover anchorRef={firstSwatchRef} />
                 </div>
 
-                <ThemeSubmitContext.Provider
-                    value={
-                        submissionEnabled
-                            ? {
-                                  openSubmit: openSubmitDialog,
-                                  pullRequestUrl,
-                                  createTheme,
-                              }
-                            : null
-                    }
-                >
-                    <Grid className={b('grid')}>
-                        <div className={b('grid__content')}>{tabContent}</div>
-                    </Grid>
-                </ThemeSubmitContext.Provider>
+                <Grid className={b('grid')}>
+                    <div className={b('grid__content')}>{tabContent}</div>
+                </Grid>
             </div>
 
             {submissionEnabled && restoreComplete && isSubmitDialogVisible && (
@@ -682,7 +680,7 @@ const ThemesContent = ({submissionEnabled}: ThemesProps) => {
                     textButtonCancel={t('gallery_unsaved_cancel')}
                 />
             </Dialog>
-        </>
+        </ThemeSubmitContext.Provider>
     );
 };
 

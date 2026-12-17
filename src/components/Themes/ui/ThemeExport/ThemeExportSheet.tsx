@@ -1,4 +1,5 @@
-import {Button, Text} from '@gravity-ui/uikit';
+import {LogoGithub} from '@gravity-ui/icons';
+import {Button, Icon, Text} from '@gravity-ui/uikit';
 import {useTranslation} from 'next-i18next';
 import React, {type PropsWithChildren} from 'react';
 
@@ -13,6 +14,8 @@ export interface ThemeExportSheetProps extends ThemeExportProps, PropsWithChildr
     onSaveThemeCSSClick: () => void;
     onSaveThemeJSONClick: () => void;
     storybookThemeLink: string;
+    onSubmitThemeClick?: () => void;
+    pullRequestUrl?: string | null;
 }
 
 const b = block('theme-export__sheet');
@@ -24,6 +27,8 @@ export const ThemeExportSheet = ({
     onSaveThemeCSSClick,
     onSaveThemeJSONClick,
     storybookThemeLink,
+    onSubmitThemeClick,
+    pullRequestUrl,
 }: ThemeExportSheetProps) => {
     const {t} = useTranslation('themes');
 
@@ -63,6 +68,21 @@ export const ThemeExportSheet = ({
                     >
                         <Text>{t('export_theme_open_storybook')}</Text>
                     </Button>
+                    {onSubmitThemeClick && (
+                        <Button
+                            size="xl"
+                            view="outlined-action"
+                            className={b('save-button')}
+                            href={pullRequestUrl ?? undefined}
+                            target={pullRequestUrl ? '_blank' : undefined}
+                            onClick={pullRequestUrl ? undefined : onSubmitThemeClick}
+                        >
+                            <Icon data={LogoGithub} size={20} />
+                            <Text>
+                                {t(pullRequestUrl ? 'btn_view_theme_pr' : 'btn_submit_theme')}
+                            </Text>
+                        </Button>
+                    )}
                 </React.Fragment>
             }
         />
