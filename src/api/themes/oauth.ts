@@ -1,6 +1,7 @@
 import {Octokit} from '@octokit/rest';
 
 import {DEFAULT_RETURN_PATH} from './config';
+import {fetchWithConnectRetry} from './github-fetch';
 
 const USER_AGENT = 'gravity-ui-landing-themes';
 
@@ -30,7 +31,7 @@ export function buildAuthorizeUrl({origin, state}: {origin: string; state: strin
 }
 
 export async function exchangeCodeForToken({origin, code}: {origin: string; code: string}) {
-    const response = await fetch('https://github.com/login/oauth/access_token', {
+    const response = await fetchWithConnectRetry('https://github.com/login/oauth/access_token', {
         method: 'POST',
         headers: {
             Accept: 'application/json',
@@ -62,7 +63,7 @@ export async function revokeToken(token: string) {
         return;
     }
     const basic = Buffer.from(`${clientId}:${clientSecret}`).toString('base64');
-    await fetch(`https://api.github.com/applications/${clientId}/token`, {
+    await fetchWithConnectRetry(`https://api.github.com/applications/${clientId}/token`, {
         method: 'DELETE',
         headers: {
             Accept: 'application/vnd.github+json',
@@ -77,7 +78,11 @@ export async function revokeToken(token: string) {
 export class UserSessionExpiredError extends Error {}
 
 export function createUserOctokit(token: string) {
-    return new Octokit({auth: token, userAgent: USER_AGENT, request: {timeout: 15000}});
+    return new Octokit({
+        auth: token,
+        userAgent: USER_AGENT,
+        request: {fetch: fetchWithConnectRetry, timeout: 15000},
+    });
 }
 
 export interface GithubProfile {
