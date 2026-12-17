@@ -7,7 +7,7 @@ import {scopePackages, uikit8ScopePackages} from './scope-packages';
 
 const {dependencies, devDependencies} = rootPackageJson;
 
-const playgroundDependencyVersions: Record<
+export const playgroundDependencyVersions: Record<
     'uikit7' | 'uikit8',
     Readonly<Record<string, string>>
 > = {
@@ -161,17 +161,19 @@ const uikit8Peers: Record<string, Record<string, string>> = {
     },
 };
 
-function openStackblitz({
-    source,
-    uikit8 = false,
-    extraStyles,
-    includePlaygroundDependencies = false,
-}: {
+type ProjectOptions = {
     source: string;
     uikit8?: boolean;
     extraStyles?: string;
     includePlaygroundDependencies?: boolean;
-}) {
+};
+
+export function getProjectFiles({
+    source,
+    uikit8 = false,
+    extraStyles,
+    includePlaygroundDependencies = false,
+}: ProjectOptions) {
     const packageJson = {
         ...packageJsonBase,
         dependencies: {
@@ -181,20 +183,26 @@ function openStackblitz({
         },
     };
 
+    return {
+        'src/main.tsx': getMain(uikit8 ? 'Provider' : 'ThemeProvider').trim(),
+        'src/styles.css': [styles.trim(), extraStyles?.trim()].filter(Boolean).join('\n\n'),
+        'package.json': JSON.stringify(packageJson, null, 4),
+        'tsconfig.json': JSON.stringify(tsconfig, null, 4),
+        '.prettierrc': JSON.stringify(prettierrc, null, 4),
+        'index.html': indexHtml.trim(),
+        'vite.config.ts': viteConfig.trim(),
+    };
+}
+
+function openStackblitz(options: ProjectOptions) {
     sdk.openProject(
         {
             title: 'Gravity UI live editor',
             description: 'Generated from landing live editor',
             template: 'node',
             files: {
-                'package.json': JSON.stringify(packageJson, null, 4),
-                'tsconfig.json': JSON.stringify(tsconfig, null, 4),
-                '.prettierrc': JSON.stringify(prettierrc, null, 4),
-                'index.html': indexHtml.trim(),
-                'src/main.tsx': getMain(uikit8 ? 'Provider' : 'ThemeProvider').trim(),
-                'src/App.tsx': source.trim(),
-                'src/styles.css': [styles.trim(), extraStyles?.trim()].filter(Boolean).join('\n\n'),
-                'vite.config.ts': viteConfig.trim(),
+                ...getProjectFiles(options),
+                'src/App.tsx': options.source.trim(),
             },
         },
         {

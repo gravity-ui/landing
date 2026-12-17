@@ -1,12 +1,45 @@
 import type {NextApiRequest, NextApiResponse} from 'next';
 import OpenAI, {APIConnectionTimeoutError, RateLimitError} from 'openai';
 
+import {
+    getProjectFiles,
+    playgroundDependencyVersions,
+} from '../../components/MDXRenderer/Sandbox/stackblitz';
 import {PLAYGROUND_PROMPT_MAX_LENGTH} from '../../constants/playground';
 import type {PlaygroundGenerationResult} from '../../constants/playground';
 import {extractAgentJson} from '../../utils/extractAgentJson';
 
 const AGENT_TIMEOUT_MS = 55_000;
 const OUTPUT_LOG_PREVIEW_LENGTH = 200;
+
+const projectFiles = getProjectFiles({source: '', uikit8: true});
+
+function getProjectContextPrompt({
+    files,
+    additionalDependencies,
+    userRequest,
+}: {
+    files: Readonly<Record<string, string>>;
+    additionalDependencies: Readonly<Record<string, string>>;
+    userRequest: string;
+}): string {
+    const formattedFiles = Object.entries(files)
+        .map(([path, content]) => `### ${path}\n\n${content}`)
+        .join('\n\n');
+    const formattedAdditionalDependencies = JSON.stringify(additionalDependencies, null, 4);
+
+    return `## Existing project files
+
+${formattedFiles}
+
+## Additional dependencies installed automatically when imported in src/App.tsx
+
+${formattedAdditionalDependencies}
+
+## User request
+
+${userRequest}`;
+}
 
 function getAgentOutputPreview(output: string): string {
     // Keep enough of the response to identify common format errors without logging the entire output.
@@ -52,7 +85,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         });
         const response = await client.responses.create({
             prompt: {id: promptId},
-            input: input.trim(),
+            input: getProjectContextPrompt({
+                files: projectFiles,
+                additionalDependencies: playgroundDependencyVersions.uikit8,
+                userRequest: input.trim(),
+            }),
         });
 
         let result: Partial<Record<keyof PlaygroundGenerationResult, unknown>> | null;
