@@ -1,7 +1,7 @@
 import {BREAKPOINTS} from '@gravity-ui/page-constructor';
 import {Alert, Flex, Link, Text} from '@gravity-ui/uikit';
 import {useTranslation} from 'next-i18next';
-import React, {useCallback, useMemo} from 'react';
+import React, {useCallback, useContext, useMemo} from 'react';
 import {useWindowBreakpoint} from 'src/hooks/useWindowBreakpoint';
 
 import {useLocale} from '../../../../hooks/useLocale';
@@ -15,6 +15,7 @@ import {
     createStorybookThemeLink,
     exportThemeForDialog,
 } from '../../lib/themeCreatorExport';
+import {ThemeSubmitContext} from '../ThemeSubmit/ThemeSubmitContext';
 
 import './ThemeExport.scss';
 import {ThemeExportDialog} from './ThemeExportDialog';
@@ -31,6 +32,13 @@ export const ThemeExport = ({isOpen, onClose}: ThemeExportProps) => {
 
     const themeState = useThemeCreator();
     const breakpoint = useWindowBreakpoint();
+    const submitActions = useContext(ThemeSubmitContext);
+
+    const onSubmitThemeClick = useCallback(() => {
+        if (!submitActions) return;
+        onClose();
+        submitActions.openSubmit();
+    }, [onClose, submitActions]);
 
     const themeStylesCSS = useMemo(
         () => exportThemeForDialog({themeState, format: 'css'}),
@@ -98,6 +106,8 @@ export const ThemeExport = ({isOpen, onClose}: ThemeExportProps) => {
             onSaveThemeCSSClick={onSaveThemeCSSClick}
             onSaveThemeJSONClick={onSaveThemeJSONClick}
             storybookThemeLink={storybookThemeLink}
+            onSubmitThemeClick={submitActions ? onSubmitThemeClick : undefined}
+            pullRequestUrl={submitActions?.pullRequestUrl ?? null}
             breakpoint={breakpoint}
         >
             <ExportContent />
@@ -109,6 +119,8 @@ export const ThemeExport = ({isOpen, onClose}: ThemeExportProps) => {
             onSaveThemeCSSClick={onSaveThemeCSSClick}
             onSaveThemeJSONClick={onSaveThemeJSONClick}
             storybookThemeLink={storybookThemeLink}
+            onSubmitThemeClick={submitActions ? onSubmitThemeClick : undefined}
+            pullRequestUrl={submitActions?.pullRequestUrl ?? null}
         >
             <ExportContent />
         </ThemeExportSheet>
