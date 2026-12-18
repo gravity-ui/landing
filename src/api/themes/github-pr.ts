@@ -232,10 +232,12 @@ async function findOpenThemePullRequest(app: Octokit, themeId: string) {
     return null;
 }
 
-// GitHub answers so when the visitor's token may not open the PR itself or has just expired.
-const isForbidden = (error: unknown) => {
+// GitHub refused the visitor's own request: the token has expired, or the visitor may not open
+// a PR from a branch of this repository. The status differs from case to case, and whatever the
+// reason, the app can still open the PR.
+const isRefused = (error: unknown) => {
     const status = getErrorStatus(error);
-    return status === 401 || status === 403 || status === 404;
+    return status !== undefined && status >= 400 && status < 500;
 };
 
 export interface SubmissionClients {
@@ -316,9 +318,15 @@ export async function createThemePullRequest(
     };
     try {
         const {data} = await user.pulls.create(pullRequest).catch((error: unknown) => {
+            if (!isRefused(error)) throw error;
+            const reason = error instanceof Error ? error.message.replace(/\s+/g, ' ') : '';
+            process.stderr.write(
+                `Theme pull request is opened by the app: the visitor's request failed with ${getErrorStatus(
+                    error,
+                )} ${reason.slice(0, 300)}\n`,
+            );
             // The PR is still attributed to the visitor by the commit author and the body.
-            if (isForbidden(error)) return app.pulls.create(pullRequest);
-            throw error;
+            return app.pulls.create(pullRequest);
         });
         if (data.head.sha !== commitSha) throw new ExistingSubmissionConflict(data.html_url);
         return {pullRequestUrl: data.html_url, pullRequestNumber: data.number};
