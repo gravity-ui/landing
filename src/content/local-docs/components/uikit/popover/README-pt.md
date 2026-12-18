@@ -1,14 +1,10 @@
-<!--GITHUB_BLOCK-->
-
-# Popover
-
-<!--/GITHUB_BLOCK-->
-
-`Popover` exibe conteúdo flutuante, opcionalmente interativo (texto, links ou botões) ancorado a um elemento filho e aberto ao passar o mouse ou clicar. Ele envolve [`Popup`](../Popup/README.md) com interatividade de gatilho integrada, usando o `ReactElement` passado através da propriedade `children` como gatilho.
+`Popover` exibe conteúdo flutuante, opcionalmente interativo (texto, links ou botões) ancorado a um elemento filho e aberto ao passar o mouse ou clicar. Ele envolve o [`Popup`](../Popup/README.md) com interatividade de gatilho integrada, usando o `ReactElement` passado através da propriedade `children` como gatilho.
 
 ```tsx
 import {Popover} from '@gravity-ui/uikit';
 ```
+
+Migrando do `Popover` legado? Veja o [guia de migração](https://github.com/gravity-ui/uikit/blob/main/docs/migration-from-legacy-popover.md).
 
 ## Uso
 
@@ -18,8 +14,8 @@ na propriedade `content`.
 ```jsx
 import {Button, Popover} from '@gravity-ui/uikit';
 
-<Popover content="Content">
-  <Button>Click or hover me</Button>
+<Popover content="Conteúdo">
+  <Button>Clique ou passe o mouse sobre mim</Button>
 </Popover>;
 ```
 

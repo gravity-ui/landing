@@ -1,14 +1,12 @@
-<!--GITHUB_BLOCK-->
-
-# Popover
-
-<!--/GITHUB_BLOCK-->
-
 `Popover` zeigt schwebende, optional interaktive Inhalte (Text, Links oder Schaltflächen) an, die an ein untergeordnetes Element angeheftet sind und beim Hovern oder Klicken geöffnet werden. Es umschließt [`Popup`](../Popup/README.md) mit integrierter Trigger-Interaktivität und verwendet das über die `children`-Eigenschaft übergebene `ReactElement` als Trigger.
 
 ```tsx
 import {Popover} from '@gravity-ui/uikit';
 ```
+
+GRAVITY_TRANSLATION_BLOCK_0_END
+
+Von der alten `Popover`-Version migrieren? Sehen Sie sich die [Migrationsanleitung](https://github.com/gravity-ui/uikit/blob/main/docs/migration-from-legacy-popover.md) an.
 
 ## Verwendung
 
@@ -17,8 +15,8 @@ Umschließen Sie ein HTML-Element oder eine beliebige Komponente, die native DOM
 ```jsx
 import {Button, Popover} from '@gravity-ui/uikit';
 
-<Popover content="Content">
-  <Button>Click or hover me</Button>
+<Popover content="Inhalt">
+  <Button>Klicken oder Hovern Sie mich</Button>
 </Popover>;
 ```
 
@@ -29,7 +27,7 @@ import {Button, Popover} from '@gravity-ui/uikit';
 | children             | `ReactNode`, der DOM-Handler akzeptiert                                                                        |                          `React.ReactNode`                          |                 |
 | className            | HTML `class`-Attribut für das Root-Element                                                                    |                              `string`                               |                 |
 | container            | DOM-Element, an das die Komponente über `Portal` angehängt wird                                               |                            `HTMLElement`                            | `document.body` |
-| content              | Beliebiger Inhalt, der innerhalb des `Popover` gerendert werden soll                                            |                          `React.ReactNode`                          |                 |
+| content              | Beliebiger Inhalt, der innerhalb des `Popover` gerendert werden soll                                           |                          `React.ReactNode`                          |                 |
 | contentClassName     | HTML `class`-Attribut für das Inhalts-Element                                                                 |                              `string`                               |                 |
 | delay                | Wartezeit in Millisekunden, bevor der `open`-Status geändert wird                                              |             `number` `{open?: number; close?: number}`              |                 |
 | disableEscapeKeyDown | Nicht schließen bei `Esc`-Tastendruck                                                                          |                              `boolean`                              |     `false`     |
