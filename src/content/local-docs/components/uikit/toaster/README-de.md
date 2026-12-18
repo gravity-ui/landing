@@ -1,8 +1,4 @@
-<!--GITHUB_BLOCK-->
-
-# Toaster
-
-<!--/GITHUB_BLOCK-->
+GRAVITY_TRANSLATION_BLOCK_0_END
 
 Dies ist eine Komponente für einstellbare Benachrichtigungen, auch bekannt als Toasts.
 
@@ -24,13 +20,13 @@ root.render(
 );
 ```
 
-`toaster` ist hier die Instanz der Klasse, die den Zustand mit all Ihren Toasts hält und intern im `useToaster`-Hook und im `withToaster`-HOC verwendet wird.
+`toaster` ist hier die Instanz der Klasse, die den Zustand mit all Ihren Toasts speichert und intern im `useToaster`-Hook und im `withToaster`-HOC verwendet wird.
 
 Sie können `toaster` aber auch direkt in verschiedenen Teilen Ihrer Anwendung (außerhalb von React) verwenden:
 
 ```js
 toaster.add({
-  title: 'Toaster is here',
+  title: 'Toaster ist da',
 });
 ```
 
@@ -54,7 +50,7 @@ export function FoobarComponent() {
 
   useEffect(() => {
     add({
-      title: 'Toaster is here',
+      title: 'Toaster ist da',
     });
   }, []);
 
@@ -83,30 +79,30 @@ const FoobarWithToaster = withToaster()(FoobarComponent);
 
 ## Eigenschaften
 
-Dies sind die Eigenschaften der `ToasterComponent`-Komponente.
+Dies sind die Props der `ToasterComponent`-Komponente.
 
 | Name      | Beschreibung                                         |   Typ    | Standard |
 | :-------- | :-------------------------------------------------- | :-------: | :------: |
 | className | Benutzerdefinierter Klassenname, der dem Komponentencontainer hinzugefügt wird | `string`  |          |
 | mobile    | Konfiguration, die mobile/Desktop-Ansichten verwaltet     | `boolean` |          |
-| hasPortal | Rendert den Toaster innerhalb eines `Portal`, wenn aktiviert  | `boolean` | `true`  |
+| hasPortal | Rendert den Toaster innerhalb eines `Portal`, wenn aktiviert  | `boolean` | `true`   |
 
 ## Konstruktorargumente
 
-| Parameter | Typ      | Standard     | Beschreibung                                         |
+| Parameter | Typ      | Standard    | Beschreibung                                         |
 | :-------- | :-------- | :---------- | :-------------------------------------------------- |
 | className | `string`  | `undefined` | Benutzerdefinierter Klassenname, der dem Komponentencontainer hinzugefügt wird |
 | mobile    | `boolean` | `false`     | Konfiguration, die mobile/Desktop-Ansichten verwaltet     |
 
 ## Methoden
 
-| Methodennamen                   | Parameter             | Beschreibung                                                                                                                             |
-| :---------------------------- | :-------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
-| add(toastOptions)             | `Object`              | Erstellt eine neue Benachrichtigung                                                                                                              |
-| remove(name)                  | `string`              | Löscht manuell eine vorhandene Benachrichtigung                                                                                               |
-| removeAll()                   |                       | Löscht alle vorhandenen Benachrichtigungen                                                                                                      |
-| update(name, overrideOptions) | `string`, `Object`    | Ändert den Inhalt einer bereits gerenderten Benachrichtigung. In `overrideOptions` sind die Felder `title`, `type`, `content` und `actions` optional. |
-| has(name)                     | `string`              | Prüft, ob ein Toast mit einem bestimmten Namen in der Liste der angezeigten Toasts vorhanden ist                                                                |
+| Methodennamen                 | Parameter          | Beschreibung                                                                                                                             |
+| :---------------------------- | :----------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| add(toastOptions)             | `Object`           | Erstellt eine neue Benachrichtigung                                                                                                              |
+| remove(name)                  | `string`           | Löscht manuell eine bestehende Benachrichtigung                                                                                               |
+| removeAll()                   |                    | Löscht alle bestehenden Benachrichtigungen                                                                                                      |
+| update(name, overrideOptions) | `string`, `Object` | Ändert den Inhalt einer bereits gerenderten Benachrichtigung. In `overrideOptions` sind die Felder `title`, `type`, `content` und `actions` optional. |
+| has(name)                     | `string`           | Prüft, ob ein Toast mit einem bestimmten Namen in der Liste der angezeigten Toasts vorhanden ist                                                                |
 
 ## Mehr über `add`
 
@@ -116,17 +112,17 @@ Es akzeptiert das Argument `toastOptions` mit den Details der laufenden Benachri
 
 Jede `action` ist ein Objekt mit folgenden Parametern:
 
-| Parameter        | Typ                                      | Erforderlich | Standard    | Beschreibung                                                              |
-| :--------------- | :---------------------------------------- | :------- | :--------- | :----------------------------------------------------------------------- |
-| label            | `string`                                  | ja      |            | Aktionsbeschreibung                                                       |
-| onClick          | `() => void`                              | ja      |            | Handler für den Klick auf die Aktion                                                  |
-| view             | [`ButtonView`](../Button/README.md#props) |          | `outlined` | Aktionsaussehen, wie `view` für `<Button/>`                        |
-| removeAfterClick | `boolean`                                 |          | `true`     | Aktiviert oder deaktiviert das Schließen der Benachrichtigung nach dem Klicken auf die Aktion |
+| Parameter        | Typ                                            | Erforderlich | Standard   | Beschreibung                                                              |
+| :--------------- | :--------------------------------------------- | :----------- | :--------- | :------------------------------------------------------------------------ |
+| label            | `string`                                       | ja           |            | Aktionsbeschreibung                                                       |
+| onClick          | `() => void`                                   | ja           |            | Handler für den Klick auf die Aktion                                      |
+| view             | [`ButtonView`](../Button/README.md#properties) |              | `outlined` | Aktionsdarstellung, wie `view` für `<Button/>`                            |
+| removeAfterClick | `boolean`                                      |              | `true`     | Aktiviert oder deaktiviert das Schließen der Benachrichtigung nach dem Klick auf die Aktion |
 
 ## CSS API
 
 | Name                       | Beschreibung     |
-| :------------------------- | :-------------- |
+| :------------------------- | :--------------- |
 | `--g-toaster-width`        | Container-Breite |
-| `--g-toaster-item-padding` | Item-Padding    |
-| `--g-toaster-item-gap`     | Item-Abstand     |
+| `--g-toaster-item-padding` | Element-Abstand  |
+| `--g-toaster-item-gap`     | Element-Lücke    |
