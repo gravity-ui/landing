@@ -3,54 +3,52 @@ import test from 'node:test';
 
 import {extractAgentJson} from './extractAgentJson.ts';
 
-const result = {
-    jsxCode: 'export default function App() {\n    return <div title="Hello">OK</div>;\n}',
-    cssCode: '.modal { padding: 24px; }',
-};
-const json = JSON.stringify(result, null, 4);
+const cases = [
+    {
+        input: '  {"jsxCode":"<div title=\\"OK\\" />","cssCode":".demo { padding: 4px; }"}\n',
+        expected: '{"jsxCode":"<div title=\\"OK\\" />","cssCode":".demo { padding: 4px; }"}',
+    },
+    {
+        input: `I'll look up the relevant component docs first.
 
-test('preserves raw JSON and escaped code', () => {
-    assert.equal(extractAgentJson('  ' + json + '\n'), json);
-});
+{"jsxCode":"import * as React from 'react';\\nexport default function App() { return <div />; }","cssCode":".demo {\\n    max-width: 480px;\\n}\\n"}`,
+        expected: `{"jsxCode":"import * as React from 'react';\\nexport default function App() { return <div />; }","cssCode":".demo {\\n    max-width: 480px;\\n}\\n"}`,
+    },
+    {
+        input: `I'll search the documentation for the relevant components.
 
-test('extracts unfenced JSON after the agent announces a documentation search', () => {
-    const output =
-        "I'll search the documentation for the relevant components.\n\n" + JSON.stringify(result);
+{"jsxCode":"export default function App() { return <Button />; }","cssCode":""}`,
+        expected: '{"jsxCode":"export default function App() { return <Button />; }","cssCode":""}',
+    },
+    {
+        input: 'Here is the result:\n```json\n{"jsxCode":"<Button />"}\n```\nDone.',
+        expected: '{"jsxCode":"<Button />"}',
+    },
+    {
+        input: '```\n{"jsxCode":"<Button />"}\n```',
+        expected: '{"jsxCode":"<Button />"}',
+    },
+    {
+        input: '  ```JSON \r\n  {}\r\n  ````',
+        expected: '{}',
+    },
+    {
+        input: 'Here is the result: {"jsxCode":"<Button />"} Done.',
+        expected: '{"jsxCode":"<Button />"}',
+    },
+    {
+        input: '```json\n{"jsxCode":"<Button />"}',
+        expected: '{"jsxCode":"<Button />"}',
+    },
+    {input: '```json\n{bad}\n```', expected: '{bad}'},
+    {input: '  No result  ', expected: 'No result'},
+    {input: '{"jsxCode":', expected: '{"jsxCode":'},
+    {input: '}', expected: '}'},
+    {input: '{}\n{}', expected: '{}\n{}'},
+];
 
-    assert.deepEqual(JSON.parse(extractAgentJson(output)), result);
-});
-
-test('extracts JSON surrounded by agent commentary', () => {
-    const output = [
-        "I'll look up the docs for the components I need.",
-        '',
-        '```json',
-        json,
-        '```',
-        'Done.',
-    ];
-    assert.deepEqual(JSON.parse(extractAgentJson(output.join('\n'))), result);
-});
-
-test('supports unlabelled fences', () => {
-    assert.equal(extractAgentJson(['```', json, '```'].join('\n')), json);
-});
-
-test('supports uppercase labels, indentation, CRLF and longer closing fences', () => {
-    const output = ['  ```JSON ', '{}', '  ````'].join('\r\n');
-    assert.equal(extractAgentJson(output), '{}');
-});
-
-test('extracts a single object between inline comments', () => {
-    assert.equal(extractAgentJson('Here is the result: ' + json + ' Done.'), json);
-});
-
-test('accepts a complete object even when the Markdown fence is unclosed', () => {
-    assert.equal(extractAgentJson('```json\n' + json), json);
-});
-
-test('leaves malformed, missing or multiple objects invalid for JSON.parse', () => {
-    for (const output of ['```json\n{bad}\n```', 'No result', '{"jsxCode":', '}', '{}\n{}']) {
-        assert.throws(() => JSON.parse(extractAgentJson(output)), SyntaxError);
-    }
-});
+for (const {input, expected} of cases) {
+    test(`extractAgentJson: ${input}`, () => {
+        assert.equal(extractAgentJson(input), expected);
+    });
+}
