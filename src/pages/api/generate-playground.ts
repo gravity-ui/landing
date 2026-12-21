@@ -5,11 +5,13 @@ import {
     getProjectFiles,
     playgroundDependencyVersions,
 } from '../../components/MDXRenderer/Sandbox/stackblitz';
-import {PLAYGROUND_PROMPT_MAX_LENGTH} from '../../constants/playground';
+import {
+    PLAYGROUND_GENERATION_TIMEOUT_MS,
+    PLAYGROUND_PROMPT_MAX_LENGTH,
+} from '../../constants/playground';
 import type {PlaygroundGenerationResult} from '../../constants/playground';
 import {extractAgentJson} from '../../utils/extractAgentJson';
 
-const AGENT_TIMEOUT_MS = 55_000;
 const OUTPUT_LOG_PREVIEW_LENGTH = 200;
 
 const projectFiles = getProjectFiles({source: '', uikit8: true});
@@ -82,7 +84,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             apiKey,
             baseURL,
             defaultHeaders: {'OpenAI-Project': projectId},
-            timeout: AGENT_TIMEOUT_MS,
+            timeout: PLAYGROUND_GENERATION_TIMEOUT_MS,
             maxRetries: 0,
         });
         const response = await client.responses.create({

@@ -13,6 +13,13 @@ test('preserves raw JSON and escaped code', () => {
     assert.equal(extractAgentJson('  ' + json + '\n'), json);
 });
 
+test('extracts unfenced JSON after the agent announces a documentation search', () => {
+    const output =
+        "I'll search the documentation for the relevant components.\n\n" + JSON.stringify(result);
+
+    assert.deepEqual(JSON.parse(extractAgentJson(output)), result);
+});
+
 test('extracts JSON surrounded by agent commentary', () => {
     const output = [
         "I'll look up the docs for the components I need.",
