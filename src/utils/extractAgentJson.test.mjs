@@ -41,26 +41,16 @@ test('supports uppercase labels, indentation, CRLF and longer closing fences', (
     assert.equal(extractAgentJson(output), '{}');
 });
 
-test('prefers the last JSON block over examples and unrelated blocks', () => {
-    const output = [
-        '```json',
-        '{}',
-        '```',
-        '```tsx',
-        '<App />',
-        '```',
-        '```json',
-        json,
-        '```',
-        '```',
-        '{}',
-        '```',
-    ];
-    assert.equal(extractAgentJson(output.join('\n')), json);
+test('extracts a single object between inline comments', () => {
+    assert.equal(extractAgentJson('Here is the result: ' + json + ' Done.'), json);
 });
 
-test('does not silently accept malformed JSON, unclosed fences or unrelated code', () => {
-    for (const output of ['```json\n{bad}\n```', '```json\n{}', '```js\n{}\n```', 'No result']) {
+test('accepts a complete object even when the Markdown fence is unclosed', () => {
+    assert.equal(extractAgentJson('```json\n' + json), json);
+});
+
+test('leaves malformed, missing or multiple objects invalid for JSON.parse', () => {
+    for (const output of ['```json\n{bad}\n```', 'No result', '{"jsxCode":', '}', '{}\n{}']) {
         assert.throws(() => JSON.parse(extractAgentJson(output)), SyntaxError);
     }
 });
