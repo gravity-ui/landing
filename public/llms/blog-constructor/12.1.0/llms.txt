@@ -1,4 +1,4 @@
-> Generated for `@gravity-ui/blog-constructor@8.5.0`
+> Generated for `@gravity-ui/blog-constructor@12.1.0`
 
 # Blog Constructor
 
@@ -23,10 +23,12 @@ Install these in the host project at a compatible version:
 
 | Package | Version range |
 | --- | --- |
-| `react` | `^16.0.0 || ^17.0.0 || ^18.0.0 || ^19.0.0` |
-| `@gravity-ui/uikit` | `^7.1.1` |
-| `@diplodoc/transform` | `^4.10.7` |
-| `@gravity-ui/page-constructor` | `^7.0.0` |
+| `react` | `^18.0.0 || ^19.0.0` |
+| `react-is` | `^18.0.0 || ^19.0.0` |
+| `react-dom` | `^18.0.0 || ^19.0.0` |
+| `@gravity-ui/uikit` | `^8.2.0` |
+| `@diplodoc/transform` | `^5.0.0` |
+| `@gravity-ui/page-constructor` | `^9.0.0` |
 
 ## Links
 
@@ -37,4 +39,4 @@ Install these in the host project at a compatible version:
 
 ---
 
-> Docs for `@gravity-ui/blog-constructor@8.5.0`. Versioned at: `https://gravity-ui.com/llms/blog-constructor/8.5.0/llms.txt` (exact), `https://gravity-ui.com/llms/blog-constructor/8/llms.txt` (latest of major 8), `https://gravity-ui.com/llms/blog-constructor/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.
+> Docs for `@gravity-ui/blog-constructor@12.1.0`. Versioned at: `https://gravity-ui.com/llms/blog-constructor/12.1.0/llms.txt` (exact), `https://gravity-ui.com/llms/blog-constructor/12/llms.txt` (latest of major 12), `https://gravity-ui.com/llms/blog-constructor/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.
