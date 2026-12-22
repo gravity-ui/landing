@@ -75,6 +75,16 @@ test('Select preserves user selection when switching preview state', async ({pag
     await expect(control).toContainText('Значение 3');
 });
 
+test('the fullscreen sandbox can be closed with a mouse above the site menu', async ({page}) => {
+    await page.setViewportSize({width: 1280, height: 720});
+    await page.goto('/ru/components/uikit/action-tooltip', {waitUntil: 'domcontentloaded'});
+    await expect(page.getByTitle('Предпросмотр компонента action-tooltip')).toBeVisible();
+    const expand = page.getByRole('button', {name: 'Развернуть на весь экран', exact: true});
+    await expand.click();
+    await page.getByRole('button', {name: 'Выйти из полноэкранного режима'}).click();
+    await expect(expand).toBeVisible();
+});
+
 test('sandbox actions work from the keyboard and restore focus from the iframe', async ({page}) => {
     await page.goto('/ru/components/uikit/button', {waitUntil: 'domcontentloaded'});
     const preview = page.getByTitle('Предпросмотр компонента button', {exact: true});
