@@ -1,11 +1,4 @@
 {
-    "enterFullScreen": "全画面表示にする",
-    "exitFullScreen": "全画面表示を終了",
-    "sandboxPreview": "{{component}} のプレビュー",
-    "sandboxSettings": "設定",
-    "sandboxMoreActions": "その他の操作",
-    "sandboxCloseLabel": "ラベルを閉じる",
-    "sandboxCopyLabel": "ラベルのテキストをコピー",
     "actions_openInFigma": "Figmaで開く",
     "title": "コンポーネント",
     "searchPlaceholder": "コンポーネント名で検索",

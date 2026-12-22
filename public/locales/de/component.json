@@ -1,11 +1,4 @@
 {
-    "enterFullScreen": "Vollbildmodus aktivieren",
-    "exitFullScreen": "Vollbildmodus beenden",
-    "sandboxPreview": "Vorschau von {{component}}",
-    "sandboxSettings": "Einstellungen",
-    "sandboxMoreActions": "Weitere Aktionen",
-    "sandboxCloseLabel": "Label schließen",
-    "sandboxCopyLabel": "Labeltext kopieren",
     "actions_openInFigma": "In Figma öffnen",
     "title": "Komponenten",
     "searchPlaceholder": "Nach Komponentennamen suchen",
