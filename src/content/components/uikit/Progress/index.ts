@@ -18,6 +18,10 @@ export const progressConfig = {
             import('./ProgressComponent').then((mod) => mod.ProgressComponent),
         ),
         props: {
+            stack: {type: 'switch', defaultValue: false},
+            firstSegment: {type: 'switch', defaultValue: true, visibleWhen: 'stack'},
+            secondSegment: {type: 'switch', defaultValue: true, visibleWhen: 'stack'},
+            thirdSegment: {type: 'switch', defaultValue: true, visibleWhen: 'stack'},
             theme: {
                 type: 'select',
                 values: mappingOptions(['default', 'success', 'warning', 'danger', 'info', 'misc']),

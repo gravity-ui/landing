@@ -28,6 +28,7 @@ export type SandboxProps = {
         type: string;
         defaultValue?: string | number | boolean;
         values?: OptionType[];
+        visibleWhen?: string;
     };
 };
 
@@ -35,6 +36,8 @@ export type SandboxType = {
     component: ElementType;
     props: SandboxProps;
     expandedContainer?: boolean;
+    /** Controls in the order of the preview component's onUpdate arguments. */
+    updateOnInteraction?: string[];
 };
 
 export type Lib = {

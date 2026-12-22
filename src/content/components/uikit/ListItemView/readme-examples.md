@@ -24,29 +24,38 @@ export default function App() {
 ## ListItemViewSizes
 
 ```tsx
-import * as React from 'react';
 import {Envelope} from '@gravity-ui/icons';
-import {Icon, Flex, ListItemView} from '@gravity-ui/uikit';
-const Rows = ({children}: React.PropsWithChildren) => (
-  <Flex direction="column" width="280px">
-    {children}
-  </Flex>
-);
+import {Icon, Flex, ListItemView, Text} from '@gravity-ui/uikit';
 
-function SizesExample() {
-  return (
-    <Rows>
-      {(['s', 'm', 'l', 'xl'] as const).map((size) => (
-        <ListItemView key={size} size={size} startContent={<Icon data={Envelope} />}>
-          {`Size ${size}`}
-        </ListItemView>
-      ))}
-    </Rows>
-  );
-}
+const sizes = [
+  ['s', 24],
+  ['m', 28],
+  ['l', 36],
+  ['xl', 44],
+] as const;
 
 export default function App() {
-  return <SizesExample />;
+  return (
+    <Flex direction="column" gap="spacing-3" style={{width: 320, maxWidth: '100%'}}>
+      {sizes.map(([size, height]) => (
+        <div
+          key={size}
+          style={{display: 'grid', gridTemplateColumns: '64px 1fr', alignItems: 'center'}}
+        >
+          <Text variant="caption-2" color="secondary">
+            {size.toUpperCase()} · {height} px
+          </Text>
+          <ListItemView
+            size={size}
+            startContent={<Icon data={Envelope} size={16} />}
+            style={{boxShadow: 'inset 0 0 0 1px var(--g-color-line-generic)'}}
+          >
+            Inbox
+          </ListItemView>
+        </div>
+      ))}
+    </Flex>
+  );
 }
 ```
 
@@ -179,36 +188,56 @@ export default function App() {
 
 ```tsx
 import * as React from 'react';
-import {Grip} from '@gravity-ui/icons';
-import {Icon, Flex, ListItemView} from '@gravity-ui/uikit';
-const Rows = ({children}: React.PropsWithChildren) => (
-  <Flex direction="column" width="280px">
-    {children}
-  </Flex>
-);
-
-function DragHandleExample() {
-  return (
-    <Rows>
-      {['Intro', 'Verse', 'Chorus'].map((part) => (
-        <ListItemView
-          key={part}
-          selectionStyle="check"
-          dragHandle={
-            <span style={{display: 'flex', cursor: 'grab'}} aria-hidden="true">
-              <Icon data={Grip} size={12} />
-            </span>
-          }
-        >
-          {part}
-        </ListItemView>
-      ))}
-    </Rows>
-  );
-}
+import {Draggable} from '@hello-pangea/dnd';
+import {List, ListItemView} from '@gravity-ui/uikit';
+import {
+  getHelloPangeaRowProps,
+  HelloPangeaDragHandle,
+  ListHelloPangeaDnd,
+} from '@gravity-ui/uikit/hello-pangea-dnd';
 
 export default function App() {
-  return <DragHandleExample />;
+  const [parts, setParts] = React.useState(['Intro', 'Verse', 'Chorus']);
+  return (
+    <ListHelloPangeaDnd items={parts} onItemsUpdate={setParts}>
+      <List
+        role="grid"
+        aria-label="Song sections"
+        items={parts}
+        style={{width: 280, maxWidth: '100%'}}
+        renderItem={(ctx, helpers) => (
+          <Draggable draggableId={ctx.id} index={ctx.index}>
+            {(provided, snapshot) => {
+              const {rowProps, cellProps, handleProps} = getHelloPangeaRowProps({
+                ctx,
+                helpers,
+                provided,
+                snapshot,
+                handleLabel: `Move ${ctx.item}`,
+              });
+              return (
+                <ListItemView
+                  {...rowProps}
+                  {...helpers.getItemViewProps()}
+                  style={{
+                    ...rowProps.style,
+                    boxShadow: 'inset 0 0 0 1px var(--g-color-line-generic)',
+                  }}
+                  dragHandle={
+                    <span {...cellProps}>
+                      <HelloPangeaDragHandle {...handleProps} />
+                    </span>
+                  }
+                >
+                  <span {...cellProps}>{ctx.content}</span>
+                </ListItemView>
+              );
+            }}
+          </Draggable>
+        )}
+      />
+    </ListHelloPangeaDnd>
+  );
 }
 ```
 

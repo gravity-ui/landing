@@ -12,6 +12,11 @@ import {Component} from '../../../components/Component/Component';
 import {ComponentsLayout} from '../../../components/ComponentsLayout/ComponentsLayout';
 import {Layout} from '../../../components/Layout/Layout';
 import {libs} from '../../../content/components';
+import {
+    addGuideToReadme,
+    getComponentGuide,
+} from '../../../content/components/uikit/componentGuide';
+import {ruSearchAliases} from '../../../content/components/uikit/searchAliases';
 import {useLocale} from '../../../hooks/useLocale';
 import {getMaintainers} from '../../../utils';
 import {getCanonicalUrlForLocale} from '../../../utils/canonical';
@@ -49,17 +54,20 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
         locale,
     });
 
-    const [lib, i18nProps, readmeContent] = await Promise.all([
+    const [lib, i18nProps, readmeContent, designGuide] = await Promise.all([
         libPromise,
         i18nPropsPromise,
         readmePromise,
+        libId === 'uikit' ? getComponentGuide(component.id, locale) : null,
     ]);
 
     return {
         props: {
             lib,
             componentId: ctx.params?.componentId,
-            readmeContent,
+            readmeContent: designGuide
+                ? addGuideToReadme(component.id, readmeContent, designGuide, locale)
+                : [readmeContent, component.content.design].filter(Boolean).join('\n\n'),
             ...i18nProps,
         },
     };
@@ -126,6 +134,10 @@ export const ComponentPage = ({
                 subSections: components.map((componentConfig) => ({
                     id: componentConfig.id,
                     title: componentConfig.title,
+                    searchAliases:
+                        id === 'uikit' && locale === 'ru'
+                            ? ruSearchAliases[componentConfig.id]
+                            : undefined,
                     url:
                         componentConfig.isComingSoon === true
                             ? '#'
@@ -134,7 +146,7 @@ export const ComponentPage = ({
                 })),
             };
         });
-    }, []);
+    }, [locale]);
 
     return (
         <Layout

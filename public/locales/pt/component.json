@@ -1,4 +1,11 @@
 {
+    "enterFullScreen": "Entrar em tela cheia",
+    "exitFullScreen": "Sair da tela cheia",
+    "sandboxPreview": "Prévia de {{component}}",
+    "sandboxSettings": "Configurações",
+    "sandboxMoreActions": "Mais ações",
+    "sandboxCloseLabel": "Fechar etiqueta",
+    "sandboxCopyLabel": "Copiar texto da etiqueta",
     "actions_openInFigma": "Abrir no Figma",
     "title": "Componentes",
     "searchPlaceholder": "Pesquisar por nome do componente",

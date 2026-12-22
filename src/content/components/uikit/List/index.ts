@@ -1,7 +1,9 @@
 import dynamic from 'next/dynamic';
 
 import {Repos} from '../../../../types/common';
-import {getGithubUrl, getReadmeUrl} from '../../utils';
+import {getGithubUrl, getReadmeUrl, mappingOptions} from '../../utils';
+
+import {listTypes} from './examples';
 
 const getterOptions = {repoName: Repos.Uikit, componentName: 'List'};
 
@@ -16,6 +18,7 @@ export const listConfig = {
     sandbox: {
         component: dynamic(() => import('./ListComponent').then((mod) => mod.ListComponent)),
         props: {
+            type: {type: 'select', values: mappingOptions([...listTypes]), defaultValue: 'Basic'},
             filterable: {
                 type: 'switch',
                 defaultValue: true,

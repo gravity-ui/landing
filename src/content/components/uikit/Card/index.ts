@@ -15,6 +15,7 @@ export const cardConfig = {
     sandbox: {
         component: dynamic(() => import('./CardComponent').then((mod) => mod.CardComponent)),
         props: {
+            size: {type: 'radioButton', values: mappingOptions(['m', 'l']), defaultValue: 'm'},
             theme: {
                 type: 'select',
                 values: mappingOptions([

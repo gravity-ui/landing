@@ -2,6 +2,7 @@ import dynamic from 'next/dynamic';
 
 import {Repos} from '../../../../types/common';
 import {getGithubUrl, getReadmeUrl, mappingOptions} from '../../utils';
+import {loadingTypeControl} from '../loadingTypes';
 
 const getterOptions = {repoName: Repos.Uikit, componentName: 'Spin'};
 
@@ -13,8 +14,9 @@ export const spinConfig = {
         readmeUrl: getReadmeUrl(getterOptions),
     },
     sandbox: {
-        component: dynamic(() => import('@gravity-ui/uikit-v8').then((mod) => mod.Spin)),
+        component: dynamic(() => import('./SpinComponent').then((mod) => mod.SpinComponent)),
         props: {
+            type: loadingTypeControl,
             size: {
                 type: 'radioButton',
                 values: mappingOptions(['xs', 's', 'm', 'l', 'xl']),

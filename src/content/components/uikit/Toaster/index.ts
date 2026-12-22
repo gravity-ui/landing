@@ -3,7 +3,7 @@ import dynamic from 'next/dynamic';
 
 import {Repos} from '../../../../types/common';
 import {Component, SandboxProps} from '../../types';
-import {type GetterProps, getGithubUrl, getReadmeUrl} from '../../utils';
+import {type GetterProps, getGithubUrl, getReadmeUrl, mappingOptions} from '../../utils';
 
 import type {SandboxProps as ToasterProxySandboxProps} from './ToasterProxy';
 
@@ -16,25 +16,28 @@ type ToasterSandboxProps = Record<
 >;
 
 const sandboxProps: Partial<ToasterSandboxProps> = {
+    showTitle: {type: 'switch', defaultValue: true},
     title: {
         type: 'input',
+        visibleWhen: 'showTitle',
         defaultValue: 'Done with this task',
     },
+    showDescription: {type: 'switch', defaultValue: true},
     content: {
         type: 'input',
+        visibleWhen: 'showDescription',
         defaultValue: 'Everything is fine',
     },
+    showAction: {type: 'switch', defaultValue: true},
     action: {
         type: 'input',
+        visibleWhen: 'showAction',
         defaultValue: 'Okay then',
     },
     theme: {
         type: 'select',
-        values: [undefined, 'info', 'success', 'warning', 'danger', 'utility'].map((value) => ({
-            value: value === undefined ? 'undefined' : value,
-            content: value === undefined ? 'none' : value,
-        })),
-        defaultValue: 'undefined',
+        values: mappingOptions(['normal', 'info', 'success', 'warning', 'danger', 'utility']),
+        defaultValue: 'normal',
     },
     autoHiding: {
         type: 'switch',

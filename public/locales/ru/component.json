@@ -1,4 +1,11 @@
 {
+    "enterFullScreen": "Развернуть на весь экран",
+    "exitFullScreen": "Выйти из полноэкранного режима",
+    "sandboxPreview": "Предпросмотр компонента {{component}}",
+    "sandboxSettings": "Настройки",
+    "sandboxMoreActions": "Другие действия",
+    "sandboxCloseLabel": "Закрыть метку",
+    "sandboxCopyLabel": "Копировать текст метки",
     "actions_openInFigma": "Открыть в Figma",
     "title": "Компоненты",
     "searchPlaceholder": "Поиск по названию",

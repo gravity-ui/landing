@@ -30,6 +30,7 @@ export const SandboxComponent: React.FC<ComponentProps> = ({componentId, libId})
     const DynamicComponent = sandboxConfig?.component ?? null;
 
     const handleListeningMessages = React.useCallback((e: MessageEvent) => {
+        if (e.origin !== window.origin || e.source !== window.parent || !e.data) return;
         if (e.data.pageProps) {
             setPageProps({...e.data.pageProps});
         }
@@ -40,6 +41,8 @@ export const SandboxComponent: React.FC<ComponentProps> = ({componentId, libId})
 
     React.useEffect(() => {
         window.addEventListener('message', handleListeningMessages);
+        if (window.parent !== window)
+            window.parent.postMessage({type: 'sandbox-ready'}, window.origin);
 
         return () => {
             window.removeEventListener('message', handleListeningMessages);
@@ -66,6 +69,24 @@ export const SandboxComponent: React.FC<ComponentProps> = ({componentId, libId})
     const theme = pageProps.theme || 'dark';
     const direction = pageProps.direction || 'ltr';
 
+    const updateOnInteraction = sandboxConfig?.updateOnInteraction;
+    const interactionProps = updateOnInteraction
+        ? {
+              onUpdate: (...values: (boolean | number)[]) => {
+                  const updates = Object.fromEntries(
+                      updateOnInteraction.map((key, index) => [key, values[index]]),
+                  );
+                  setComponentProps((current) => ({...current, ...updates}));
+                  if (window.parent !== window) {
+                      window.parent.postMessage(
+                          {type: 'sandbox-control-update', updates},
+                          window.origin,
+                      );
+                  }
+              },
+          }
+        : {};
+
     if (!DynamicComponent || !isMounted) {
         return null;
     }
@@ -83,7 +104,7 @@ export const SandboxComponent: React.FC<ComponentProps> = ({componentId, libId})
                         padding: sandboxConfig?.expandedContainer ? 0 : 20,
                     }}
                 >
-                    <DynamicComponent {...componentProps} />
+                    <DynamicComponent {...componentProps} {...interactionProps} />
                 </div>
             </UIKitDemoContent>
         );
@@ -102,7 +123,9 @@ export const SandboxComponent: React.FC<ComponentProps> = ({componentId, libId})
                         expanded: sandboxConfig?.expandedContainer,
                     })}
                 >
-                    {DynamicComponent && <DynamicComponent {...componentProps} />}
+                    {DynamicComponent && (
+                        <DynamicComponent {...componentProps} {...interactionProps} />
+                    )}
                 </div>
             </div>
         </ThemeProvider>

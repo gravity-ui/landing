@@ -26,7 +26,7 @@ export const DesignSection: React.FC<Props> = ({section}) => {
                     .filter((component) => Boolean(component.content?.design))
                     .map((component) => ({
                         ...component,
-                        url: `/components/${lib.id}/${component.id}?tabId=design`,
+                        url: `/components/${lib.id}/${component.id}`,
                     })),
             );
             return acc;

@@ -23,6 +23,10 @@ $block: '.#{variables.$ns}component';
         margin-top: var(--g-spacing-10);
     }
 
+    .markdown-body :is(h2, h3, h4)[id] {
+        scroll-margin-top: var(--g-spacing-6);
+    }
+
     &__header {
         display: flex;
         align-items: center;
@@ -74,14 +78,16 @@ $block: '.#{variables.$ns}component';
         font-size: 40px;
         line-height: 48px;
         font-weight: 600;
+        overflow-wrap: anywhere;
 
         @media (max-width: map-get(pcVariables.$gridBreakpoints, 'md') - 1) {
             font-size: 32px;
             line-height: 40px;
         }
-    }
 
-    &__tabs {
-        margin-bottom: 24px;
+        @media (max-width: map-get(pcVariables.$gridBreakpoints, 'sm') - 1) {
+            font-size: clamp(20px, 6.5vw, 32px);
+            line-height: 1.25;
+        }
     }
 }

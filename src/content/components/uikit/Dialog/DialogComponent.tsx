@@ -4,63 +4,49 @@ import React from 'react';
 
 type DialogComponentProps = Pick<
     DialogProps,
-    'maxWidth' | 'hasCloseButton' | 'disableOutsideClick' | 'disableEscapeKeyDown' | 'children'
+    'maxWidth' | 'hasCloseButton' | 'disableOutsideClick' | 'disableEscapeKeyDown'
 > &
-    Pick<DialogFooterProps, 'showError'>;
+    Pick<DialogFooterProps, 'showError'> & {
+        showDescription: boolean;
+        description: string;
+        mainButton: boolean;
+        secondButton: boolean;
+        additionalButton: boolean;
+    };
 
 export const DialogComponent = ({
-    maxWidth,
-    hasCloseButton,
-    disableOutsideClick,
-    disableEscapeKeyDown,
-    children,
+    showDescription,
+    description,
+    mainButton,
+    secondButton,
+    additionalButton,
     showError,
+    ...props
 }: DialogComponentProps) => {
     const [open, setOpen] = React.useState(false);
-
-    const dialog = (
-        <Dialog
-            open={open}
-            maxWidth={maxWidth}
-            hasCloseButton={hasCloseButton}
-            disableOutsideClick={disableOutsideClick}
-            disableEscapeKeyDown={disableEscapeKeyDown}
-            onOpenChange={setOpen}
-        >
-            <Dialog.Header caption="Header" />
-            <Dialog.Body>
-                <div
-                    style={{
-                        background: 'var(--g-color-base-generic)',
-                        border: '1px var(--g-color-line-generic) dashed',
-                        borderRadius: 5,
-                        padding: 10,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        minHeight: 60,
-                        overflow: 'hidden',
-                    }}
-                >
-                    {children}
-                </div>
-            </Dialog.Body>
-            <Dialog.Footer
-                onClickButtonCancel={() => setOpen(false)}
-                onClickButtonApply={() => alert('onApply')}
-                textButtonApply="Apply"
-                textButtonCancel="Cancel"
-                showError={showError}
-                errorText="Error text"
-            />
-        </Dialog>
-    );
+    const titleId = React.useId();
 
     return (
         <React.Fragment>
             <Button onClick={() => setOpen(true)}>Open dialog</Button>
-            {dialog}
+            <Dialog {...props} open={open} onOpenChange={setOpen} aria-labelledby={titleId}>
+                <Dialog.Header caption="Header" id={titleId} />
+                {showDescription && <Dialog.Body>{description}</Dialog.Body>}
+                <Dialog.Footer
+                    onClickButtonCancel={() => setOpen(false)}
+                    onClickButtonApply={() => setOpen(false)}
+                    textButtonApply={mainButton ? 'Apply' : undefined}
+                    textButtonCancel={secondButton ? 'Cancel' : undefined}
+                    showError={showError}
+                    errorText="Error text"
+                >
+                    {additionalButton && (
+                        <Button view="flat" onClick={() => window.alert('Support')}>
+                            Support
+                        </Button>
+                    )}
+                </Dialog.Footer>
+            </Dialog>
         </React.Fragment>
     );
 };

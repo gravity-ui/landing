@@ -1,4 +1,11 @@
 {
+    "enterFullScreen": "进入全屏",
+    "exitFullScreen": "退出全屏",
+    "sandboxPreview": "{{component}} 预览",
+    "sandboxSettings": "设置",
+    "sandboxMoreActions": "更多操作",
+    "sandboxCloseLabel": "关闭标签",
+    "sandboxCopyLabel": "复制标签文本",
     "actions_openInFigma": "在 Figma 中打开",
     "title": "组件",
     "searchPlaceholder": "按组件名称搜索",

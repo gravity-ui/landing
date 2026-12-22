@@ -1,6 +1,6 @@
-**Tooltip** — a basic component on top of which [Action Tooltip](/design/guides/action-tooltip) is built. Is displayed upon hovering over a button and contains an explanation or additional information about the action that will be performed upon clicking the button.
+**Tooltip** is the base component for [Action Tooltip](/components/uikit/action-tooltip). It appears when a user hovers over a button or focuses it with the keyboard and explains what clicking the button will do.
 
-The tooltip is only used when custom content must be included inside a hint. In other cases, it is recommended to use [Action Tooltip](/design/guides/action-tooltip).
+Use Tooltip for custom content. For other button hints, use [Action Tooltip](/components/uikit/action-tooltip).
 
 ### Sizes and styles
 
@@ -11,13 +11,13 @@ The size of the tooltip is adjusted to the content. The color and style of the t
 
 ### Content inside
 
-The tooltip can contain any type of content. When designing tooltip content, it is recommended to follow general guidelines and indents.
+Tooltips can contain custom content. Follow the same typography and spacing guidelines as in the rest of the interface.
 
 ### Timing
 
-You can change the timing of its appearance and disappearance based on its purpose. The tooltip appears with a 250-ms delay by default and disappears when the user moves the cursor away from the button.
+Set `openDelay={250}` to show the tooltip 250 ms after the pointer enters the button. The default delay in UIKit is 1000 ms. The tooltip disappears as soon as the pointer leaves the button (`closeDelay={0}`).
 
-If you think that most users will click on a button without reading the tooltip, it is best to use a delay instead of annoying them with too many prompts. If you think that few people will click the button without the tooltip, remove the delay so that the user does not have to wait for a description of the functionality.
+If most users can use the button without reading the tooltip, keep a delay to avoid distracting them. If the action is hard to understand without a hint, set `openDelay={0}` so users can read it immediately.
 
 ### Position
 
