@@ -307,7 +307,7 @@ export const StartCreatingBlock: React.FC<StartCreatingProps> = ({animated, titl
 
     return (
         <React.Fragment>
-            <div ref={blockRef} />
+            <div id="quick-start" ref={blockRef} />
             <AnimateBlock className={b()} animate={animated}>
                 <h2 className={b('title')} data-section="templates">
                     <YFMWrapper
