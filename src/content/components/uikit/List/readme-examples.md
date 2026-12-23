@@ -7,7 +7,23 @@ import {List} from '@gravity-ui/uikit';
 const languages = ['TypeScript', 'JavaScript', 'Python', 'Go', 'Rust', 'Kotlin'];
 
 export default function App() {
-  return <List aria-label="Languages" items={languages} />;
+  return (
+    <List
+      aria-label="Languages"
+      items={languages}
+      style={{width: 240}}
+      defaultActiveItemId={languages[1]}
+      renderItem={(ctx, {getItemProps, getItemViewProps}) => (
+        <List.ItemView
+          {...getItemProps()}
+          {...getItemViewProps()}
+          style={{boxShadow: 'inset 0 0 0 1px var(--g-color-line-generic)'}}
+        >
+          {ctx.content}
+        </List.ItemView>
+      )}
+    />
+  );
 }
 ```
 

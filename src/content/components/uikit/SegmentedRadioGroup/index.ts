@@ -30,6 +30,9 @@ export const segmentedRadioGroupConfig = {
                 values: mappingOptions(['auto', 'max']),
                 defaultValue: 'auto',
             },
+            showText: {type: 'switch', defaultValue: true},
+            showIcon: {type: 'switch', defaultValue: false, visibleWhen: 'showText'},
+            showCounter: {type: 'switch', defaultValue: false},
             disabled: {
                 type: 'switch',
                 defaultValue: false,

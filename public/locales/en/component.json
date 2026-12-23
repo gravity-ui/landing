@@ -1,4 +1,11 @@
 {
+    "enterFullScreen": "Enter full screen",
+    "exitFullScreen": "Exit full screen",
+    "sandboxPreview": "Preview of {{component}}",
+    "sandboxSettings": "Settings",
+    "sandboxMoreActions": "More actions",
+    "sandboxCloseLabel": "Close label",
+    "sandboxCopyLabel": "Copy label text",
     "actions_openInFigma": "Open in Figma",
     "title": "Components",
     "searchPlaceholder": "Search by component name",

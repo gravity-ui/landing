@@ -4,15 +4,17 @@ A label is a textual description of the attributes of an object, such as its sta
 
 Labels are used everywhere (e.g., in cards, in tables, on entity pages) to indicate attributes of objects and help users quickly identify and categorize content. Labels are usually displayed next to the related objects.
 
-Another application option is displaying the number of objects that don’t fit in the list. In this case, hovering over the label shows a Popover with the list of the remaining entities.
-
-![DLQ](/static/images/design/Label/DLQ1.png)
+<ControlGuideExample name="labelUseCases" title="Labels in a table and a card" />
 
 Labels can also be used as tags to organize entities and make working with them easier.
 
 ![DLQ](/static/images/design/Label/DLQ2.png)
 
-When displaying labels in a table, limit the number of labels in a cell (no more than 2-3 labels in a row and no more than 2 columns with labels in one table) and the maximum number of characters (no more than 20 characters followed by an ellipsis).
+### Best practices
+
+When the items do not fit on one line, keep the first items visible. Show the number of hidden items on a `+N` label. Hovering over or activating the label opens a popover listing exactly those N items.
+
+<ControlGuideExample name="labelOverflow" title="Hidden items" />
 
 ### Structure
 
@@ -34,7 +36,9 @@ When displaying labels in a table, limit the number of labels in a cell (no more
 
 ![Sizes](/static/images/design/Label/Sizes.png)
 
-**There are three label sizes:**
+**There are four label sizes.**
+
+**2XS** is the most compact size.
 
 **XS** - Often used in tables, lists, headers, popups, and entity pages.
 
@@ -70,30 +74,6 @@ When displaying labels in a table, limit the number of labels in a cell (no more
 
 Labels, including those with semantic coloring, are used to indicate states. The only way to interact with them is to hover over the label or click the icon. The label cannot be set to "selected." If you need to create an interactive element based on semantic labels (for example, for status filters), use buttons. They have a pressed (applied) state - selected - and can be used with semantic colors.
 
-### Modifications and states
-
-All labels have five states: text only, icon before text, icon after text, icon before and after, and only one icon.
-
-![States](/static/images/design/Label/States.png)
-
-![States](/static/images/design/Label/States2.png)
-
-You can interact:
-
-1. With the entire label. For example, to display a Popover with detailed information by hovering over a label.
-
-2. With the right icon only. Depending on the icon, clicking on it may delete the label or copy its value.
-
-When adding label interactions, make sure they are intuitive and straightforward.
-
-### Additional features
-
-You can create dynamic filters for sorting content based on the label. For example, clicking on the plus icon adds a new value, while clicking on the cross icon cancels the filter.
-
-![Features](/static/images/design/Label/Features.png)
-
-If your interface allows users to create their own labels and mark objects, they should also be able to add and delete them.
-
 ### Customization
 
 The label's colors, fillets, sizes, and paddings can be customized. The text contained within the label should be easy to read.
@@ -101,3 +81,18 @@ The label's colors, fillets, sizes, and paddings can be customized. The text con
 ![Customization](/static/images/design/Label/Customization.png)
 
 Change the appearance or color of a label when a user hovers over it to indicate the possibility of interaction.
+
+### Modifications
+
+A label can contain just text, a leading icon, a trailing icon, icons on both sides, or a single icon without text.
+
+<ControlGuideExample name="labelVariants" title="Five label variations" />
+
+<ControlGuideExample name="labelFilters" title="Active filters" />
+
+Users can interact with a label in two ways.
+
+1. With the entire label. For example, hovering over a label can show a tooltip with more information.
+2. With the trailing icon. The close icon removes the label and the copy icon copies its value. Hovering over the close icon highlights only the remove button. Hovering over the copy icon highlights the entire label.
+
+Make sure users can tell which part of the label is interactive and what will happen when they use it.

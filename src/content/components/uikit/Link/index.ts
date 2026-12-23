@@ -13,13 +13,14 @@ export const linkConfig = {
         readmeUrl: getReadmeUrl(getterOptions),
     },
     sandbox: {
-        component: dynamic(() => import('@gravity-ui/uikit-v8').then((mod) => mod.Link)),
+        component: dynamic(() => import('./LinkComponent').then((mod) => mod.LinkComponent)),
         props: {
             view: {
                 type: 'select',
                 values: mappingOptions(['normal', 'primary', 'secondary']),
                 defaultValue: 'normal',
             },
+            icon: {type: 'switch', defaultValue: false},
             visitable: {
                 type: 'switch',
                 defaultValue: false,
@@ -38,7 +39,7 @@ export const linkConfig = {
                 type: 'input',
             },
             children: {
-                type: 'text',
+                type: 'input',
                 defaultValue: 'Link',
             },
         },

@@ -18,7 +18,7 @@ export const radioConfig = {
         props: {
             size: {
                 type: 'radioButton',
-                values: mappingOptions(['m', 'l']),
+                values: mappingOptions(['m', 'l', 'xl']),
                 defaultValue: 'm',
             },
             content: {

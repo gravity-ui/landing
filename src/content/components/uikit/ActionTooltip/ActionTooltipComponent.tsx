@@ -6,11 +6,17 @@ type ActionTooltipComponentProps = Pick<
     ActionTooltipProps,
     'title' | 'description' | 'hotkey' | 'disabled' | 'placement'
 > & {
-    trigger: ActionTooltipProps['trigger'] | 'hover';
+    trigger: 'focus' | 'hover' | 'always';
+    showTitle: boolean;
+    showHotkey: boolean;
 };
+
+const triggerLabels = {always: 'Action', focus: 'Focus me', hover: 'Hover me'};
 
 export const ActionTooltipComponent = ({
     title,
+    showTitle,
+    showHotkey,
     description,
     hotkey,
     disabled,
@@ -19,14 +25,16 @@ export const ActionTooltipComponent = ({
 }: ActionTooltipComponentProps) => {
     return (
         <ActionTooltip
-            title={title}
+            key={trigger}
+            title={showTitle ? title : ''}
             description={description}
-            hotkey={hotkey}
-            trigger={trigger === 'hover' ? undefined : trigger}
+            hotkey={showHotkey ? hotkey : undefined}
+            open={trigger === 'always' ? !disabled : undefined}
+            trigger={trigger === 'focus' ? 'focus' : undefined}
             placement={placement}
             disabled={disabled}
         >
-            <Button>{trigger ?? 'hover'} me</Button>
+            <Button>{triggerLabels[trigger]}</Button>
         </ActionTooltip>
     );
 };

@@ -15,10 +15,11 @@ export const switchConfig = {
     },
     sandbox: {
         component: dynamic(() => import('@gravity-ui/uikit-v8').then((mod) => mod.Switch)),
+        updateOnInteraction: ['checked'],
         props: {
             size: {
                 type: 'radioButton',
-                values: mappingOptions(['m', 'l']),
+                values: mappingOptions(['s', 'm', 'l']),
                 defaultValue: 'm',
             },
             content: {

@@ -521,7 +521,24 @@ export class ServerApi {
         const headers: Record<string, string> = {'User-Agent': 'request'};
 
         try {
-            if (locale !== 'en' && locale !== 'ru') {
+            const hasRussianFallback =
+                locale === 'ru' &&
+                libId === 'uikit' &&
+                ['list', 'list-item-view', 'popup', 'popover'].includes(componentId);
+            if (locale === 'en' || locale === 'ru') {
+                try {
+                    const res = await fetch(readmeUrl[locale], {headers});
+                    if (res.ok) readmeContent = await res.text();
+                } catch (error) {
+                    if (!hasRussianFallback) throw error;
+                }
+            }
+
+            // UIKit 8.2 ships some Russian docs in English and omits others.
+            if (
+                (hasRussianFallback && !/[А-Яа-яЁё]/.test(readmeContent)) ||
+                (locale !== 'en' && locale !== 'ru')
+            ) {
                 try {
                     readmeContent = await import(
                         `../content/local-docs/components/${libId}/${componentId}/README-${locale}.md`
@@ -530,11 +547,6 @@ export class ServerApi {
                     console.warn(
                         `Can't find local docs for "${componentId}", library "${libId}", lang "${locale}"`,
                     );
-                }
-            } else {
-                const res = await fetch(readmeUrl[locale], {headers});
-                if (res.status >= 200 && res.status < 300) {
-                    readmeContent = await res.text();
                 }
             }
 

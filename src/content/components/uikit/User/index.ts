@@ -26,8 +26,10 @@ export const userConfig: Component = {
                 type: 'input',
                 defaultValue: 'Charles Darwin',
             },
+            showDescription: {type: 'switch', defaultValue: true},
             description: {
                 type: 'input',
+                visibleWhen: 'showDescription',
                 defaultValue: 'charles@mail.ai',
             },
         },
