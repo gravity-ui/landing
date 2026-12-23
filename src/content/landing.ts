@@ -82,15 +82,15 @@ export const getLanding = ({
                 title: t('home:news_title'),
                 items: [
                     {
-                        date: '2026-12-15T00:00:00.000Z',
+                        date: '2026-12-22T00:00:00.000Z',
                         content: t('home:news_items_item1'),
                     },
                     {
-                        date: '2026-11-12T00:00:00.000Z',
+                        date: '2026-12-17T00:00:00.000Z',
                         content: t('home:news_items_item2'),
                     },
                     {
-                        date: '2026-09-04T09:00:00.000Z',
+                        date: '2026-12-15T00:00:00.000Z',
                         content: t('home:news_items_item3'),
                     },
                 ],
