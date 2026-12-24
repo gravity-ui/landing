@@ -79,8 +79,6 @@ export interface ThemeCreatorState {
     gravityTheme: GravityTheme;
     /** Mapping base colors tokens to their information (title, etc.) */
     paletteTokens: PaletteTokens;
-    showMainSettings: boolean;
-    advancedModeEnabled: boolean;
     advancedColorType: AdvancedColorType;
     changesExist: boolean;
 
