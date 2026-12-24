@@ -112,13 +112,6 @@ type ThemeCreatorAction =
           payload: ThemeCreatorState;
       }
     | {
-          type: 'openMainSettings';
-      }
-    | {
-          type: 'setAdvancedMode';
-          payload: boolean;
-      }
-    | {
           type: 'setAdvancedColorType';
           payload: AdvancedColorType;
       }
@@ -132,10 +125,6 @@ const applyUiAction = (
     action: ThemeCreatorAction,
 ): ThemeCreatorState | null => {
     switch (action.type) {
-        case 'openMainSettings':
-            return {...newState, showMainSettings: true};
-        case 'setAdvancedMode':
-            return {...newState, advancedModeEnabled: action.payload};
         case 'setAdvancedColorType':
             return {...newState, advancedColorType: action.payload};
         case 'setColorsSettingsType':
@@ -367,19 +356,6 @@ export const ThemeCreatorContextProvider: React.FC<ThemeCreatorProps> = ({
         });
     }, []);
 
-    const openMainSettings = React.useCallback(() => {
-        dispatchThemeCreator({
-            type: 'openMainSettings',
-        });
-    }, []);
-
-    const setAdvancedMode = React.useCallback((enabled: boolean) => {
-        dispatchThemeCreator({
-            type: 'setAdvancedMode',
-            payload: enabled,
-        });
-    }, []);
-
     const setAdvancedColorType = React.useCallback((type: AdvancedColorType) => {
         dispatchThemeCreator({
             type: 'setAdvancedColorType',
@@ -428,8 +404,6 @@ export const ThemeCreatorContextProvider: React.FC<ThemeCreatorProps> = ({
             updateFontFamilyTypeTitle,
             updateAdvancedTypography,
             updateFontFamily,
-            openMainSettings,
-            setAdvancedMode,
             setAdvancedColorType,
             importTheme,
             restoreState,
@@ -450,8 +424,6 @@ export const ThemeCreatorContextProvider: React.FC<ThemeCreatorProps> = ({
             updateAdvancedTypography,
             updateFontFamily,
             updateFontFamilyTypeTitle,
-            openMainSettings,
-            setAdvancedMode,
             setAdvancedColorType,
             importTheme,
             restoreState,

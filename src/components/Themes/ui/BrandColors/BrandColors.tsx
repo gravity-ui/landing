@@ -14,11 +14,7 @@ import './BrandColors.scss';
 
 const b = block('brand-colors');
 
-interface BrandColorsProps {
-    onSelectCustomColor: () => void;
-}
-
-export const BrandColors: React.FC<BrandColorsProps> = ({onSelectCustomColor}) => {
+export const BrandColors = () => {
     const {t} = useTranslation('themes');
 
     const [customModeEnabled, setCustomMode] = React.useState(false);
@@ -57,11 +53,6 @@ export const BrandColors: React.FC<BrandColorsProps> = ({onSelectCustomColor}) =
         [activeColorIndex, applyBrandPreset],
     );
 
-    const handleSelectCustomColor = React.useCallback(() => {
-        setCustomMode(true);
-        onSelectCustomColor();
-    }, [onSelectCustomColor]);
-
     return (
         <ThemeSection className={b()} title={t('title_brand-colors')}>
             <Flex direction="column">
@@ -85,7 +76,7 @@ export const BrandColors: React.FC<BrandColorsProps> = ({onSelectCustomColor}) =
                                 selected: customModeEnabled || activeColorIndex === -1,
                                 custom: true,
                             })}
-                            onClick={handleSelectCustomColor}
+                            onClick={() => setCustomMode(true)}
                         >
                             <div className={b('color-inner')} />
                             <Text variant="body-2">{t('label_custom-color')}</Text>

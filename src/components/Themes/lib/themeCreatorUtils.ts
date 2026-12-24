@@ -404,8 +404,6 @@ export function initThemeCreator(inputTheme: GravityTheme): ThemeCreatorState {
     return {
         gravityTheme,
         paletteTokens,
-        showMainSettings: false,
-        advancedModeEnabled: false,
         advancedColorType: 'basic-palette',
         changesExist: false,
         borders: {
