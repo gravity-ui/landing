@@ -128,6 +128,7 @@ export const AikitPlayground = memo(() => {
                     apiUrl="/api/chat"
                     fileUpload={fileUpload}
                     showClose={false}
+                    showMascot
                     showActionsOnHover
                     welcomeConfig={{
                         title: t('welcome.title'),
