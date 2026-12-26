@@ -1,4 +1,4 @@
-> Generated for `@gravity-ui/eslint-config@4.3.3`
+> Generated for `@gravity-ui/eslint-config@5.0.0`
 
 # ESlint Config
 
@@ -19,8 +19,10 @@ Install these in the host project at a compatible version:
 
 | Package | Version range |
 | --- | --- |
+| `eslint` | `^10.0.0` |
 | `prettier` | `^3.0.0` |
 | `typescript` | `>=4.8.4 <6.1.0` |
+| `eslint-plugin-jsx-a11y` | `^6.10.2` |
 
 ## Usage
 
@@ -58,7 +60,19 @@ export default [
 
 ### a11y
 
-If you want to spot accessibility issues, add corresponding config:
+Install `eslint-plugin-jsx-a11y` as a dev dependency if you use the accessibility config. Until the plugin declares ESLint 10 support, add the [npm peer dependency override](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y/pull/1081#issuecomment-7435814077) to your project's `package.json` before installing it:
+
+```json
+{
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
+  }
+}
+```
+
+Then add the accessibility config:
 
 ```js
 import baseConfig from '@gravity-ui/eslint-config';
@@ -101,4 +115,4 @@ export default [
 
 ---
 
-> Docs for `@gravity-ui/eslint-config@4.3.3`. Versioned at: `https://gravity-ui.com/llms/eslint-config/4.3.3/llms.txt` (exact), `https://gravity-ui.com/llms/eslint-config/4/llms.txt` (latest of major 4), `https://gravity-ui.com/llms/eslint-config/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.
+> Docs for `@gravity-ui/eslint-config@5.0.0`. Versioned at: `https://gravity-ui.com/llms/eslint-config/5.0.0/llms.txt` (exact), `https://gravity-ui.com/llms/eslint-config/5/llms.txt` (latest of major 5), `https://gravity-ui.com/llms/eslint-config/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.
