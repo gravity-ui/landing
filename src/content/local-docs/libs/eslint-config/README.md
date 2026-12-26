@@ -1,5 +1,10 @@
 # @gravity-ui/eslint-config
 
+## Requirements
+
+- Node.js `^22.18.0 || >=24.11.0`.
+- ESLint `^10.0.0`.
+
 ## Install
 
 ```
@@ -42,7 +47,19 @@ export default [
 
 ### a11y
 
-If you want to spot accessibility issues, add corresponding config:
+Install `eslint-plugin-jsx-a11y` as a dev dependency if you use the accessibility config. Until the plugin declares ESLint 10 support, add the [npm peer dependency override](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y/pull/1081#issuecomment-7435814077) to your project's `package.json` before installing it:
+
+```json
+{
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
+  }
+}
+```
+
+Then add the accessibility config:
 
 ```js
 import baseConfig from '@gravity-ui/eslint-config';
@@ -73,3 +90,8 @@ export default [
   },
 ];
 ```
+
+## Migrating from ESLint 9
+
+- Import rules keep their `import/*` IDs. Move custom import settings to the `import-x/*` namespace and use `import-x/resolver-next` for resolver instances.
+- The React config now uses `@eslint-react/eslint-plugin`. Update custom `react/*` rules and inline directives to their [`@eslint-react/*` equivalents](https://github.com/Rel1cx/eslint-react), where available. For example, `react/jsx-key` becomes `@eslint-react/no-missing-key`. The `react/prop-types` and `react/sort-comp` overrides are removed. The two React Hooks rules keep their `react-hooks/*` IDs.
