@@ -39,8 +39,6 @@ export interface ThemeCreatorMethodsContextType {
     removeFontFamilyType: ({fontType}: {fontType: string}) => void;
     updateAdvancedTypographySettings: (params: UpdateAdvancedTypographySettingsParams) => void;
     updateAdvancedTypography: () => void;
-    openMainSettings: () => void;
-    setAdvancedMode: (enabled: boolean) => void;
     setAdvancedColorType: (type: AdvancedColorType) => void;
     importTheme: (theme: GravityTheme) => void;
     /** Puts back a whole editor state saved earlier, e.g. across a sign-in redirect. */
@@ -64,8 +62,6 @@ export const ThemeCreatorMethodsContext = createContext<ThemeCreatorMethodsConte
     removeFontFamilyType: noop,
     updateAdvancedTypographySettings: noop,
     updateAdvancedTypography: noop,
-    openMainSettings: noop,
-    setAdvancedMode: noop,
     setAdvancedColorType: noop,
     importTheme: noop,
     restoreState: noop,

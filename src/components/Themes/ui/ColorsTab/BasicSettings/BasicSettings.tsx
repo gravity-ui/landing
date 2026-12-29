@@ -1,11 +1,9 @@
-import {Sliders} from '@gravity-ui/icons';
-import {Button, Flex, Icon} from '@gravity-ui/uikit';
+import {Flex} from '@gravity-ui/uikit';
 import {Trans, useTranslation} from 'next-i18next';
-import {Fragment, useCallback, useMemo} from 'react';
+import {useMemo} from 'react';
 
 import {useLocale} from '../../../../../hooks/useLocale';
 import {block} from '../../../../../utils';
-import {useThemeCreator, useThemeCreatorMethods} from '../../../hooks/useThemeCreator';
 import {BasicPalette} from '../../BasicPalette/BasicPalette';
 import {MainSettings} from '../../MainSettings/MainSettings';
 import {
@@ -73,52 +71,24 @@ export const BasicSettings = () => {
         [locale],
     );
 
-    const {advancedModeEnabled, showMainSettings} = useThemeCreator();
-    const {setAdvancedMode, openMainSettings} = useThemeCreatorMethods();
-
-    const toggleAdvancedMode = useCallback(
-        () => setAdvancedMode(!advancedModeEnabled),
-        [setAdvancedMode, advancedModeEnabled],
-    );
-
     return (
         <Flex direction="column" className={b('wrapper')}>
-            {showMainSettings ? (
-                <MainSettings
-                    advancedModeEnabled={advancedModeEnabled}
-                    toggleAdvancedMode={toggleAdvancedMode}
-                />
-            ) : (
-                <Button
-                    className={b('switch-button')}
-                    onClick={openMainSettings}
-                    view="normal"
-                    size="xl"
-                >
-                    <Icon data={Sliders} size={20} />
-                    {t('action_edit-theme')}
-                </Button>
-            )}
-
-            {advancedModeEnabled && (
-                <Fragment>
-                    <BasicPalette />
-                    <PrivateColorsSettings
-                        title={t('advanced_brand_palette')}
-                        cardsTitle={
-                            <Trans i18nKey="palette_colors_description" t={t}>
-                                <br />
-                            </Trans>
-                        }
-                        options={advancedColorsOptions}
-                    />
-                    <PrivateColorsSettings
-                        title={t('additional_colors')}
-                        cardsTitle={t('label_links-color')}
-                        options={additionalColorsOptions}
-                    />
-                </Fragment>
-            )}
+            <MainSettings />
+            <BasicPalette />
+            <PrivateColorsSettings
+                title={t('advanced_brand_palette')}
+                cardsTitle={
+                    <Trans i18nKey="palette_colors_description" t={t}>
+                        <br />
+                    </Trans>
+                }
+                options={advancedColorsOptions}
+            />
+            <PrivateColorsSettings
+                title={t('additional_colors')}
+                cardsTitle={t('label_links-color')}
+                options={additionalColorsOptions}
+            />
         </Flex>
     );
 };
