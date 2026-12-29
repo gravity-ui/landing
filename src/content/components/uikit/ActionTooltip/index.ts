@@ -17,7 +17,9 @@ export const actionTooltipConfig = {
             import('./ActionTooltipComponent').then((mod) => mod.ActionTooltipComponent),
         ),
         props: {
+            showTitle: {type: 'switch', defaultValue: true},
             title: {
+                visibleWhen: 'showTitle',
                 type: 'input',
                 defaultValue: 'Title',
             },
@@ -25,7 +27,9 @@ export const actionTooltipConfig = {
                 type: 'input',
                 defaultValue: 'Description',
             },
+            showHotkey: {type: 'switch', defaultValue: true},
             hotkey: {
+                visibleWhen: 'showHotkey',
                 type: 'input',
                 defaultValue: 'shift+t',
             },
@@ -35,8 +39,8 @@ export const actionTooltipConfig = {
             },
             trigger: {
                 type: 'select',
-                values: mappingOptions(['focus', 'hover']),
-                defaultValue: 'hover',
+                values: mappingOptions(['always', 'hover', 'focus']),
+                defaultValue: 'always',
             },
             placement: {
                 type: 'select',

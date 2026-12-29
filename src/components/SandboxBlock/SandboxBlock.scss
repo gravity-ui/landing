@@ -141,13 +141,13 @@ $minSize: 768px;
     &__top-actions {
         display: flex;
         justify-content: space-between;
-        padding: 12px 10px;
+        padding: 5px 3px;
         border-left: 1px solid rgba(255, 255, 255, 0.2);
         border-bottom: 1px solid rgba(255, 255, 255, 0.2);
 
         &-wrapper {
             display: flex;
-            gap: 16px;
+            gap: 2px;
         }
 
         @media (max-width: map-get(pcVariables.$gridBreakpoints, 'md') - 1) {
@@ -169,21 +169,30 @@ $minSize: 768px;
     }
 
     & &__control-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        border-radius: 4px;
+        background: transparent;
+        color: inherit;
         cursor: pointer;
-        height: 18px;
 
-        svg {
-            path {
-                opacity: 0.5;
-            }
+        &:focus-visible {
+            outline: 2px solid var(--g-color-line-focus);
         }
 
-        &-disabled {
-            svg {
-                path {
-                    fill: var(--g-color-text-hint);
-                }
-            }
+        svg path {
+            opacity: 0.5;
+        }
+
+        &[aria-disabled='true'] {
+            color: var(--g-color-text-hint);
+            cursor: default;
         }
     }
 }

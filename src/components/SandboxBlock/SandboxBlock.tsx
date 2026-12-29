@@ -23,6 +23,7 @@ import React from 'react';
 
 import themeIcon from '../../assets/icons/theme.svg';
 import {EnvironmentContext} from '../../contexts';
+import {useLocale} from '../../hooks/useLocale';
 import {block} from '../../utils';
 
 import './SandboxBlock.scss';
@@ -31,9 +32,11 @@ import type {OptionType, SandboxBlockTypes} from './types';
 const b = block('sandbox-block');
 
 const SandboxBlock = React.memo<SandboxBlockTypes>(
-    ({libId, componentId, sandboxConfig, isSupportRTL}) => {
+    ({libId, componentId, sandboxConfig, updateOnInteraction, isSupportRTL}) => {
         const {t} = useTranslation('component');
         const {isClient} = React.useContext(EnvironmentContext);
+        // Middleware strips locale prefixes from /sandbox routes.
+        const locale = useLocale();
 
         const [props, setProps] = React.useState(() => {
             const defaultProps: Record<string, string | number | boolean | undefined> = {};
@@ -49,12 +52,57 @@ const SandboxBlock = React.memo<SandboxBlockTypes>(
             return defaultProps;
         });
 
-        const [isIframeLoaded, setIsIframeLoaded] = React.useState(false);
+        const [previewVersion, setPreviewVersion] = React.useState(0);
+        const isIframeLoaded = previewVersion > 0;
         const [isFullScreen, setIsFullScreen] = React.useState(false);
         const [iframeTheme, setIframeTheme] = React.useState<Theme>('dark');
         const [iframeDirection, setIframeDirection] = React.useState<Direction>('ltr');
 
         const iframeRef = React.useRef() as React.MutableRefObject<HTMLIFrameElement | null>;
+        const fullScreenButtonRef = React.useRef<HTMLButtonElement>(null);
+
+        React.useEffect(() => {
+            if (!isFullScreen) return undefined;
+
+            const onKeyDown = (event: KeyboardEvent) => {
+                if (event.key === 'Escape' && !event.defaultPrevented) {
+                    setIsFullScreen(false);
+                    fullScreenButtonRef.current?.focus();
+                }
+            };
+
+            // Keyboard events inside the preview do not bubble to the parent window.
+            const preview = iframeRef.current?.contentDocument;
+            window.addEventListener('keydown', onKeyDown);
+            preview?.addEventListener('keydown', onKeyDown);
+            return () => {
+                window.removeEventListener('keydown', onKeyDown);
+                preview?.removeEventListener('keydown', onKeyDown);
+            };
+        }, [isFullScreen, previewVersion]);
+
+        React.useEffect(() => {
+            const onPreviewUpdate = (event: MessageEvent) => {
+                if (
+                    event.origin !== window.origin ||
+                    event.source !== iframeRef.current?.contentWindow
+                )
+                    return;
+                if (event.data?.type === 'sandbox-ready') {
+                    setPreviewVersion((version) => version + 1);
+                } else if (updateOnInteraction && event.data?.type === 'sandbox-control-update') {
+                    const updates: Record<string, number | boolean> = {};
+                    for (const key of updateOnInteraction) {
+                        const value = event.data.updates?.[key];
+                        if (typeof value !== 'boolean' && !Number.isFinite(value)) return;
+                        updates[key] = value;
+                    }
+                    setProps((current) => ({...current, ...updates}));
+                }
+            };
+            window.addEventListener('message', onPreviewUpdate);
+            return () => window.removeEventListener('message', onPreviewUpdate);
+        }, [updateOnInteraction]);
 
         const options = React.useMemo(() => {
             if (!sandboxConfig) return null;
@@ -62,6 +110,8 @@ const SandboxBlock = React.memo<SandboxBlockTypes>(
 
             return propsKeys.map((prop) => {
                 const option = sandboxConfig[prop];
+
+                if (option.visibleWhen && !props[option.visibleWhen]) return null;
 
                 switch (option.type) {
                     case 'select':
@@ -71,6 +121,7 @@ const SandboxBlock = React.memo<SandboxBlockTypes>(
                                     <Text className={b('prop-title')}>{prop}</Text>
                                     <Select
                                         key={prop}
+                                        aria-label={prop}
                                         value={[props[prop as keyof typeof props] as string]}
                                         placeholder={prop}
                                         options={option.values as OptionType[]}
@@ -94,6 +145,7 @@ const SandboxBlock = React.memo<SandboxBlockTypes>(
                                     <Text className={b('prop-title')}>{prop}</Text>
                                     <SegmentedRadioGroup
                                         key={prop}
+                                        aria-label={prop}
                                         value={props[prop as keyof typeof props] as string}
                                         options={option.values as OptionType[]}
                                         width="max"
@@ -117,6 +169,7 @@ const SandboxBlock = React.memo<SandboxBlockTypes>(
                                         <Text variant="body-1">{prop}</Text>
                                         <Switch
                                             key={prop}
+                                            controlProps={{'aria-label': prop}}
                                             title={prop}
                                             size="m"
                                             disabled={!isIframeLoaded}
@@ -139,6 +192,7 @@ const SandboxBlock = React.memo<SandboxBlockTypes>(
                                 <div className={b('prop')}>
                                     <Text className={b('prop-title')}>{prop}</Text>
                                     <TextInput
+                                        controlProps={{'aria-label': prop}}
                                         placeholder={prop}
                                         disabled={!isIframeLoaded}
                                         value={props[prop as keyof typeof props] as string}
@@ -159,10 +213,8 @@ const SandboxBlock = React.memo<SandboxBlockTypes>(
             });
         }, [sandboxConfig, props, isIframeLoaded]);
 
-        const handleIframeLoad = React.useCallback(() => setIsIframeLoaded(true), []);
-
         React.useEffect(() => {
-            if (isIframeLoaded) {
+            if (previewVersion > 0) {
                 iframeRef.current?.contentWindow?.postMessage(
                     {
                         pageProps: {theme: iframeTheme, direction: iframeDirection},
@@ -171,11 +223,13 @@ const SandboxBlock = React.memo<SandboxBlockTypes>(
                     window.origin,
                 );
             }
-        }, [isIframeLoaded, props, iframeTheme, iframeDirection]);
+        }, [previewVersion, props, iframeTheme, iframeDirection]);
 
         const isRtl = iframeDirection === 'rtl';
 
         const rtlIcon = isRtl ? TextAlignRight : TextAlignLeft;
+        const directionLabel = isSupportRTL ? t(isRtl ? 'rtlOff' : 'rtlOn') : t('rtlNotSupported');
+        const fullScreenLabel = t(isFullScreen ? 'exitFullScreen' : 'enterFullScreen');
 
         const handleThemeChange = React.useCallback(() => {
             setIframeTheme((theme) => (theme === 'dark' ? 'light' : 'dark'));
@@ -197,13 +251,10 @@ const SandboxBlock = React.memo<SandboxBlockTypes>(
                         {isClient ? (
                             <iframe
                                 ref={iframeRef}
-                                src={
-                                    window &&
-                                    `${window?.location.origin}/sandbox/${libId}/${componentId}`
-                                }
+                                title={t('sandboxPreview', {component: componentId})}
+                                src={`/sandbox/${libId}/${componentId}?lang=${locale}`}
                                 frameBorder={0}
                                 className={b('iframe')}
-                                onLoad={handleIframeLoad}
                             />
                         ) : (
                             <Skeleton className={b('iframe')} />
@@ -213,52 +264,42 @@ const SandboxBlock = React.memo<SandboxBlockTypes>(
                         <div className={b('top-actions')}>
                             <div className={b('top-actions-wrapper')}>
                                 <Tooltip content={t('theme')}>
-                                    <div
-                                        tabIndex={0}
-                                        role="button"
+                                    <button
+                                        type="button"
+                                        aria-label={t('theme')}
                                         className={b('control-icon')}
                                         onClick={handleThemeChange}
                                     >
                                         <Icon data={themeIcon} size={18} />
-                                    </div>
+                                    </button>
                                 </Tooltip>
 
-                                {isSupportRTL && (
-                                    <Tooltip content={isRtl ? t('rtlOff') : t('rtlOn')}>
-                                        <div
-                                            tabIndex={0}
-                                            role="button"
-                                            className={b('control-icon')}
-                                            onClick={handleDirectionChange}
-                                        >
-                                            <Icon className={b('icon')} data={rtlIcon} size={18} />
-                                        </div>
-                                    </Tooltip>
-                                )}
-                                {!isSupportRTL && (
-                                    <Tooltip content={t('rtlNotSupported')}>
-                                        <div
-                                            tabIndex={0}
-                                            role="button"
-                                            className={b('control-icon-disabled')}
-                                        >
-                                            <Icon data={rtlIcon} size={18} />
-                                        </div>
-                                    </Tooltip>
-                                )}
+                                <Tooltip content={directionLabel}>
+                                    <button
+                                        type="button"
+                                        aria-label={directionLabel}
+                                        aria-disabled={!isSupportRTL}
+                                        className={b('control-icon')}
+                                        onClick={isSupportRTL ? handleDirectionChange : undefined}
+                                    >
+                                        <Icon data={rtlIcon} size={18} />
+                                    </button>
+                                </Tooltip>
                             </div>
-                            <div
-                                tabIndex={0}
-                                role="button"
+                            <button
+                                ref={fullScreenButtonRef}
+                                type="button"
+                                aria-label={fullScreenLabel}
+                                title={fullScreenLabel}
                                 className={b('control-icon')}
                                 onClick={handleFullScreenChange}
                             >
                                 {isFullScreen ? (
-                                    <ChevronsCollapseUpRight height={18} />
+                                    <ChevronsCollapseUpRight aria-hidden height={18} />
                                 ) : (
-                                    <ChevronsExpandUpRight height={18} />
+                                    <ChevronsExpandUpRight aria-hidden height={18} />
                                 )}
-                            </div>
+                            </button>
                         </div>
                         <div className={b('actions')}>{options}</div>
                     </div>

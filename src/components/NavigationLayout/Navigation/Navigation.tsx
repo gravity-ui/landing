@@ -11,6 +11,13 @@ import './Navigation.scss';
 
 const b = block('navigation-layout-navigation');
 
+function normalizeSearch(value: string) {
+    return value
+        .toLowerCase()
+        .replace(/[\s._-]+/g, '')
+        .replace(/ё/g, 'е');
+}
+
 export type NavigationProps = {
     sections: Section[];
     sectionId: string;
@@ -33,61 +40,34 @@ export const Navigation = React.memo<NavigationProps>(
     }) => {
         const [filterString, setFilterString] = React.useState('');
 
-        const [openState, setOpenState] = React.useState(() => {
-            return sections.reduce<Record<string, boolean>>((acc, item) => {
-                // eslint-disable-next-line no-param-reassign
-                acc[item.id] = true;
-                return acc;
-            }, {});
-        });
+        const [openState, setOpenState] = React.useState<Record<string, boolean>>({});
 
         const windowBreakpoint = useWindowBreakpoint();
         const isMobile = windowBreakpoint < BREAKPOINTS.lg;
 
-        const [filteredSections, setFilteredSections] = React.useState(sections);
-        React.useEffect(() => {
-            setFilteredSections(sections);
-        }, [sections]);
+        const filteredSections = React.useMemo(() => {
+            const query = normalizeSearch(filterString);
+            if (!query) return sections;
 
-        const filterStringUpdateHandle = React.useCallback(
-            (newValue: string) => {
-                setFilterString(newValue);
+            const matches = (value: string) => normalizeSearch(value).includes(query);
+            return sections.flatMap((section) => {
+                if (matches(section.title)) return [section];
+                const subSections = section.subSections?.filter(
+                    (item) =>
+                        matches(item.title) ||
+                        matches(item.id) ||
+                        item.searchAliases?.some(matches),
+                );
+                return subSections?.length ? [{...section, subSections}] : [];
+            });
+        }, [filterString, sections]);
 
-                if (newValue) {
-                    const newOpenState = {...openState};
-                    const filterStringLower = newValue.toLowerCase().trim();
-
-                    const filtered = filterStringLower
-                        ? sections.reduce<Section[]>((acc, section) => {
-                              if (section.title.toLowerCase().includes(filterStringLower)) {
-                                  newOpenState[section.id] = true;
-
-                                  const subSections = section.subSections?.filter((subSection) =>
-                                      subSection.title.toLowerCase().includes(filterStringLower),
-                                  );
-                                  acc.push({...section, subSections});
-                              } else {
-                                  const subSections = section.subSections?.filter((subSection) =>
-                                      subSection.title.toLowerCase().includes(filterStringLower),
-                                  );
-                                  if (subSections && subSections.length > 0) {
-                                      newOpenState[section.id] = true;
-                                      acc.push({...section, subSections});
-                                  }
-                              }
-
-                              return acc;
-                          }, [])
-                        : sections;
-
-                    setOpenState(newOpenState);
-                    setFilteredSections(filtered);
-                } else {
-                    setFilteredSections(sections);
-                }
-            },
-            [openState, sections],
-        );
+        const filterStringUpdateHandle = (value: string) => {
+            setFilterString(value);
+            if (value) {
+                setOpenState({});
+            }
+        };
 
         return (
             <div className={b()}>
@@ -108,7 +88,7 @@ export const Navigation = React.memo<NavigationProps>(
                                 <SectionBlock
                                     key={section.id}
                                     data={section}
-                                    isOpen={openState[section.id]}
+                                    isOpen={openState[section.id] ?? true}
                                     setIsOpen={(val) => {
                                         setOpenState({...openState, [section.id]: val});
                                     }}

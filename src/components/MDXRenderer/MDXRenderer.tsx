@@ -1,6 +1,7 @@
 import {EvaluateOptions, evaluateSync} from '@mdx-js/mdx';
 import * as provider from '@mdx-js/react';
 import type {MDXContent} from 'mdx/types';
+import dynamic from 'next/dynamic';
 import Prism from 'prismjs';
 import 'prismjs/components/prism-bash.js';
 import 'prismjs/components/prism-jsx.js';
@@ -12,12 +13,16 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 
-import {CONTENT_WRAPPER_ID} from '../../constants';
-
 import {componentsAvailableInMDX, uikit8ComponentsAvailableInMDX} from './constants';
 import RemarkLinkRewriteSync from './remark-plugins/remark-link-rewrite-sync';
 import {prepareUIKitReadme} from './uikit-readme-examples';
 import {getCustomImg} from './utils';
+
+const ControlGuideExample = dynamic(() =>
+    import('../../content/components/uikit/ControlGuideExamples').then(
+        (mod) => mod.ControlGuideExample,
+    ),
+);
 
 type Props = {
     text: string;
@@ -83,6 +88,7 @@ export const MDXRenderer = React.memo<Props>(
             const CustomImg = getCustomImg({absoluteImgPath});
             const examples = uikit8 ? uikit8ComponentsAvailableInMDX : componentsAvailableInMDX;
             return {
+                ControlGuideExample: ControlGuideExample as MDXContent,
                 img: CustomImg,
                 Img: CustomImg,
                 ...(withComponents && examples),
@@ -95,17 +101,13 @@ export const MDXRenderer = React.memo<Props>(
 
         React.useEffect(() => {
             if (isMounted) {
-                const content = document.getElementById(CONTENT_WRAPPER_ID);
                 try {
-                    const sectionId = decodeURI(window.location.hash).split('#')[1];
-                    const section = document.querySelector<HTMLElement>('#' + sectionId);
-
-                    if (content && section) {
-                        content.scrollTo({
-                            top: section.offsetTop,
-                            behavior: 'smooth',
-                        });
-                    }
+                    const hash = decodeURI(window.location.hash.slice(1));
+                    const designTab =
+                        new URLSearchParams(window.location.search).get('tabId') === 'design';
+                    const sectionId = hash || (designTab ? 'design-guidelines' : '');
+                    if (!sectionId) return;
+                    document.getElementById(sectionId)?.scrollIntoView();
                 } catch (err) {
                     console.error(err);
                 }

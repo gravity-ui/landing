@@ -11,10 +11,12 @@ import React, {FC} from 'react';
 export interface SandboxProps {
     isMobile: boolean;
     action: string;
-    theme: ToastProps['theme'] | 'undefined';
+    showTitle: boolean;
+    showDescription: boolean;
+    showAction: boolean;
 }
 
-type Props = Omit<ToastProps, 'theme'> & SandboxProps;
+type Props = ToastProps & SandboxProps;
 
 const ToasterComponentAPI: FC<ToastProps> = (props) => {
     const toasterInstance = useToaster();
@@ -33,9 +35,13 @@ const ToasterComponentAPI: FC<ToastProps> = (props) => {
 export const ToasterProxy: FC<Props> = ({
     name = 'demo-toast',
     isMobile,
+    showTitle,
+    title,
+    showDescription,
+    content,
+    showAction,
     action,
     autoHiding,
-    theme,
     ...props
 }) => {
     return (
@@ -44,9 +50,14 @@ export const ToasterProxy: FC<Props> = ({
                 <ToasterComponentAPI
                     {...props}
                     name={name}
+                    title={showTitle ? title : undefined}
+                    content={showDescription ? content : undefined}
                     autoHiding={autoHiding === false ? autoHiding : 5000}
-                    actions={[{label: action, removeAfterClick: false, onClick() {}}]}
-                    theme={theme === 'undefined' ? undefined : theme}
+                    actions={
+                        showAction && action
+                            ? [{label: action, removeAfterClick: false, onClick() {}}]
+                            : undefined
+                    }
                 />
                 <ToasterComponent />
             </ToasterProvider>

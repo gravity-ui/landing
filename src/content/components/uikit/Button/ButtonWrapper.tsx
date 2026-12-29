@@ -1,5 +1,6 @@
 import {Gear} from '@gravity-ui/icons';
 import {Button, ButtonProps, Icon} from '@gravity-ui/uikit-v8';
+import {useTranslation} from 'next-i18next';
 import {FC} from 'react';
 
 export const ButtonWrapper: FC<
@@ -8,16 +9,14 @@ export const ButtonWrapper: FC<
         endIcon?: boolean;
         onlyIcon?: boolean;
     }
-> = (props) => {
+> = ({onlyIcon, startIcon, endIcon, children, ...props}) => {
+    const {t} = useTranslation('component');
+
     return (
-        <Button {...props}>
-            {props.onlyIcon
-                ? [<Icon data={Gear} />]
-                : [
-                      props.startIcon && <Icon data={Gear} />,
-                      props.children,
-                      props.endIcon && <Icon data={Gear} />,
-                  ]}
+        <Button aria-label={onlyIcon ? t('sandboxSettings') : undefined} {...props}>
+            {(onlyIcon || startIcon) && <Icon data={Gear} />}
+            {!onlyIcon && children}
+            {!onlyIcon && endIcon && <Icon data={Gear} />}
         </Button>
     );
 };

@@ -2,6 +2,7 @@ import dynamic from 'next/dynamic';
 
 import {Repos} from '../../../../types/common';
 import {getGithubUrl, getReadmeUrl} from '../../utils';
+import {loadingTypeControl} from '../loadingTypes';
 
 const getterOptions = {repoName: Repos.Uikit, componentName: 'Skeleton'};
 
@@ -15,10 +16,8 @@ export const skeletonConfig = {
     },
     sandbox: {
         component: dynamic(() =>
-            import('@gravity-ui/uikit-v8').then((mod) =>
-                mod.Skeleton.bind(null, {style: {height: '80px'}}),
-            ),
+            import('./SkeletonComponent').then((mod) => mod.SkeletonComponent),
         ),
-        props: {},
+        props: {type: loadingTypeControl},
     },
 };

@@ -79,6 +79,11 @@ $block: '.#{variables.$ns}navigation-layout';
     &__content-wrap {
         flex-grow: 1;
         overflow: auto;
+
+        // OverlayScrollbars' stacking context would keep the fullscreen controls under the menu.
+        [data-overlayscrollbars-viewport]:has(.#{variables.$ns}sandbox-block_full-screen) {
+            z-index: auto;
+        }
     }
 
     &__content {

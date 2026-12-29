@@ -1,5 +1,6 @@
 import dynamic from 'next/dynamic';
 
+import avatar from '../../../../assets/avatar-1.png';
 import {Repos} from '../../../../types/common';
 import type {Component} from '../../types';
 import {getGithubUrl, getReadmeUrl, mappingOptions} from '../../utils';
@@ -15,8 +16,19 @@ export const userLabelConfig: Component = {
         readmeUrl: getReadmeUrl(getterOptions),
     },
     sandbox: {
-        component: dynamic(() => import('@gravity-ui/uikit-v8').then((mod) => mod.UserLabel)),
+        component: dynamic(() => import('./UserLabelSandbox').then((mod) => mod.UserLabelSandbox)),
         props: {
+            size: {
+                type: 'radioButton',
+                values: mappingOptions(['xs', 's', 'm', 'l', 'xl']),
+                defaultValue: 's',
+            },
+            state: {
+                type: 'radioButton',
+                values: mappingOptions(['default', 'hover']),
+                defaultValue: 'default',
+            },
+            closable: {type: 'switch', defaultValue: false},
             view: {
                 type: 'radioButton',
                 values: mappingOptions(['outlined', 'clear']),
@@ -29,8 +41,7 @@ export const userLabelConfig: Component = {
             },
             avatar: {
                 type: 'input',
-                defaultValue:
-                    'https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Charles_Darwin_by_Julia_Margaret_Cameron%2C_c._1868.jpg/193px-Charles_Darwin_by_Julia_Margaret_Cameron%2C_c._1868.jpg',
+                defaultValue: avatar.src,
             },
             text: {
                 type: 'input',

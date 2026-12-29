@@ -14,7 +14,7 @@ export const labelConfig = {
         readmeUrl: getReadmeUrl(getterOptions),
     },
     sandbox: {
-        component: dynamic(() => import('@gravity-ui/uikit-v8').then((mod) => mod.Label)),
+        component: dynamic(() => import('./LabelComponent').then((mod) => mod.LabelComponent)),
         props: {
             theme: {
                 type: 'select',
@@ -24,6 +24,7 @@ export const labelConfig = {
                     'success',
                     'warning',
                     'danger',
+                    'utility',
                     'unknown',
                     'clear',
                 ]),
@@ -31,14 +32,15 @@ export const labelConfig = {
             },
             type: {
                 type: 'radioButton',
-                values: mappingOptions(['default', 'close', 'copy']),
+                values: mappingOptions(['default', 'close', 'copy', 'info']),
                 defaultValue: 'default',
             },
             size: {
                 type: 'radioButton',
-                values: mappingOptions(['xs', 's', 'm']),
+                values: mappingOptions(['2xs', 'xs', 's', 'm']),
                 defaultValue: 's',
             },
+            iconOnly: {type: 'switch', defaultValue: false},
             disabled: {
                 type: 'switch',
                 defaultValue: false,

@@ -1,7 +1,7 @@
 import dynamic from 'next/dynamic';
 
 import {Repos} from '../../../../types/common';
-import {getGithubUrl, getReadmeUrl} from '../../utils';
+import {getGithubUrl, getReadmeUrl, mappingOptions} from '../../utils';
 
 const getterOptions = {repoName: Repos.Uikit, componentName: 'Breadcrumbs'};
 
@@ -18,6 +18,13 @@ export const breadcrumbsConfig = {
             import('./BreadcrumbsWrapper').then((mod) => mod.BreadcrumbsWrapper),
         ),
         props: {
+            separator: {type: 'select', values: mappingOptions(['/', '—', '›']), defaultValue: '/'},
+            startIcon: {type: 'switch', defaultValue: false},
+            endArea: {
+                type: 'select',
+                values: mappingOptions(['none', 'action', 'label', 'select', 'text']),
+                defaultValue: 'none',
+            },
             showRoot: {
                 type: 'switch',
                 defaultValue: false,

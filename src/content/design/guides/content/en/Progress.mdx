@@ -1,12 +1,10 @@
 This is a component for embedding a horizontal bar chart into various interfaces. It can show data distribution, share, or progress.
 
-## Use cases
+## When to use
 
-✅ **When to use**
-Use it when you need to show the level of completion or filling of an entity such as free space on the disk, the number of completed tasks, etc.
+**Use Progress** to show a value relative to a known maximum or to compare several values on a shared scale.
 
-🚫**When not to use**
-When you need to show a single value without comparison. For example, you can use Progress to show 15/60, but not 15 alone.
+**Avoid Progress** when the scale has no defined bounds and the bar cannot communicate a proportion.
 
 ## Structure
 
@@ -40,15 +38,15 @@ When you need to show a single value without comparison. For example, you can us
 
 **Misc** is used in neutral cases, when you do not want to use Default.
 
-## Scope
+## Display
 
 1. **Changing the color depending on the progress value**. You can configure this component to change color depending on the progress value, for example, the standard indication is blue (info), and 100% is green (success).
 
-   ![Scope](/static/images/design/Progress/progress-0004.png)
-
-2. **Loading animation. Use** it to show real-time progress to the user, for example, when uploading files from a computer.
-
    ![Scope](/static/images/design/Progress/progress-0005.png)
+
+2. **Loading animation.** Use it to show real-time progress to the user, for example, when uploading files from a computer.
+
+   ![Scope](/static/images/design/Progress/progress-0004.png)
 
 3. **Custom colors.** You can use your set of Progress colors when all other options do not fit: use a custom color and combine multiple colors.
 
@@ -61,11 +59,11 @@ You can combine this component with text, embed it into other components, for ex
 
 1. In sections with file upload/download
 
-   ![Progress](/static/images/design/Progress/progress-0007.png)
+   ![Progress](/static/images/design/Progress/progress-0008.png)
 
 2. In cards, for example, in a checklist with issues
 
-   ![Progress](/static/images/design/Progress/progress-0008.png)
+   ![Progress](/static/images/design/Progress/progress-0007.png)
 
 3. In tables, e.g., to show disk usage.
 

@@ -1,6 +1,5 @@
 import {Col, Grid, Row} from '@gravity-ui/page-constructor';
 import {Icon} from '@gravity-ui/uikit';
-import {useRouter} from 'next/router';
 import React from 'react';
 
 import soonLabelIcon from '../../assets/icons/soon-label.svg';
@@ -17,9 +16,6 @@ type Props = {
 };
 
 export const ComponentsLibrary: React.FC<Props> = ({lib}) => {
-    const router = useRouter();
-    const {tabId} = router.query;
-
     return (
         <div className={b()}>
             <div className={b('header', {primary: lib.primary})}>
@@ -42,9 +38,7 @@ export const ComponentsLibrary: React.FC<Props> = ({lib}) => {
                             const wrapperComponentProps = component.isComingSoon
                                 ? {}
                                 : {
-                                      href: `/components/${lib.id}/${component.id}${
-                                          tabId ? `?tabId=${tabId}` : ''
-                                      }`,
+                                      href: `/components/${lib.id}/${component.id}`,
                                   };
 
                             return (

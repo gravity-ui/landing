@@ -15,10 +15,17 @@ export const dialogConfig = {
     sandbox: {
         component: dynamic(() => import('./DialogComponent').then((mod) => mod.DialogComponent)),
         props: {
-            children: {
+            showDescription: {type: 'switch', defaultValue: true},
+            description: {
                 type: 'input',
+                visibleWhen: 'showDescription',
+                defaultValue: 'Dialog description',
             },
+            mainButton: {type: 'switch', defaultValue: true},
+            secondButton: {type: 'switch', defaultValue: true},
+            additionalButton: {type: 'switch', defaultValue: true},
             showError: {
+                visibleWhen: 'mainButton',
                 type: 'switch',
                 defaultValue: false,
             },

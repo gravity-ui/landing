@@ -49,22 +49,22 @@ UserLabel — a component for displaying a user profile or email
 
 --- */}
 
-# Scope
+# Types
 
-![86.png](/static/images/design/UserLabel/86.png)
+![Outlined and clear labels](/static/images/design/UserLabel/86.png)
 
 **Theme**
 
-The component has two themes. In the Clear theme, the outline, background, and icons of the component are disabled.
+By default, the label has an outline (`view="outlined"`). With `view="clear"`, the label has no outline or background and the avatar stays visible.
 
-![87.png](/static/images/design/UserLabel/87.png)
+![Photo, email icon, and initials](/static/images/design/UserLabel/87.png)
 
 **Icon type**
 
-The component supports several types of icons by default. User avatars, email icons, or letter-based identifiers. Optionally, the icon can be replaced with a custom one.
+For a person, show a photo, initials, or a custom icon. For an email address, use the envelope icon.
 
-![88.png](/static/images/design/UserLabel/88.png)
+![Separate click targets for the label and close button](/static/images/design/UserLabel/88.png)
 
 **Actions on click**
 
-The component allows you to initiate custom events by clicking on the avatar in the component's text area, as well as events that are triggered by clicking on the 'X' icon.
+Clicking the avatar or text calls `onClick`. Clicking the close button calls `onCloseClick`. For example, clicking a name can open a profile, while clicking the close button can remove the person from a recipient list.

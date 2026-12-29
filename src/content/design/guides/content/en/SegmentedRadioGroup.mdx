@@ -1,24 +1,14 @@
 SegmentedRadioGroup is a set of two or more buttons arranged in a row and combined into a group, working on the principle of band switches in radio receivers. In order to avoid confusion with Radio switches, they are also referred to as Segmented-control.
 
-## When to use
+## Usage
 
-SegmentedRadioGroup is used to choose from two or more options when filling out a form, filtering a list or table, changing a page's layout, or adjusting a tool's operating mode. It is more user-friendly than a drop-down menu because all options are displayed at once.
+Use `SegmentedRadioGroup` to choose one option in a form, filter a list or table, switch page layouts, or change a tool's mode. Users can see all the options at once.
 
-SegmentedRadioGroup options must be contextually related and mutually exclusive.
-
-The number of options should be limited to 2-5, and their names should be brief (up to 3 words).
-
-When initializing a SegmentedRadioGroup, at least one option should be selected by default.
+Use `defaultValue` to select one option initially.
 
 ## When not to use
 
-If multiple options are available, use a checkbox or a drop-down list (Select).
-
-For options like “Yes / No” or “On / Off”, use a checkbox or switch (Switch).
-
-If there are more than 5-6 options or the option names are long, use a group of radio switches (Radio) or a drop-down list.
-
-It is not acceptable to use a SegmentedRadioGroup for page navigation or a progress bar (e.g., in a wizard). To navigate on the page, use a group of tabs (Tabs).
+If users can select several options, use checkboxes (`Checkbox`) or a `Select` with multiple selection enabled.
 
 ### Sizes
 
@@ -36,22 +26,20 @@ The last option is used when the names differ by only a few characters; otherwis
 
 Try to keep the buttons within SegmentedRadioGroup the same size, even in Auto mode, so that the element as a whole is well-balanced.
 
-### Content
-
-In addition to the text (Label), the buttons may include an icon and a counter. As in the Button element, the icon can be displayed with text (Icon and Label) or without text (Icon only). Do not combine buttons with different types of content within the same SegmentedRadioGroup.
-
-The Counter informs the user of the number of objects contained within the option.
-
-![Content](/static/images/design/SegmentedRadioGroup/Content.png)
-
-The button text within a SegmentedRadioGroup should start with an uppercase letter. The text should not be cut off with an ellipsis or have repeated parts.
-
-In the icon-only version, when hovering over the icons, tooltips (Tooltip) containing the icon names must be displayed .
-
-In forms, it is recommended to use the text-only or text-and-icon option. The icon-only mode is typically used to switch between layouts or choose options that are already familiar to the user, such as switching between a list and thumbnails of objects or choosing the type of formatting in the editor.
-
 ### States
 
-In addition to the default state (Default), buttons can also be in the (Selected) and/or disabled (Disabled) states. When hovered over (Hover), buttons also display states. Only one button can be selected.
+A button starts in the `Default` state and highlights on hover (`Hover`). Only one button in the group can be selected (`Selected`).
 
-![States](/static/images/design/SegmentedRadioGroup/States.png)
+![Button states](/static/images/design/SegmentedRadioGroup/States.png)
+
+### Modifications
+
+Buttons can display text, an icon with text, or an icon alone. Use the same type of content for all buttons in a group.
+
+A counter (`Counter`) shows how many items each category contains.
+
+![Buttons with counters, icons and text, or icons only](/static/images/design/SegmentedRadioGroup/Content.png)
+
+Capitalize the first word of each label. Omit repeated words and keep labels short enough to fit without truncation.
+
+For icon-only buttons, show the button name in a tooltip (`Tooltip`) on hover.

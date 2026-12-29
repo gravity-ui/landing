@@ -18,6 +18,11 @@ export const dropdownMenuConfig = {
             import('./DropdownMenuComponent').then((mod) => mod.DropdownMenuComponent),
         ),
         props: {
+            type: {
+                type: 'select',
+                values: mappingOptions(['With icons', 'Basic', 'Grouped']),
+                defaultValue: 'With icons',
+            },
             size: {
                 type: 'radioButton',
                 values: mappingOptions(['s', 'm', 'l', 'xl']),

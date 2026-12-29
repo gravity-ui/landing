@@ -25,6 +25,18 @@ export const tabsConfig = {
                 type: 'switch',
                 defaultValue: false,
             },
+            counter: {
+                type: 'switch',
+                defaultValue: false,
+            },
+            label: {
+                type: 'switch',
+                defaultValue: false,
+            },
+            icon: {
+                type: 'switch',
+                defaultValue: false,
+            },
         },
     },
 };

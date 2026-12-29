@@ -14,8 +14,15 @@ export const alertConfig = {
         readmeUrl: getReadmeUrl(getterOptions),
     },
     sandbox: {
-        component: dynamic(() => import('@gravity-ui/uikit-v8').then((mod) => mod.Alert)),
+        component: dynamic(() => import('./AlertComponent').then((mod) => mod.AlertComponent)),
         props: {
+            size: {type: 'radioButton', values: mappingOptions(['s', 'm', 'l']), defaultValue: 'm'},
+            layout: {
+                type: 'radioButton',
+                values: mappingOptions(['vertical', 'horizontal']),
+                defaultValue: 'vertical',
+            },
+            closable: {type: 'switch', defaultValue: true},
             theme: {
                 type: 'select',
                 values: mappingOptions([
@@ -38,7 +45,8 @@ export const alertConfig = {
                 values: mappingOptions(['rounded', 'square']),
                 defaultValue: 'rounded',
             },
-            title: {type: 'input', defaultValue: 'Alert title'},
+            showTitle: {type: 'switch', defaultValue: true},
+            title: {type: 'input', visibleWhen: 'showTitle', defaultValue: 'Alert title'},
             message: {type: 'input', defaultValue: 'Alert message'},
         },
     },

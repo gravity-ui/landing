@@ -17,6 +17,24 @@ export const selectConfig: Component = {
     sandbox: {
         component: dynamic(() => import('./SelectComponent').then((mod) => mod.SelectComponent)),
         props: {
+            state: {
+                type: 'select',
+                values: mappingOptions([
+                    'Suggest',
+                    'Default',
+                    'Hover',
+                    'Disabled',
+                    'Active',
+                    'Error inline',
+                    'Error outline',
+                ]),
+                defaultValue: 'Default',
+            },
+            view: {
+                type: 'radioButton',
+                values: mappingOptions(['normal', 'clear']),
+                defaultValue: 'normal',
+            },
             size: {
                 type: 'radioButton',
                 values: mappingOptions(['s', 'm', 'l', 'xl']),
@@ -44,28 +62,28 @@ export const selectConfig: Component = {
             },
             placeholder: {
                 type: 'input',
-                defaultValue: '',
+                defaultValue: 'Select a value',
             },
+            showLabel: {type: 'switch', defaultValue: true},
             label: {
                 type: 'input',
+                defaultValue: 'Label',
+                visibleWhen: 'showLabel',
             },
             multiple: {
                 type: 'switch',
+                defaultValue: true,
+            },
+            hasCounter: {
+                type: 'switch',
                 defaultValue: false,
+                visibleWhen: 'multiple',
             },
             filterable: {
                 type: 'switch',
                 defaultValue: false,
             },
-            disabled: {
-                type: 'switch',
-                defaultValue: false,
-            },
             hasClear: {
-                type: 'switch',
-                defaultValue: false,
-            },
-            hasCounter: {
                 type: 'switch',
                 defaultValue: false,
             },

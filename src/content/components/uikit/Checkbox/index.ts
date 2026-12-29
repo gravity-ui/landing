@@ -14,14 +14,19 @@ export const checkboxConfig = {
         readmeUrl: getReadmeUrl(getterOptions),
     },
     sandbox: {
-        component: dynamic(() => import('@gravity-ui/uikit-v8').then((mod) => mod.Checkbox)),
+        component: dynamic(() =>
+            import('./CheckboxComponent').then((mod) => mod.CheckboxComponent),
+        ),
+        updateOnInteraction: ['checked'],
         props: {
             size: {
                 type: 'radioButton',
-                values: mappingOptions(['m', 'l']),
+                values: mappingOptions(['m', 'l', 'xl']),
                 defaultValue: 'm',
             },
+            showContent: {type: 'switch', defaultValue: true},
             content: {
+                visibleWhen: 'showContent',
                 type: 'input',
                 defaultValue: 'Content',
             },

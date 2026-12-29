@@ -17,6 +17,8 @@ export const paginationConfig = {
         component: dynamic(() =>
             import('./PaginationComponent').then((mod) => mod.PaginationComponent),
         ),
+        updateOnInteraction: ['page', 'pageSize'],
+        expandedContainer: true,
         props: {
             page: {
                 type: 'input',
