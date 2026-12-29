@@ -57,7 +57,19 @@ export default [
 
 ### a11y
 
-If you want to spot accessibility issues, add corresponding config:
+Install `eslint-plugin-jsx-a11y` as a dev dependency if you use the accessibility config. Until the plugin declares ESLint 10 support, add the [npm peer dependency override](https://github.com/jsx-eslint/eslint-plugin-jsx-a11y/pull/1081#issuecomment-7435814077) to your project's `package.json` before installing it:
+
+```json
+{
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
+  }
+}
+```
+
+Then add the accessibility config:
 
 ```js
 import baseConfig from '@gravity-ui/eslint-config';

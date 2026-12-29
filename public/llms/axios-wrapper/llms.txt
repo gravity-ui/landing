@@ -1,4 +1,4 @@
-> Generated for `@gravity-ui/axios-wrapper@1.5.1`
+> Generated for `@gravity-ui/axios-wrapper@1.5.2`
 
 # Axios wrapper
 
@@ -32,4 +32,4 @@ Install these in the host project at a compatible version:
 
 ---
 
-> Docs for `@gravity-ui/axios-wrapper@1.5.1`. Versioned at: `https://gravity-ui.com/llms/axios-wrapper/1.5.1/llms.txt` (exact), `https://gravity-ui.com/llms/axios-wrapper/1/llms.txt` (latest of major 1), `https://gravity-ui.com/llms/axios-wrapper/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.
+> Docs for `@gravity-ui/axios-wrapper@1.5.2`. Versioned at: `https://gravity-ui.com/llms/axios-wrapper/1.5.2/llms.txt` (exact), `https://gravity-ui.com/llms/axios-wrapper/1/llms.txt` (latest of major 1), `https://gravity-ui.com/llms/axios-wrapper/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.
