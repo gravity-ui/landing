@@ -1,8 +1,8 @@
-> Generated for `@gravity-ui/chartkit@9.0.0`
+> Generated for `@gravity-ui/chartkit@9.1.0`
 
 # @gravity-ui/chartkit documentation
 
-Documentation for the **9.0.0** version of `@gravity-ui/chartkit`.
+Documentation for the **9.1.0** version of `@gravity-ui/chartkit`.
 Your training data may be outdated — these files are the source of truth.
 
 Paths are relative to this file (`node_modules/@gravity-ui/chartkit/build/docs/`).
@@ -142,11 +142,25 @@ export function Panel() {
 
 See the `SplitTooltipProps` type for layout control, pane sizing and resizer options.
 
+### Localization
+
+The built-in texts of the charts ship in English and Russian and follow the language of `@gravity-ui/uikit`. Set `lang` on the `Provider`:
+
+```tsx
+<Provider theme="light" lang="ru">
+  <ChartKit type="gravity-charts" data={data} />
+</Provider>
+```
+
+See the [localization guide](https://unpkg.com/@gravity-ui/chartkit@9.1.0/build/docs/guides/localization.md) to add a language, change the built-in texts or set the language of numbers.
+
 ## Guides
 
-- [Migration to v9](https://unpkg.com/@gravity-ui/chartkit@9.0.0/build/docs/guides/migration-to-v9.md) — ChartKit 9 moves to @gravity-ui/uikit 8, @gravity-ui/charts 2 and a dual CommonJS/ESM build compiled to ES2022. This guide lists what changes for an application that upgrades from ChartKit 8.
-- [Testing Guide](https://unpkg.com/@gravity-ui/chartkit@9.0.0/build/docs/guides/testing.md)
+- [Indicator](https://unpkg.com/@gravity-ui/chartkit@9.1.0/build/docs/guides/indicator.md) — The indicator displays one or more values with optional titles.
+- [Localization](https://unpkg.com/@gravity-ui/chartkit@9.1.0/build/docs/guides/localization.md) — ChartKit has a few built-in texts, such as the totals row of a tooltip and error messages. They ship in English and Russian and follow the language of @gravity-ui/uikit, the same way uikit components do. You can switch the language, add your own one or change the built-in texts.
+- [Migration to v9](https://unpkg.com/@gravity-ui/chartkit@9.1.0/build/docs/guides/migration-to-v9.md) — ChartKit 9 moves to @gravity-ui/uikit 8, @gravity-ui/charts 2 and a dual CommonJS/ESM build compiled to ES2022. This guide lists what changes for an application that upgrades from ChartKit 8.
+- [Testing Guide](https://unpkg.com/@gravity-ui/chartkit@9.1.0/build/docs/guides/testing.md)
 
 ---
 
-> Docs for `@gravity-ui/chartkit@9.0.0`. Versioned at: `https://gravity-ui.com/llms/chartkit/9.0.0/llms.txt` (exact), `https://gravity-ui.com/llms/chartkit/9/llms.txt` (latest of major 9), `https://gravity-ui.com/llms/chartkit/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.
+> Docs for `@gravity-ui/chartkit@9.1.0`. Versioned at: `https://gravity-ui.com/llms/chartkit/9.1.0/llms.txt` (exact), `https://gravity-ui.com/llms/chartkit/9/llms.txt` (latest of major 9), `https://gravity-ui.com/llms/chartkit/llms.txt` (latest). If the version installed in the project differs, fetch the matching URL instead.
