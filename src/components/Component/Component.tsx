@@ -18,6 +18,7 @@ import {Section} from '../NavigationLayout/types';
 import {SandboxBlock} from '../SandboxBlock';
 
 import './Component.scss';
+import {ComponentPlayground} from './ComponentPlayground';
 
 const b = block('component');
 
@@ -224,6 +225,12 @@ export const Component: React.FC<ComponentProps> = ({
                             absoluteImgPath={readmeAssetsBasePath}
                             withComponents
                             uikit8={libId === 'uikit'}
+                        />
+                        <ComponentPlayground
+                            key={`${libId}-${component.id}`}
+                            libId={libId}
+                            componentId={component.id}
+                            title={component.title}
                         />
                     </>
                 )}

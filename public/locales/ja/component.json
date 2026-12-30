@@ -1,4 +1,8 @@
 {
+    "playground_title": "ぴったりの例が見つかりませんか？",
+    "playground_description": "アイデアを教えてください。Gravity UI で例を作ります。",
+    "playground_placeholder": "何を実現したいですか？",
+    "playground_try": "試す",
     "actions_openInFigma": "Figmaで開く",
     "title": "コンポーネント",
     "searchPlaceholder": "コンポーネント名で検索",

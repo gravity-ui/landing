@@ -1,4 +1,8 @@
 {
+    "playground_title": "Can’t find the right example?",
+    "playground_description": "Describe your idea and we’ll build a Gravity UI example.",
+    "playground_placeholder": "What would you like to build?",
+    "playground_try": "Try it",
     "actions_openInFigma": "Open in Figma",
     "title": "Components",
     "searchPlaceholder": "Search by component name",
