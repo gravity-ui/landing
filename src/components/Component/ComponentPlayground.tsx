@@ -1,4 +1,4 @@
-import {Sparkles} from '@gravity-ui/icons';
+import {ArrowUpRightFromSquare, Sparkles} from '@gravity-ui/icons';
 import {Button, Icon, Text, TextInput} from '@gravity-ui/uikit';
 import {useTranslation} from 'next-i18next';
 import React from 'react';
@@ -31,9 +31,7 @@ export function ComponentPlayground({
     const request = React.useRef<AbortController | null>(null);
     React.useEffect(() => () => request.current?.abort(), []);
 
-    const context = `Use ${title} from @gravity-ui/${libId}.\n`;
-    const trimmedPrompt = prompt.trim();
-    const input = context + trimmedPrompt;
+    const input = prompt.trim();
     const isTooLong = input.length > PLAYGROUND_PROMPT_MAX_LENGTH;
     const descriptionId = React.useId();
 
@@ -42,7 +40,7 @@ export function ComponentPlayground({
         if (request.current) {
             return;
         }
-        if (!trimmedPrompt || isTooLong) {
+        if (!input || isTooLong) {
             inputRef.current?.focus();
             return;
         }
@@ -62,7 +60,7 @@ export function ComponentPlayground({
                     method: 'POST',
                     signal: controller.signal,
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({input}),
+                    body: JSON.stringify({input, libId, componentTitle: title}),
                 });
                 if (response.status === 429) {
                     setGenerationError('start_creating_playground_rate_limit');
@@ -133,6 +131,7 @@ export function ComponentPlayground({
                     {generationResult
                         ? t('home:start_creating_open_playground')
                         : t('playground_try')}
+                    {generationResult && <Icon data={ArrowUpRightFromSquare} size={16} />}
                 </Button>
             </div>
             {generationError && (
