@@ -95,7 +95,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             if (!isValidComponent(libId, componentTitle)) {
                 return res.status(400).json({error: 'Invalid playground component'});
             }
-            userRequest = `Use ${componentTitle} from @gravity-ui/${libId}. ${userRequest}`;
+            userRequest = `Review the documentation for ${componentTitle} from @gravity-ui/${libId}, then build an example using it: ${userRequest}`;
         }
 
         const client = new OpenAI({
