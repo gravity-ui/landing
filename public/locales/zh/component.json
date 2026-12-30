@@ -1,4 +1,9 @@
 {
+    "playground_title": "没找到合适的示例？",
+    "playground_description": "描述你的想法，我们将用 Gravity UI 制作示例。",
+    "playground_placeholder": "你想实现什么？",
+    "playground_prompt_too_long": "请求过长",
+    "playground_try": "试一试",
     "actions_openInFigma": "在 Figma 中打开",
     "title": "组件",
     "searchPlaceholder": "按组件名称搜索",

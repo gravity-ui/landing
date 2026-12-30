@@ -1,4 +1,9 @@
 {
+    "playground_title": "Pas trouvé le bon exemple ?",
+    "playground_description": "Décrivez votre idée et nous créerons un exemple avec Gravity UI.",
+    "playground_placeholder": "Que souhaitez-vous réaliser ?",
+    "playground_prompt_too_long": "La demande est trop longue",
+    "playground_try": "Essayer",
     "actions_openInFigma": "Ouvrir dans Figma",
     "title": "Composants",
     "searchPlaceholder": "Rechercher par nom de composant",

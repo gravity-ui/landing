@@ -41,7 +41,12 @@ export const getServerSideProps: GetServerSideProps = async (ctx) => {
     const libId = ctx.params?.libId as string;
 
     const libPromise = ServerApi.instance.fetchLibByIdWithCache(libId);
-    const i18nPropsPromise = getI18nProps(ctx, ['component', 'libraries-info', 'component-meta']);
+    const i18nPropsPromise = getI18nProps(ctx, [
+        'home',
+        'component',
+        'libraries-info',
+        'component-meta',
+    ]);
     const readmePromise = ServerApi.instance.fetchComponentReadmeWithCache({
         readmeUrl: component.content.readmeUrl,
         componentId: component.id,

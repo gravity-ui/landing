@@ -16,6 +16,15 @@ const OUTPUT_LOG_PREVIEW_LENGTH = 200;
 
 const projectFiles = getProjectFiles({source: '', uikit8: true});
 
+function isValidComponent(libId: unknown, title: unknown) {
+    return (
+        typeof libId === 'string' &&
+        /^[a-z0-9-]{1,50}$/.test(libId) &&
+        typeof title === 'string' &&
+        /^[A-Za-z][A-Za-z0-9 ]{0,79}$/.test(title)
+    );
+}
+
 function getProjectContextPrompt({
     files,
     additionalDependencies,
@@ -80,6 +89,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
 
     try {
+        const {libId, componentTitle} = req.body;
+        let userRequest = input.trim();
+        if (libId !== undefined || componentTitle !== undefined) {
+            if (!isValidComponent(libId, componentTitle)) {
+                return res.status(400).json({error: 'Invalid playground component'});
+            }
+            userRequest = `Review the documentation for ${componentTitle} from @gravity-ui/${libId}, then build an example using it: ${userRequest}`;
+        }
+
         const client = new OpenAI({
             apiKey,
             baseURL,
@@ -92,7 +110,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             input: getProjectContextPrompt({
                 files: projectFiles,
                 additionalDependencies: playgroundDependencyVersions.uikit8,
-                userRequest: input.trim(),
+                userRequest,
             }),
         });
 

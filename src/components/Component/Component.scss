@@ -19,6 +19,64 @@ $block: '.#{variables.$ns}component';
         border-radius: 10px;
     }
 
+    &__playground {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--g-spacing-4);
+        margin-top: var(--g-spacing-10);
+        padding-block: var(--g-spacing-6);
+        border-block: 1px solid var(--g-color-line-generic);
+        container-type: inline-size;
+    }
+
+    &__playground-header {
+        display: flex;
+        flex: 1 1 320px;
+        align-items: center;
+        gap: var(--g-spacing-4);
+    }
+
+    &__playground-icon {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--g-color-base-generic);
+    }
+
+    &__playground-copy {
+        display: flex;
+        flex-direction: column;
+        gap: var(--g-spacing-1);
+        padding-inline-start: var(--g-spacing-4);
+        border-inline-start: 1px solid var(--g-color-line-generic);
+    }
+
+    &__playground-controls {
+        display: flex;
+        flex: 1 1 310px;
+        align-items: flex-start;
+        gap: var(--g-spacing-3);
+        min-width: 0;
+
+        @container (max-width: 360px) {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
+
+    &__playground-input {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    &__playground-error {
+        flex-basis: 100%;
+    }
+
     &__navigation {
         margin-top: var(--g-spacing-10);
     }
