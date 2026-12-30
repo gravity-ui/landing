@@ -2,6 +2,7 @@
     "playground_title": "Не нашли нужный пример?",
     "playground_description": "Опишите свою идею — подготовим пример на Gravity UI.",
     "playground_placeholder": "Что хотите реализовать?",
+    "playground_prompt_too_long": "Слишком длинный запрос",
     "playground_try": "Попробовать",
     "actions_openInFigma": "Открыть в Figma",
     "title": "Компоненты",

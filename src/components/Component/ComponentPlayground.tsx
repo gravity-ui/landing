@@ -32,7 +32,9 @@ export function ComponentPlayground({
     React.useEffect(() => () => request.current?.abort(), []);
 
     const context = `Use ${title} from @gravity-ui/${libId}.\n`;
-    const maxLength = PLAYGROUND_PROMPT_MAX_LENGTH - context.length;
+    const trimmedPrompt = prompt.trim();
+    const input = context + trimmedPrompt;
+    const isTooLong = input.length > PLAYGROUND_PROMPT_MAX_LENGTH;
     const descriptionId = React.useId();
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -40,7 +42,7 @@ export function ComponentPlayground({
         if (request.current) {
             return;
         }
-        if (!prompt.trim()) {
+        if (!trimmedPrompt || isTooLong) {
             inputRef.current?.focus();
             return;
         }
@@ -60,7 +62,7 @@ export function ComponentPlayground({
                     method: 'POST',
                     signal: controller.signal,
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({input: context + prompt.trim()}),
+                    body: JSON.stringify({input}),
                 });
                 if (response.status === 429) {
                     setGenerationError('start_creating_playground_rate_limit');
@@ -113,12 +115,13 @@ export function ComponentPlayground({
                     controlRef={inputRef}
                     className={b('playground-input')}
                     placeholder={t('playground_placeholder')}
-                    note={prompt && `${prompt.length}/${maxLength}`}
+                    validationState={isTooLong ? 'invalid' : undefined}
+                    errorPlacement="inside"
+                    errorMessage={isTooLong ? t('playground_prompt_too_long') : undefined}
                     value={prompt}
                     disabled={isGenerating}
                     controlProps={{
                         'aria-labelledby': descriptionId,
-                        maxLength,
                     }}
                     onUpdate={(value) => {
                         setGenerationResult(null);

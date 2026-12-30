@@ -2,6 +2,7 @@
     "playground_title": "원하는 예제를 찾지 못하셨나요?",
     "playground_description": "아이디어를 알려 주세요. Gravity UI로 예제를 만들게요.",
     "playground_placeholder": "무엇을 구현하고 싶으세요?",
+    "playground_prompt_too_long": "요청이 너무 깁니다",
     "playground_try": "시도하기",
     "actions_openInFigma": "Figma에서 열기",
     "title": "컴포넌트",
