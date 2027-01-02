@@ -119,6 +119,18 @@ export function Panel() {
 
 See the `SplitTooltipProps` type for layout control, pane sizing and resizer options.
 
+### Localization
+
+The built-in texts of the charts ship in English and Russian and follow the language of `@gravity-ui/uikit`. Set `lang` on the `Provider`:
+
+```tsx
+<Provider theme="light" lang="ru">
+  <ChartKit type="gravity-charts" data={data} />
+</Provider>
+```
+
+See the [localization guide](docs/localization.md) to add a language, change the built-in texts or set the language of numbers.
+
 ## Updating charting packages
 
 ChartKit bundles two Gravity UI charting libraries as dependencies:

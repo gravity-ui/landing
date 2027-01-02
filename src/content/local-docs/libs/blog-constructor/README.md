@@ -78,6 +78,20 @@ configure({
 });
 ```
 
+## Collecting blog images for preloading
+
+Pass `imagesPaths` to Page Constructor when collecting images from the final page content. The rules preserve the original `image` URLs for `blog-feed-block` and `blog-author-block`. Other blocks keep the default Page Constructor behavior.
+
+```ts
+import {imagesPaths} from '@gravity-ui/blog-constructor/server';
+import {collectImages} from '@gravity-ui/page-constructor/server';
+
+const images = collectImages(content, {
+  limit: 3,
+  customPaths: imagesPaths,
+});
+```
+
 ## Development
 
 ```bash
